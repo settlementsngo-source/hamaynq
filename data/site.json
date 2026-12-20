@@ -697,6 +697,321 @@
  },
  "procurement": [
   {
+   "id": "1561552_0",
+   "date": "2026-12-18",
+   "title": "Եղեգնաձորի համայնքապետարանի կարիքների համար « ՎՁՄ-ԵՀ-ԳՀԱՊՁԲ-26/ՊԼ » ծածկագրով շահերի բախման բացակայության մասին հայտարարություն",
+   "section": "Շահերի բախման բացակայություն",
+   "section_short": "Շահերի բախում",
+   "code": "ՎՁՄ-ԵՀ-ԳՀԱՊՁԲ-26/ՊԼ",
+   "buyer": "community",
+   "settlements": [],
+   "url": "https://gnumner.minfin.am/website/images/original/91df4b09.pdf"
+  },
+  {
+   "id": "1561549_0",
+   "date": "2026-12-18",
+   "title": "Եղեգնաձորի համայնքապետարանի կարիքների համար « ՎՁՄ-ԵՀ-ԳՀԱՊՁԲ-26/ՊԼ » ծածկագրով մասնակիցների իրական շահառուների մասին տվյալներ",
+   "section": "Իրական շահառուների տվյալներ",
+   "section_short": "Իրական շահառուներ",
+   "code": "ՎՁՄ-ԵՀ-ԳՀԱՊՁԲ-26/ՊԼ",
+   "buyer": "community",
+   "settlements": [],
+   "url": "https://gnumner.minfin.am/website/images/original/3856e0cd.pdf"
+  },
+  {
+   "id": "1561547_0",
+   "date": "2026-12-18",
+   "title": "Եղեգնաձորի համայնքապետարանի կարիքների համար « ՎՁՄ-ԵՀ-ԳՀԱՊՁԲ-26/ՊԼ » ծածկագրով գնահատող հանձնաժողովի բացման և գնահատման նիստի արձանագրություն",
+   "section": "Գնահատող հանձնաժողովի նիստերի արձանագրություններ",
+   "section_short": "Հանձնաժողովի արձանագրություն",
+   "code": "ՎՁՄ-ԵՀ-ԳՀԱՊՁԲ-26/ՊԼ",
+   "buyer": "community",
+   "settlements": [],
+   "url": "https://gnumner.minfin.am/website/images/original/5f85c122.pdf"
+  },
+  {
+   "id": "1561546_0",
+   "date": "2026-12-18",
+   "title": "Եղեգնաձորի համայնքապետարանի կարիքների համար « ՎՁՄ-ԵՀ-ԳՀԱՊՁԲ-26/ՊԼ » ծածկագրով պայմանագիր կնքելու որոշման մասին հայտարարություն",
+   "section": "Պայմանագիր կնքելու մասին հայտարարություն",
+   "section_short": "Պայմանագիր կնքելու մասին",
+   "code": "ՎՁՄ-ԵՀ-ԳՀԱՊՁԲ-26/ՊԼ",
+   "buyer": "community",
+   "settlements": [],
+   "url": "https://gnumner.minfin.am/website/images/original/4458073e.pdf"
+  },
+  {
+   "id": "1561489_0",
+   "date": "2026-12-18",
+   "title": "Եղեգնաձորի համայնքապետարան -ի կարիքների համար` Եղեգնաձոր համայնքի աղբահանության ՝ աղբի տեղափոխման ծառայությունների մատուցման նպատակով հայտարարված գնանշման հարցմա հրավեր",
+   "section": "Գնանշման հարցման հայտարարություն և հրավեր",
+   "section_short": "Գնանշման հարցում",
+   "code": "ՎՁՄ-ԵՀ-ԳՀԾՁԲ-27/Ա",
+   "buyer": "community",
+   "settlements": [],
+   "url": "https://armeps.am/epps/cft/listContractDocuments.do?resourceId=12704450"
+  },
+  {
+   "id": "1560985_0",
+   "date": "2026-12-18",
+   "title": "Եղեգնաձոր համայնքի Ելփին բնակավայրի մանկապարտեզ ՀՈԱԿ-ի 2027թ-ի գնումների պլան / նախնական /",
+   "section": "Գնումների պլաններ",
+   "section_short": "Գնումների պլան",
+   "code": "",
+   "buyer": "community",
+   "settlements": [
+    "Ելփին"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/89d6bd87.pdf"
+  },
+  {
+   "id": "1561888_0",
+   "date": "2026-12-18",
+   "title": "ՀՀ Վայոց ձորի մարզի Մալիշկայի Մ.Լոմոնոսովի անվան թիվ 2 միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ՄՎԼՄԴ-ԳՀԱՊՁԲ-2026/11 ծածկագրով ընթացակարգի հրավեր և հայտարարություն",
+   "section": "Գնանշման հարցման հայտարարություն և հրավեր",
+   "section_short": "Գնանշման հարցում",
+   "code": "ՄՎԼՄԴ-ԳՀԱՊՁԲ-2026/11",
+   "buyer": "state",
+   "settlements": [
+    "Մալիշկա"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/7Apranq_txtayin-va-%202.docx"
+  },
+  {
+   "id": "1561167_0",
+   "date": "2026-12-18",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/12 ծածկագրով կազմակերպված ընթացակարգի արդյունքում կնքված պայմանագրի մասին հայտարարություն",
+   "section": "Կնքված պայմանագրի մասին հայտարարություն",
+   "section_short": "Կնքված պայմանագիր",
+   "code": "ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/12",
+   "buyer": "state",
+   "settlements": [
+    "Ագարակաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/ab23d4e3.pdf"
+  },
+  {
+   "id": "1561173_0",
+   "date": "2026-12-18",
+   "title": "ՀՀ Վայոց ձորի մարզի Չիվայի միջնակարգ դպրոց ՊՈԱԿ-ի 2027թ նախնական գնումների պլան",
+   "section": "Ոչ առևտրային կազմակերպություններ",
+   "section_short": "ՀՈԱԿ/ՊՈԱԿ գնում",
+   "code": "",
+   "buyer": "state",
+   "settlements": [
+    "Չիվա"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/bd085ce7c63f30e86e5592ff7468c04be88c3e7c1a368366a133e7080409fb9d.pdf"
+  },
+  {
+   "id": "1562227_0",
+   "date": "2026-12-18",
+   "title": "ՀՀ կրթության, գիտության, մշակույթի և սպորտի նախարարության կարիքների համար տեխնիկական հսկողության ծառայությունների (ՀՀ Շիրակի մարզի Աշոցք համայնքի Կրասար բնակավայրի 19-րդ դարի կամրջի և ՀՀ Վայոց ձորի մարզի Հորս բնակավայրի Չեսար Օրբելյանի պալատի և կից եկեղեցու վերականգնման աշխատանքների) ձեռքբերման նպատակով կազմակերպված ՀՀԿԳՄՍՆԳՀԾՁԲ-26/10 ծածկագրով գնման ընթացակարգի արդյունքում 19.03.2026թ. կնքված N ՀՀԿԳՄՍՆԳՀԾՁԲ-26/10-1 ծածկագրով պայմանագրում 18.12.2026թ. կատարված փոփոխությունների վերաբերյալ համառոտ տեղեկատվությունը և կատարված փոփոխությունը պարունակող` երկկողմ հաստատված փաստաթղթի պատճենը։",
+   "section": "Պայմանագրերում կատարված փոփոխություններ",
+   "section_short": "Պայմանագրի փոփոխություն",
+   "code": "ՀՀԿԳՄՍՆԳՀԾՁԲ-26/10",
+   "buyer": "other",
+   "settlements": [
+    "Հորս"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/Hamadzaynagir%20Mikan%2026-10-1-H1%20arm%20rus.rar"
+  },
+  {
+   "id": "1560299_0",
+   "date": "2026-12-17",
+   "title": "ՀՀ Վայոց ձորի մարզի Մալիշկայի թիվ 1 միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար Մ1ՄԴ-ԳՀԱՊՁԲ-2026/11 ծածկագրով ընթացակարգի հրավեր և հայտարարություն",
+   "section": "Գնանշման հարցման հայտարարություն և հրավեր",
+   "section_short": "Գնանշման հարցում",
+   "code": "Մ1ՄԴ-ԳՀԱՊՁԲ-2026/11",
+   "buyer": "state",
+   "settlements": [
+    "Մալիշկա"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/bd6e5a64.docx"
+  },
+  {
+   "id": "1560143_0",
+   "date": "2026-12-17",
+   "title": "Հայաստանի տարածքային զարգացման հիմնադրամի կարիքների համար` «ՀՀ Վայոց ձորի մարզի գ․ Արենի միջնակարգ դպրոցի կառուցման» աշխատանքների ձեռքբերման նպատակով կազմակերպված թիվ ՀՏԶՀ-ԴԲՄ-ԱՇՁԲ-2024/13 ծածկագրով գնման ընթացակարգի արդյունքում կնքված պայմանագրում կատարված փոփոխությունների մասին հայտարարություն (Փոփոխություն թիվ 12․4)",
+   "section": "Պայմանագրերում կատարված փոփոխություններ",
+   "section_short": "Պայմանագրի փոփոխություն",
+   "code": "ՀՏԶՀ-ԴԲՄ-ԱՇՁԲ-2024/13",
+   "buyer": "other",
+   "settlements": [
+    "Արենի"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/%20124.pdf"
+  },
+  {
+   "id": "1560370_0",
+   "date": "2026-12-17",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/14 ծածկագրով կազմակերպված ընթացակարգի արդյունքում պայմանագիր կնքելու որոշման մասին հայտարարություն",
+   "section": "Պայմանագիր կնքելու մասին հայտարարություն",
+   "section_short": "Պայմանագիր կնքելու մասին",
+   "code": "ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/14",
+   "buyer": "state",
+   "settlements": [
+    "Ագարակաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/f672432d.pdf"
+  },
+  {
+   "id": "1560366_0",
+   "date": "2026-12-17",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/14 ծածկագրով կազմակերպված ընթացակարգի արձանագրություն 2",
+   "section": "Առևտրային և ոչ առևտրային կազմակերպություններ",
+   "section_short": "ՀՈԱԿ/ՊՈԱԿ գնում",
+   "code": "ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/14",
+   "buyer": "state",
+   "settlements": [
+    "Ագարակաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/360bc1fb.pdf"
+  },
+  {
+   "id": "1560361_0",
+   "date": "2026-12-17",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/14 ծածկագրով կազմակերպված ընթացակարգի շահերի բախման բացակայության մասին հայտարարություն",
+   "section": "Շահերի բախման բացակայություն",
+   "section_short": "Շահերի բախում",
+   "code": "ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/14",
+   "buyer": "state",
+   "settlements": [
+    "Ագարակաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/b8d60ac7.pdf"
+  },
+  {
+   "id": "1560326_0",
+   "date": "2026-12-17",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13 ծածկագրով կազմակերպված ընթացակարգի իրական շահառուների մասին հայտարարություն",
+   "section": "Իրական շահառուների տվյալներ",
+   "section_short": "Իրական շահառուներ",
+   "code": "ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13",
+   "buyer": "state",
+   "settlements": [
+    "Ագարակաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/696f960d.pdf"
+  },
+  {
+   "id": "1560587_0",
+   "date": "2026-12-17",
+   "title": "ՀՀ կրթության, գիտության, մշակույթի և սպորտի նախարարության կարիքների համար վերականգնողական աշխատանքների (ՀՀ Վայոց ձորի մարզի Հորս բնակավայրի Չեսար Օրբելյանի պալատի և կից եկեղեցու վերականգնման և տարածքի բարեկարգման աշխատանքեր) ձեռքբերման նպատակով կազմակերպված ՀՀԿԳՄՍՆԲՄԱՇՁԲ-26/1 ծածկագրով գնման ընթացակարգի արդյունքում 23.12.2025թ կնքված № ՀՀԿԳՄՍՆԲՄԱՇՁԲ-26/1 պայմանագրում 17.12.2026թ. կատարված փոփոխությունների վերաբերյալ համառոտ տեղեկատվությունը և կատարված փոփոխությունը պարունակող` երկկողմ հաստատված փաստաթղթի պատճենը։",
+   "section": "Պայմանագրերում կատարված փոփոխություններ",
+   "section_short": "Պայմանագրի փոփոխություն",
+   "code": "ՀՀԿԳՄՍՆԲՄԱՇՁԲ-26/1",
+   "buyer": "other",
+   "settlements": [
+    "Հորս"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/Hamadzaynagir%2026-1-H3%20Arm%20Rus.rar"
+  },
+  {
+   "id": "1558622_0",
+   "date": "2026-12-16",
+   "title": "ՀՀ վձմ Եղեգնաձոր համայնքի Գլաձոր բնակավայրի մանկապարտեզ  ՀՈԱԿ –ի կարիքներիհամար` սննդամթերքիձեռքբերմաննպատակովհայտարարվածգնանշմանհարցման հրավեր",
+   "section": "Գնանշման հարցման հայտարարություն և հրավեր",
+   "section_short": "Գնանշման հարցում",
+   "code": "« ՎՁՄ-ԵՀԳԲՄՀ-ԳՀԱՊՁԲ-27/Ս»",
+   "buyer": "community",
+   "settlements": [
+    "Գլաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/a4166f2e.docx"
+  },
+  {
+   "id": "1558410_0",
+   "date": "2026-12-16",
+   "title": "ՀՀ Վայոց ձորի մարզի Եղեգնաձորի թիվ 1 հիմնական դպրոց ՊՈԱԿ-ի կարիքների համար ՎՁՄԵ1ՀԴ-ԳՀԱՊՁԲ-2026/4 ծածկագրով ընթացակարգի հրավեր և հայտարարություն",
+   "section": "Գնանշման հարցման հայտարարություն և հրավեր",
+   "section_short": "Գնանշման հարցում",
+   "code": "ՎՁՄԵ1ՀԴ-ԳՀԱՊՁԲ-2026/4",
+   "buyer": "state",
+   "settlements": [
+    "Եղեգնաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/19bc86b2.docx"
+  },
+  {
+   "id": "1558404_0",
+   "date": "2026-12-16",
+   "title": "ՀՀ Վայոց ձորի մարզի Եղեգնաձորի թիվ 1 հիմնական դպրոց ՊՈԱԿ-ի կարիքների համար ՎՁՄԵ1ՀԴ-ՄԱԱՊՁԲ-2026/12 ծածկագրով կազմակերպված ընթացակարգի արդյունքում պայմանագիր կնքելու որոշման մասին հայտարարություն",
+   "section": "Պայմանագիր կնքելու մասին հայտարարություն",
+   "section_short": "Պայմանագիր կնքելու մասին",
+   "code": "",
+   "buyer": "state",
+   "settlements": [
+    "Եղեգնաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/c0d9ece6.pdf"
+  },
+  {
+   "id": "1558407_0",
+   "date": "2026-12-16",
+   "title": "ՀՀ Վայոց ձորի մարզի Արենիի միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՄԴՊՈԱԿ-ՄԱԱՊՁԲ-27/01 ծածկագրով կազմակերպված ընթացակարգի արդյունքում պայմանագիր կնքելու որոշման մասին հայտարարություն",
+   "section": "Պայմանագիր կնքելու մասին հայտարարություն",
+   "section_short": "Պայմանագիր կնքելու մասին",
+   "code": "",
+   "buyer": "state",
+   "settlements": [
+    "Արենի"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/763b96b161a059ebdd18bd9ec9ad4c70fbe2c112afff9bd8cbe4602340717e4c.doc"
+  },
+  {
+   "id": "1558712_0",
+   "date": "2026-12-16",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13 ծածկագրով ընթացակարգի արդյունքում պայմանագիր կնքելու որոշման մասին հայտարարություն",
+   "section": "Պայմանագիր կնքելու մասին հայտարարություն",
+   "section_short": "Պայմանագիր կնքելու մասին",
+   "code": "ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13",
+   "buyer": "state",
+   "settlements": [
+    "Ագարակաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/754d4e39.pdf"
+  },
+  {
+   "id": "1558704_0",
+   "date": "2026-12-16",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13 ծածկագրով ընթացակարգի արձանագրություն 2",
+   "section": "Առևտրային և ոչ առևտրային կազմակերպություններ",
+   "section_short": "ՀՈԱԿ/ՊՈԱԿ գնում",
+   "code": "ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13",
+   "buyer": "state",
+   "settlements": [
+    "Ագարակաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/c96392a2.pdf"
+  },
+  {
+   "id": "1558679_0",
+   "date": "2026-12-16",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13 ծածկագրով ընթացակարգի շահերի բախման բացակայության մասին հայտարարություն",
+   "section": "Շահերի բախման բացակայություն",
+   "section_short": "Շահերի բախում",
+   "code": "ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13",
+   "buyer": "state",
+   "settlements": [
+    "Ագարակաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/a4c22b43.pdf"
+  },
+  {
+   "id": "1558800_0",
+   "date": "2026-12-16",
+   "title": "ՀՀ Վայոց ձորի մարզի Աղավնաձորի միջնակարգ դպրոց ՊՈԱԿ-ի 2027թ նախնական գնումների պլան",
+   "section": "Ոչ առևտրային կազմակերպություններ",
+   "section_short": "ՀՈԱԿ/ՊՈԱԿ գնում",
+   "code": "",
+   "buyer": "state",
+   "settlements": [
+    "Աղավնաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/%20%20%202027%20.-signed.pdf"
+  },
+  {
    "id": "1557085_0",
    "date": "2026-12-15",
    "title": "«Եղեգնաձոր համայնքի թիվ 2 մսուր մանկապարտեզ» ՀՈԱԿ -ի կարիքների համար` «Սննդամթերքի» ձեռքբերման նպատակով հայտարարված գնանշման հարցման հրավեր",
@@ -2000,7 +2315,7 @@
    "url": "https://gnumner.minfin.am/website/images/original/ba845740.pdf"
   }
  ],
- "updated": "2026-12-16",
+ "updated": "2026-12-20",
  "upcoming": [
   {
    "date": "2027-02-11",
@@ -2030,7 +2345,7 @@
    "community": "Եղեգնաձոր",
    "published": "2026-09-14",
    "start": "2026-10-29 11:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 1280000,
    "sold_price": 1280000,
    "bids": 1,
@@ -2051,7 +2366,7 @@
    "community": "Արենի",
    "published": "2026-09-03",
    "start": "2026-10-19 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 930000,
    "sold_price": 930000,
    "bids": 1,
@@ -2072,7 +2387,7 @@
    "community": "Արենի",
    "published": "2026-09-03",
    "start": "2026-10-19 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 520000,
    "sold_price": 530000,
    "bids": 2,
@@ -2093,7 +2408,7 @@
    "community": "Արենի",
    "published": "2026-09-03",
    "start": "2026-10-19 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 4500000,
    "sold_price": 4500000,
    "bids": 1,
@@ -2102,8 +2417,8 @@
    "plots": 1,
    "purpose": "գյուղատնտեսական",
    "function": "այլ հողատեսք",
-   "kind": "land",
-   "item": null,
+   "kind": "other",
+   "item": "Մարզ Վայոց ձոր, Արենի համայնք գյուղ Արենի",
    "settlements": [
     "Արենի"
    ],
@@ -2114,7 +2429,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-30 11:45",
-   "status": "unsold",
+   "status": "open",
    "start_price": 460000,
    "sold_price": null,
    "bids": 0,
@@ -2126,6 +2441,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4394"
@@ -2135,7 +2451,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-30 11:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 520000,
    "sold_price": null,
    "bids": 0,
@@ -2147,6 +2463,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4393"
@@ -2156,7 +2473,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-30 10:30",
-   "status": "unsold",
+   "status": "open",
    "start_price": 470000,
    "sold_price": null,
    "bids": 0,
@@ -2168,6 +2485,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4352"
@@ -2177,7 +2495,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-30 10:10",
-   "status": "unsold",
+   "status": "open",
    "start_price": 450000,
    "sold_price": null,
    "bids": 0,
@@ -2189,6 +2507,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4351"
@@ -2198,7 +2517,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-30 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 470000,
    "sold_price": null,
    "bids": 0,
@@ -2210,6 +2529,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4350"
@@ -2219,7 +2539,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-30 09:45",
-   "status": "unsold",
+   "status": "open",
    "start_price": 450000,
    "sold_price": null,
    "bids": 0,
@@ -2231,6 +2551,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4349"
@@ -2240,7 +2561,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-30 09:30",
-   "status": "unsold",
+   "status": "open",
    "start_price": 460000,
    "sold_price": null,
    "bids": 0,
@@ -2252,6 +2573,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4348"
@@ -2261,7 +2583,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-30 09:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 470000,
    "sold_price": null,
    "bids": 0,
@@ -2273,6 +2595,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4347"
@@ -2282,7 +2605,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 11:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 520000,
    "sold_price": null,
    "bids": 0,
@@ -2294,6 +2617,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4389"
@@ -2303,7 +2627,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:30",
-   "status": "unsold",
+   "status": "open",
    "start_price": 520000,
    "sold_price": null,
    "bids": 0,
@@ -2315,6 +2639,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4385"
@@ -2324,7 +2649,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 520000,
    "sold_price": null,
    "bids": 0,
@@ -2336,6 +2661,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4383"
@@ -2345,7 +2671,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 520000,
    "sold_price": null,
    "bids": 0,
@@ -2357,6 +2683,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4382"
@@ -2366,7 +2693,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 570000,
    "sold_price": null,
    "bids": 0,
@@ -2378,6 +2705,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4380"
@@ -2387,7 +2715,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 640000,
    "sold_price": null,
    "bids": 0,
@@ -2399,6 +2727,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4379"
@@ -2408,7 +2737,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 650000,
    "sold_price": null,
    "bids": 0,
@@ -2420,6 +2749,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4376"
@@ -2429,7 +2759,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 1260000,
    "sold_price": 1260000,
    "bids": 1,
@@ -2441,6 +2771,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4375"
@@ -2450,7 +2781,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 660000,
    "sold_price": null,
    "bids": 0,
@@ -2462,6 +2793,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4372"
@@ -2471,7 +2803,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 660000,
    "sold_price": null,
    "bids": 0,
@@ -2483,6 +2815,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4370"
@@ -2492,7 +2825,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 660000,
    "sold_price": null,
    "bids": 0,
@@ -2504,6 +2837,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4369"
@@ -2513,7 +2847,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 660000,
    "sold_price": null,
    "bids": 0,
@@ -2525,6 +2859,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4368"
@@ -2534,7 +2869,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 630000,
    "sold_price": null,
    "bids": 0,
@@ -2546,6 +2881,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4367"
@@ -2555,7 +2891,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 570000,
    "sold_price": 570000,
    "bids": 1,
@@ -2567,6 +2903,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4366"
@@ -2576,7 +2913,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 610000,
    "sold_price": null,
    "bids": 0,
@@ -2588,6 +2925,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4364"
@@ -2597,7 +2935,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 580000,
    "sold_price": null,
    "bids": 0,
@@ -2609,6 +2947,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4363"
@@ -2618,7 +2957,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 570000,
    "sold_price": null,
    "bids": 0,
@@ -2630,6 +2969,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4362"
@@ -2639,7 +2979,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 540000,
    "sold_price": null,
    "bids": 0,
@@ -2647,10 +2987,11 @@
    "cadastre": "10-025-0107-0389",
    "plots": 1,
    "purpose": "բնակավայրերի",
-   "function": "բնակելի կառուցապատման",
+   "function": "բնակելի կառուցապատմա",
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4361"
@@ -2660,7 +3001,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 460000,
    "sold_price": null,
    "bids": 0,
@@ -2672,6 +3013,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4360"
@@ -2681,7 +3023,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 610000,
    "sold_price": null,
    "bids": 0,
@@ -2693,6 +3035,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4359"
@@ -2702,7 +3045,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 610000,
    "sold_price": null,
    "bids": 0,
@@ -2714,6 +3057,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4357"
@@ -2723,7 +3067,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 440000,
    "sold_price": null,
    "bids": 0,
@@ -2735,6 +3079,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4356"
@@ -2744,7 +3089,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 480000,
    "sold_price": null,
    "bids": 0,
@@ -2756,6 +3101,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4354"
@@ -2765,7 +3111,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 460000,
    "sold_price": null,
    "bids": 0,
@@ -2777,6 +3123,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4353"
@@ -2786,7 +3133,7 @@
    "community": "Արենի",
    "published": "2026-08-14",
    "start": "2026-09-29 09:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 520000,
    "sold_price": null,
    "bids": 0,
@@ -2798,6 +3145,7 @@
    "kind": "land",
    "item": null,
    "settlements": [
+    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4387"
@@ -2807,7 +3155,7 @@
    "community": "Արենի",
    "published": "2026-08-10",
    "start": "2026-09-25 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 540000,
    "sold_price": null,
    "bids": 0,
@@ -2828,7 +3176,7 @@
    "community": "Արենի",
    "published": "2026-08-10",
    "start": "2026-09-25 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 1010000,
    "sold_price": null,
    "bids": 0,
@@ -2849,7 +3197,7 @@
    "community": "Արենի",
    "published": "2026-08-10",
    "start": "2026-09-25 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 660000,
    "sold_price": null,
    "bids": 0,
@@ -2870,7 +3218,7 @@
    "community": "Արենի",
    "published": "2026-08-10",
    "start": "2026-09-25 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 620000,
    "sold_price": null,
    "bids": 0,
@@ -2891,7 +3239,7 @@
    "community": "Արենի",
    "published": "2026-08-10",
    "start": "2026-09-25 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 480000,
    "sold_price": null,
    "bids": 0,
@@ -2912,7 +3260,7 @@
    "community": "Արենի",
    "published": "2026-08-10",
    "start": "2026-09-25 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 640000,
    "sold_price": null,
    "bids": 0,
@@ -2933,7 +3281,7 @@
    "community": "Արենի",
    "published": "2026-08-10",
    "start": "2026-09-25 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 470000,
    "sold_price": null,
    "bids": 0,
@@ -2954,7 +3302,7 @@
    "community": "Արենի",
    "published": "2026-08-10",
    "start": "2026-09-25 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 650000,
    "sold_price": null,
    "bids": 0,
@@ -2975,7 +3323,7 @@
    "community": "Եղեգնաձոր",
    "published": "2026-08-01",
    "start": "2026-09-22 11:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 4322000,
    "sold_price": 4322000,
    "bids": 1,
@@ -2996,7 +3344,7 @@
    "community": "Եղեգնաձոր",
    "published": "2026-07-22",
    "start": "2026-09-14 11:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 5400000,
    "sold_price": 5400000,
    "bids": 1,
@@ -3017,7 +3365,7 @@
    "community": "Արենի",
    "published": "2026-07-09",
    "start": "2026-08-25 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 3320000,
    "sold_price": 3320000,
    "bids": 1,
@@ -3038,7 +3386,7 @@
    "community": "Արենի",
    "published": "2026-07-09",
    "start": "2026-08-25 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 300000,
    "sold_price": 300000,
    "bids": 1,
@@ -3059,15 +3407,15 @@
    "community": "Արենի",
    "published": "2026-07-08",
    "start": "2026-08-25 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 560000,
    "sold_price": 560000,
    "bids": 1,
    "area_ha": 0.036,
    "cadastre": "10-006-0042-0005",
    "plots": 1,
-   "purpose": "արդյունաբերական",
-   "function": null,
+   "purpose": "արդյունաբերության,",
+   "function": "գյուղատնտեսական արտադրական օբյեկտների տեղադիրքը քարտեզում 39.777778, 45.225157",
    "kind": "land",
    "item": null,
    "settlements": [
@@ -3080,7 +3428,7 @@
    "community": "Եղեգնաձոր",
    "published": "2026-07-01",
    "start": "2026-08-18 11:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 3200000,
    "sold_price": 3200000,
    "bids": 1,
@@ -3101,7 +3449,7 @@
    "community": "Եղեգնաձոր",
    "published": "2026-07-01",
    "start": "2026-08-18 11:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 2000000,
    "sold_price": null,
    "bids": 0,
@@ -3122,7 +3470,7 @@
    "community": "Եղեգնաձոր",
    "published": "2026-07-01",
    "start": "2026-08-18 11:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 3620000,
    "sold_price": 3620000,
    "bids": 1,
@@ -3143,7 +3491,7 @@
    "community": "Եղեգնաձոր",
    "published": "2026-07-01",
    "start": "2026-08-18 11:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 2490000,
    "sold_price": 2490000,
    "bids": 1,
@@ -3164,7 +3512,7 @@
    "community": "Եղեգնաձոր",
    "published": "2026-07-01",
    "start": "2026-08-18 11:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 17620000,
    "sold_price": 17620000,
    "bids": 1,
@@ -3185,7 +3533,7 @@
    "community": "Արենի",
    "published": "2026-07-17",
    "start": "2026-08-04 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 534650,
    "sold_price": 624650,
    "bids": 10,
@@ -3195,7 +3543,7 @@
    "purpose": null,
    "function": null,
    "kind": "vehicle",
-   "item": "ավտոմեքենա VAZ-21214, 2008",
+   "item": "2008թ․ «VAZ-21214» ավտոմեքենա /XTA21214081891803/",
    "settlements": [],
    "url": "https://e-auctions.am/lot-inner/3835"
   },
@@ -3204,7 +3552,7 @@
    "community": "Արենի",
    "published": "2026-07-17",
    "start": "2026-08-04 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 519350,
    "sold_price": 711000,
    "bids": 13,
@@ -3214,7 +3562,7 @@
    "purpose": null,
    "function": null,
    "kind": "vehicle",
-   "item": "ավտոմեքենա VAZ 21214, 2005",
+   "item": "2005թ․ <<VAZ 21214>> ավտոմեքենա /XTA21214051775058/",
    "settlements": [],
    "url": "https://e-auctions.am/lot-inner/3834"
   },
@@ -3223,7 +3571,7 @@
    "community": "Արենի",
    "published": "2026-06-01",
    "start": "2026-06-17 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 1361000,
    "sold_price": 1611000,
    "bids": 6,
@@ -3233,7 +3581,7 @@
    "purpose": null,
    "function": null,
    "kind": "vehicle",
-   "item": "տրակտոր Չինվան, 2017",
+   "item": "2017թ․ Չինվան տրակտոր /1112240050/",
    "settlements": [],
    "url": "https://e-auctions.am/lot-inner/3104"
   },
@@ -3242,7 +3590,7 @@
    "community": "Արենի",
    "published": "2026-06-01",
    "start": "2026-06-17 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 1379000,
    "sold_price": 1929000,
    "bids": 12,
@@ -3252,7 +3600,7 @@
    "purpose": null,
    "function": null,
    "kind": "vehicle",
-   "item": "տրակտոր Չինվան, 2017",
+   "item": "2017թ․ Չինվան տրակտոր /1112200045/",
    "settlements": [],
    "url": "https://e-auctions.am/lot-inner/3103"
   },
@@ -3261,7 +3609,7 @@
    "community": "Արենի",
    "published": "2026-06-01",
    "start": "2026-06-17 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 1109000,
    "sold_price": 1109000,
    "bids": 1,
@@ -3271,7 +3619,7 @@
    "purpose": null,
    "function": null,
    "kind": "vehicle",
-   "item": "ավտոմեքենա VAZ-21214-121-40, 2013",
+   "item": "2013թ․ <<VAZ-21214-121-40>> ավտոմեքենա /XTA212140D2115573",
    "settlements": [],
    "url": "https://e-auctions.am/lot-inner/3100"
   },
@@ -3280,7 +3628,7 @@
    "community": "Արենի",
    "published": "2026-06-01",
    "start": "2026-06-17 10:00",
-   "status": "sold",
+   "status": "open",
    "start_price": 1065000,
    "sold_price": 1065000,
    "bids": 1,
@@ -3290,7 +3638,7 @@
    "purpose": null,
    "function": null,
    "kind": "vehicle",
-   "item": "ավտոմեքենա VAZ-21214-121-40, 2013",
+   "item": "2013թ․ «VAZ-21214-121-40» ավտոմեքենա /XTA212140D2129238/",
    "settlements": [],
    "url": "https://e-auctions.am/lot-inner/3095"
   },
@@ -3299,7 +3647,7 @@
    "community": "Արենի",
    "published": "2026-06-01",
    "start": "2026-06-17 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 611000,
    "sold_price": null,
    "bids": 0,
@@ -3309,7 +3657,7 @@
    "purpose": null,
    "function": null,
    "kind": "vehicle",
-   "item": "ավտոմեքենա VAZ 21214, 2005",
+   "item": "2005թ․ <<VAZ 21214>> ավտոմեքենա /XTA21214051775058/",
    "settlements": [],
    "url": "https://e-auctions.am/lot-inner/3087"
   },
@@ -3318,7 +3666,7 @@
    "community": "Արենի",
    "published": "2026-05-29",
    "start": "2026-06-16 10:00",
-   "status": "unsold",
+   "status": "open",
    "start_price": 629000,
    "sold_price": null,
    "bids": 0,
@@ -3328,7 +3676,7 @@
    "purpose": null,
    "function": null,
    "kind": "vehicle",
-   "item": "ավտոմեքենա VAZ-21214, 2008",
+   "item": "2008թ․ «VAZ-21214» ավտոմեքենա /XTA21214081891803/",
    "settlements": [],
    "url": "https://e-auctions.am/lot-inner/3073"
   }
