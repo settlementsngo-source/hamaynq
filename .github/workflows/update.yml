@@ -9,12 +9,19 @@
 #     Secrets:   TELEGRAM_BOT_TOKEN   (the token @BotFather gave; never put it in a file)
 #     Variables: TELEGRAM_CHANNEL     (e.g. @yeghegnadzor_hamaynq; or set "telegram.all" in data/site.json)
 #   Without the secret the Telegram step does nothing.
+#
+# yeghegnadzor.am refuses requests from GitHub's servers. Its pages are collected once a day
+# in a browser in Armenia (tools/collect.js) and committed as cache/yeghegnadzor.json;
+# that commit starts this workflow, which reads them from there (PAGE_CACHE).
 name: Update data
 
 on:
   schedule:
     - cron: "17 4 * * *"   # every day at 08:17 Yerevan time (04:17 UTC)
   workflow_dispatch: {}      # "Run workflow" button for a manual run
+  push:
+    branches: [main]
+    paths: ["cache/yeghegnadzor.json"]   # the daily collection from the browser
 
 permissions:
   contents: write
@@ -36,6 +43,8 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch new decisions, sessions, problems, notices and lots
+        env:
+          PAGE_CACHE: cache/yeghegnadzor.json
         run: python3 scripts/update_data.py
 
       - name: Post today's news to Telegram
@@ -55,6 +64,7 @@ jobs:
           git config user.email "data-bot@users.noreply.github.com"
           git add data
           git commit -m "Թարմացում՝ $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
           git push
 
       - name: Rebuild the site
