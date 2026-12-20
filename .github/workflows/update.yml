@@ -1,0 +1,64 @@
+# Daily refresh of data/site.json and data/site.js:
+# council and head decisions, sessions, announcements and registered problems
+# from yeghegnadzor.am, procurement notices from gnumner.minfin.am, lots from
+# e-auctions.am. Then, if a Telegram bot is set up, today's news is posted
+# to the channels named in data/site.json ("telegram").
+#
+# Telegram (optional):
+#   Settings → Secrets and variables → Actions →
+#     Secrets:   TELEGRAM_BOT_TOKEN   (the token @BotFather gave; never put it in a file)
+#     Variables: TELEGRAM_CHANNEL     (e.g. @yeghegnadzor_hamaynq; or set "telegram.all" in data/site.json)
+#   Without the secret the Telegram step does nothing.
+name: Update data
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # every day at 08:17 Yerevan time (04:17 UTC)
+  workflow_dispatch: {}      # "Run workflow" button for a manual run
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch new decisions, sessions, problems, notices and lots
+        run: python3 scripts/update_data.py
+
+      - name: Post today's news to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}
+        run: python3 scripts/notify_telegram.py
+
+      - name: Commit if anything changed
+        if: always()
+        run: |
+          if git diff --quiet -- data && [ -z "$(git ls-files --others --exclude-standard data)" ]; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git add data
+          git commit -m "Թարմացում՝ $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Rebuild the site
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
