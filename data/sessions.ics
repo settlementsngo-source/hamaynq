@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//bnakavayreri-hamachap-zargacum//sessions//HY
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Եղեգնաձորի ավագանու նիստեր
+BEGIN:VEVENT
+UID:session-2027-02-11@bnakavayreri-monitor
+DTSTAMP:20261216T000000Z
+DTSTART:20270211T143000Z
+SUMMARY:Եղեգնաձորի ավագանու հերթական նիստ
+LOCATION:Եղեգնաձորի համայնքապետարան
+DESCRIPTION:Աղբյուր՝ Ավագանու 11.11.2026 թ. N 5-Ա որո
+ շում https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=03aa
+ 6278-28ba-4a47-97a6-638700453bdb
+END:VEVENT
+END:VCALENDAR
