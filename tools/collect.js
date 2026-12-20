@@ -33,23 +33,32 @@
   }
 
   // what the site already has, so that only new decisions' pages are opened
-  let known = { head: new Set(), ann: new Set() };
+  let known = { council: new Set(), head: new Set(), ann: new Set() };
   try {
     const site = await (await fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' })).json();
+    known.council = new Set((site.decisions || []).map((d) => d.no));
     known.head = new Set((site.head || []).map((d) => d.no));
     known.ann = new Set((site.announcements || []).map((a) => String(a.id)));
   } catch (e) {
     log.push('site.json not read: ' + e.message);
   }
 
-  // council decisions: list pages, newest first
-  for (let p = 1; p <= 3; p++) {
+  // council decisions: list pages, newest first, until a page holds nothing new
+  // (after a day or two without collection, the next run goes further back)
+  const ROW = /<tr class="dfGrid[^"]*">\s*<td[^>]*><a[^>]*href="\?a=v&(?:amp;)?g=[0-9a-f-]{36}"[^>]*>([^<]+)<\/a>\s*<\/td><td[^>]*>(\d{2}\/\d{2}\/\d{4})<\/td>/g;
+  let newCouncil = 0;
+  for (let p = 1; p <= 6; p++) {
     const q = '?nt=1&dt=CouncilorDecision' + (p > 1 ? '&Grd=Page$' + p : '');
     const rows = rowsOf(await get(DOC + q));
     if (!rows) break;
     pages[SITE + DOC + q] = rows;
-    const dates = [...rows.matchAll(/>(\d{2}\/\d{2}\/\d{4})</g)].map((m) => iso(m[1]));
-    if (dates.some((d) => d < START)) break;
+    let fresh = 0, older = false;
+    for (const m of rows.matchAll(ROW)) {
+      if (iso(m[2]) < START) { older = true; continue; }
+      if (!known.council.has(m[1].trim())) fresh++;
+    }
+    newCouncil += fresh;
+    if (older || (p >= 2 && !fresh)) break;
   }
 
   // sessions
@@ -58,12 +67,13 @@
   // the head's decisions: list pages, and the page of each decision the site does not have yet
   const HEAD_ROW = /<tr class="dfGrid[^"]*">\s*<td[^>]*>([^<]+)<\/td>\s*<td[^>]*>(\d{2}\/\d{2}\/\d{4})<\/td>\s*<td><a[^>]*href="\?a=v&(?:amp;)?g=([0-9a-f-]{36})"/g;
   let newHead = 0;
-  for (let p = 1; p <= 3; p++) {
+  for (let p = 1; p <= 10; p++) {
     const q = '?nt=1&dt=Voroshum' + (p > 1 ? '&Grd=Page$' + p : '');
     const rows = rowsOf(await get(DOC + q));
     if (!rows) break;
     pages[SITE + DOC + q] = rows;
     let older = false;
+    const before = newHead;
     for (const m of rows.matchAll(HEAD_ROW)) {
       const no = m[1].replace('--', '-').trim();
       if (iso(m[2]) < START) { older = true; continue; }
@@ -76,7 +86,7 @@
       pages[SITE + DOC + '?a=v&g=' + m[3]] = t.slice(Math.max(a - 20, 0), b > a ? b + 40 : a + 4200);
       newHead++;
     }
-    if (older) break;
+    if (older || (p >= 2 && newHead === before)) break;
   }
 
   // announcements: the list, and the text of new session and auction notices
@@ -109,7 +119,7 @@
   const textOut = '{\n"version": 1,\n"collected": ' + JSON.stringify(new Date().toISOString()) +
     ',\n"pages": {\n' + keys.map((k) => JSON.stringify(k) + ': ' + JSON.stringify(pages[k])).join(',\n') + '\n}\n}\n';
   const bytes = new TextEncoder().encode(textOut).length;
-  const summary = { pages: keys.length, bytes, newHeadDecisions: newHead, problems: guids.length, notes: log };
+  const summary = { pages: keys.length, bytes, newCouncilDecisions: newCouncil, newHeadDecisions: newHead, problems: guids.length, notes: log };
   window.__bhz = { text: textOut, bytes, summary };
 
   let btn = document.getElementById('__bhz_copy');
