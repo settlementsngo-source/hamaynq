@@ -9,10 +9,16 @@ registered on yeghegnadzor.am, and writes data/site.json and data/site.js.
 
 Run locally:  python3 scripts/update_data.py
 In GitHub Actions: see .github/workflows/update.yml
+
+yeghegnadzor.am refuses requests from GitHub's servers (403). Its pages are
+therefore collected once a day in a browser in Armenia (tools/collect.js) and
+committed as cache/yeghegnadzor.json; with PAGE_CACHE set to that file, pages
+of yeghegnadzor.am are read from it instead of the network.
 Only the Python standard library is used.
 """
 import html
 import json
+import os
 import re
 import sys
 import urllib.parse
@@ -34,10 +40,65 @@ SESSION_ROW = re.compile(
     r'<tr class="dfGrid[^"]*">\s*<td[^>]*>(\d+)</td>\s*<td[^>]*>(\d{2}/\d{2}/\d{4})</td>(.*?)</tr>', re.S)
 
 
+class CacheMiss(Exception):
+    """A yeghegnadzor.am page that the browser collection did not include."""
+
+
+CACHE_MAX_AGE_DAYS = 3
+_cache = None
+
+
+def page_key(url):
+    """The same page whatever the scheme, 'www.' or '&amp;'."""
+    u = html.unescape(url).strip()
+    u = re.sub(r"^https?://", "", u)
+    return re.sub(r"^www\.", "", u)
+
+
+def load_cache():
+    """{page key: html} from PAGE_CACHE, or None when it is not set, missing or too old."""
+    global _cache
+    if _cache is not None:
+        return _cache or None
+    _cache = {}
+    path = os.environ.get("PAGE_CACHE")
+    if not path or not Path(path).exists():
+        return None
+    try:
+        bundle = json.loads(Path(path).read_text(encoding="utf-8"))
+        when = datetime.fromisoformat(bundle["collected"].replace("Z", "+00:00"))
+        age = (datetime.now(when.tzinfo) - when).days
+        if age > CACHE_MAX_AGE_DAYS:
+            print(f"page cache is {age} days old; not used", file=sys.stderr)
+            return None
+        _cache = {page_key(k): v for k, v in bundle["pages"].items()}
+        print(f"page cache: {len(_cache)} pages collected {bundle['collected']}", file=sys.stderr)
+    except Exception as e:
+        print(f"page cache unreadable: {e}", file=sys.stderr)
+    return _cache or None
+
+
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "bnakavayreri-monitor/1.0 (+civic monitoring)"})
+    if "yeghegnadzor.am" in url:
+        cache = load_cache()
+        if cache is not None:
+            key = page_key(url)
+            if key in cache:
+                return cache[key]
+            raise CacheMiss(url)
+    req = urllib.request.Request(url, headers={"User-Agent": "bnakavayreri-monitor/1.0 (+https://hamaynq.am)"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read().decode("utf-8", "replace")
+
+
+def fetch_list_page(url, page):
+    """A page of a list. A later page missing from the browser collection ends the list."""
+    try:
+        return fetch(url)
+    except CacheMiss:
+        if page == 1:
+            raise
+        return ""
 
 
 def parse_date(s):
@@ -117,7 +178,7 @@ def fetch_decisions(names, known):
     new = []
     for page in range(1, MAX_PAGES + 1):
         url = f"{BASE}?nt=1&dt=CouncilorDecision" + (f"&Grd=Page${page}" if page > 1 else "")
-        rows = ROW.findall(fetch(url))
+        rows = ROW.findall(fetch_list_page(url, page))
         if not rows:
             break
         older = False
@@ -169,7 +230,7 @@ TENDER = re.compile(r'<div class="tender" data-id="([^"]+)">(.*?)<p class="tende
 def search_gnumner(term):
     body = urllib.parse.urlencode({"search": term, "submit": ""}).encode()
     req = urllib.request.Request(GNUMNER, data=body, headers={
-        "User-Agent": "bnakavayreri-monitor/1.0 (+civic monitoring)",
+        "User-Agent": "bnakavayreri-monitor/1.0 (+https://hamaynq.am)",
         "Content-Type": "application/x-www-form-urlencoded"})
     with urllib.request.urlopen(req, timeout=120) as r:
         return r.read().decode("utf-8", "replace")
@@ -587,7 +648,7 @@ def fetch_head_decisions(names, known):
     new = []
     for page in range(1, MAX_PAGES + 4):
         url = f"{BASE}?nt=1&dt=Voroshum" + (f"&Grd=Page${page}" if page > 1 else "")
-        rows = HEAD_ROW.findall(fetch(url))
+        rows = HEAD_ROW.findall(fetch_list_page(url, page))
         if not rows:
             break
         older = False
