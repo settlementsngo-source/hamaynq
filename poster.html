@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Գյուղի թերթիկ ցուցատախտակի համար · «Բնակավայրերի համաչափ զարգացում» ՀԿ</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="poster.css">
+</head>
+<body>
+  <!-- Screen only: choose the settlement and print. Each sheet is one A4 page. -->
+  <header class="bar">
+    <div class="bar-in">
+      <a class="back" href="index.html">← Վերադառնալ կայք</a>
+      <label for="pick">Գյուղ</label>
+      <select id="pick"></select>
+      <label for="kind">Տեսակ</label>
+      <select id="kind">
+        <option value="">Մշտական՝ տպել մեկ անգամ</option>
+        <option value="amis">Ամսական ամփոփում</option>
+      </select>
+      <button type="button" id="print">Տպել</button>
+      <p class="bar-note">Տպելիս ընտրեք A4 չափը, լուսանցքները՝ «Ոչ մի» (None), ֆոնի գրաֆիկան՝ միացված։</p>
+    </div>
+  </header>
+  <main id="sheets" aria-live="polite"></main>
+  <script src="assets/qrcode.js"></script>
+  <script src="data/site.js"></script>
+  <script src="poster.js"></script>
+</body>
+</html>

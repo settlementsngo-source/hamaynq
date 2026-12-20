@@ -1,0 +1,818 @@
+{
+  // Mobile menu
+  const btn = document.querySelector('.menu-btn');
+  const menu = document.getElementById('menu');
+  const label = btn ? btn.querySelector('.sr') : null;
+  const setMenu = (open) => {
+    if (!btn || !menu) return;
+    menu.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (label) label.textContent = open ? 'Փակել ցանկը' : 'Բացել ցանկը';
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  if (btn) btn.addEventListener('click', () => setMenu(btn.getAttribute('aria-expanded') !== 'true'));
+  if (menu) menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+  // Current section in the menu
+  const links = menu ? [...menu.querySelectorAll('a[href^="#"]:not(.btn)')] : [];
+  const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    const navObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + entry.target.id)));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach((s) => navObserver.observe(s));
+  }
+
+  // Contact form: opens the visitor's own e-mail program with the message ready for the NGO.
+  // Nothing is sent or stored by the page itself.
+  const NGO_MAIL = (window.SITE && window.SITE.ngo && window.SITE.ngo.email) || 'settlementsngo@gmail.com';
+  const form = document.getElementById('contactForm');
+  const note = document.getElementById('form-note');
+  if (form && note) form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const v = (n) => (form.elements[n] ? form.elements[n].value.trim() : '');
+    const body = [`Անուն՝ ${v('name')}`, `Էլ. փոստ՝ ${v('email')}`, v('village') ? `Բնակավայր՝ ${v('village')}` : '', '', v('message')].filter((x, i) => x || i === 3).join('\n');
+    const href = `mailto:${NGO_MAIL}?subject=${encodeURIComponent('Կայքից. ' + v('topic'))}&body=${encodeURIComponent(body)}`;
+    note.innerHTML = `Բացվում է Ձեր էլ. փոստը՝ պատրաստի նամակով. ուղարկեք այն։ Եթե չբացվեց, գրեք <a href="${href}">${NGO_MAIL}</a> հասցեին։`;
+    window.location.href = href;
+  });
+
+  const year = document.getElementById('year');
+  if (year) year.textContent = String(new Date().getFullYear());
+}
+
+/* ---------- Monitoring data: settlement card, distances, timeline, procurement ----------
+   Everything below is drawn from data/site.js (window.SITE), which the daily job
+   rewrites. If the file is missing, the pre-rendered markup stays as it is. */
+{
+  const D = window.SITE;
+  if (D && D.settlements) {
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const NB = ' ';
+    const int = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+    const km = (x) => x.toFixed(1).replace('.', ',') + NB + 'կմ';
+    const day = (iso) => iso.split('-').reverse().join('.');
+    const dm = (iso) => iso.slice(8, 10) + '.' + iso.slice(5, 7);
+    const MONTHS = ['հունվար', 'փետրվար', 'մարտ', 'ապրիլ', 'մայիս', 'հունիս', 'հուլիս', 'օգոստոս', 'սեպտեմբեր', 'հոկտեմբեր', 'նոյեմբեր', 'դեկտեմբեր'];
+    const monthName = (ym) => { const m = MONTHS[+ym.slice(5, 7) - 1]; return m[0].toUpperCase() + m.slice(1) + ' ' + ym.slice(0, 4); };
+    const GROUPS = { y: 'Նախկին Եղեգնաձոր', a: 'Նախկին Արենի', e: 'Նախկին Եղեգիս' };
+    const CENTRE = 'Եղեգնաձոր';
+    const SEATS = D.sources && D.sources.seats;
+    const S = D.settlements;
+    const byName = Object.fromEntries(S.map((s) => [s.name, s]));
+    /* Each settlement has its own address: the page's address + #slug (e.g. #getap).
+       On the site's own host the current address is used; elsewhere (inside a viewer) the published one. */
+    const siteUrl = (() => {
+      try {
+        const own = /^https?:$/.test(location.protocol) && (location.hostname.endsWith('github.io')
+          || (D.site_url && new URL(D.site_url).hostname === location.hostname));
+        return own ? location.origin + location.pathname : (D.site_url || '');
+      } catch (x) { return D.site_url || ''; }
+    })();
+    /* Armenian genitive of a place name: Գետափ → Գետափի, Մալիշկա → Մալիշկայի, Արենի → Արենիի */
+    const gen = (n) => (n.endsWith('ա') ? n + 'յի' : n + 'ի');
+    const linkOf = (name) => siteUrl + '#' + (byName[name] ? byName[name].slug : '');
+    const tgOf = (name) => {
+      const t = D.telegram || {};
+      const c = ((t.villages && t.villages[name]) || t.all || '').replace(/^@/, '');
+      return /^[A-Za-z0-9_]{4,}$/.test(c) ? 'https://t.me/' + c : '';
+    };
+    const qrSvg = (text) => {
+      if (typeof window.qrcode !== 'function') return '';
+      const q = window.qrcode(0, 'M');
+      q.addData(text);
+      q.make();
+      return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true, title: 'QR կոդ՝ ' + text });
+    };
+    const decisions = D.decisions || [];
+    const procurement = D.procurement || [];
+    const auctions = D.auctions || [];
+    const pad = (n) => String(n).padStart(2, '0');
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const upcoming = (D.upcoming || []).filter((u) => u.date >= todayIso);
+    const announcements = D.announcements || [];
+    const MERGER = '2026-11-11';
+    const money = (n) => int(n) + NB + '֏';
+    const ha = (x) => String(+x.toFixed(4)).replace('.', ',') + NB + 'հա';
+    const MONTHS_GEN = ['հունվարի', 'փետրվարի', 'մարտի', 'ապրիլի', 'մայիսի', 'հունիսի', 'հուլիսի', 'օգոստոսի', 'սեպտեմբերի', 'հոկտեմբերի', 'նոյեմբերի', 'դեկտեմբերի'];
+    const aucOf = (name) => auctions.filter((a) => (a.settlements || []).includes(name));
+    const lotText = (a) => a.kind === 'land'
+      ? [a.area_ha ? ha(a.area_ha) : '', (a.purpose ? a.purpose + ' նշանակության ' : '') + (a.plots > 1 ? a.plots + ' հողամաս' : 'հողամաս'), a.function || ''].filter(Boolean).join(', ')
+      : (a.item || 'Շարժական գույք');
+    const lotStatus = (a) => a.status === 'sold'
+      ? `Վաճառվել է՝ ${money(a.sold_price || a.start_price)}${a.bids > 1 ? `, ${a.bids} հայտ` : ''}`
+      : (a.status === 'open' ? `Ընթացքում է. մեկնարկային գինը՝ ${money(a.start_price)}` : `Չի վաճառվել. մեկնարկային գինը՝ ${money(a.start_price)}`);
+    const decOf = (name) => decisions.filter((d) => (d.settlements || []).includes(name)).sort((a, b) => b.date.localeCompare(a.date));
+    const procOf = (name) => procurement.filter((p) => (p.settlements || []).includes(name));
+    const head = D.head || [];
+    const heads = D.admin_heads || {};
+    const problems = D.problems || [];
+    const headOf = (name) => head.filter((d) => (d.settlements || []).includes(name));
+    const probOf = (name) => problems.filter((x) => x.settlement === name);
+    /* Remembered on this device only: the visitor's own village, and what they have already seen
+       in each village, so that items added since the last visit can be marked «Նոր». */
+    const store = {
+      get: (k) => { try { return window.localStorage.getItem(k); } catch (x) { return null; } },
+      set: (k, v) => { try { window.localStorage.setItem(k, v); } catch (x) { /* storage may be off */ } }
+    };
+    const myVillage = () => { const n = store.get('bhz-my'); return n && byName[n] ? n : null; };
+    const setMy = (name) => { if (byName[name]) store.set('bhz-my', name); };
+    const freshCache = {};
+    const newSet = (name) => {
+      if (freshCache[name]) return freshCache[name];
+      const urls = [...decOf(name), ...headOf(name), ...procOf(name), ...aucOf(name)].map((x) => x.url);
+      let seen = null;
+      try { seen = JSON.parse(store.get('bhz-seen-' + byName[name].slug) || 'null'); } catch (x) { seen = null; }
+      freshCache[name] = new Set(Array.isArray(seen) ? urls.filter((u) => !seen.includes(u)) : []);
+      store.set('bhz-seen-' + byName[name].slug, JSON.stringify(urls));
+      return freshCache[name];
+    };
+    /* A decision shown in plain words first, with its official title under it */
+    const twoLines = (d) => (d.plain ? `${esc(d.plain)}<small class="official">${esc(d.title)}</small>` : esc(d.title));
+    const isoDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+    const days = (a, b) => Math.round((isoDate(b) - isoDate(a)) / 86400000);
+    const HEAD_CATS = [['addr', 'Հասցեավորում'], ['land', 'Հող և համայնքային գույք'], ['legal', 'Ինքնակամ շինությունների օրինականացում'], ['staff', 'Կադրեր և նշանակումներ'], ['permit', 'Թույլտվություններ'], ['amend', 'Նախկին որոշումների փոփոխություն'], ['social', 'Սոցիալական հարցեր'], ['other', 'Այլ']];
+    const CAT_NAME = Object.fromEntries(HEAD_CATS);
+    const ranked = S.filter((s) => s.name !== CENTRE).sort((a, b) => b.km - a.km);
+    const key = (g) => `<i class="key key-${g}" aria-hidden="true"></i>`;
+
+    document.querySelectorAll('[data-updated]').forEach((el) => { if (D.updated) el.textContent = day(D.updated); });
+
+    /* Map layers: which settlements are marked */
+    const LAYERS = {
+      dec: { has: (n) => decOf(n).length > 0, key: 'Կանաչով են այն բնակավայրերը, որոնց անունը կա ավագանու որոշման վերնագրում։' },
+      head: { has: (n) => headOf(n).length > 0, key: 'Կանաչով են այն բնակավայրերը, որոնց վերաբերող համայնքի ղեկավարի որոշում կա միավորումից հետո։ Բնակավայրը գտնված է որոշման տեքստում։' },
+      proc: { has: (n) => procOf(n).length > 0, key: 'Կանաչով են այն բնակավայրերը, որոնց անունով գնման հայտարարություն կա 11.11.2026-ից հետո։' },
+      auc: { has: (n) => aucOf(n).length > 0, key: 'Կանաչով են այն բնակավայրերը, որտեղ համայնքային գույք է աճուրդի հանվել e-auctions.am-ում (2026 թ.)։' },
+      budget: { has: () => false, key: '2027 թ. բյուջեն դեռ հրապարակված չէ. երբ հրապարակվի, այստեղ կերևան գումարներն ըստ բնակավայրերի։' }
+    };
+    let layer = 'dec';
+    let current = CENTRE;
+
+    const board = $('board');
+    const drawBoard = () => {
+      if (!board) return;
+      board.innerHTML = Object.keys(GROUPS).map((g) => {
+        const list = S.filter((s) => s.group === g);
+        const on = list.filter((s) => LAYERS[layer].has(s.name)).length;
+        return `<div class="group"><div class="group-head"><h3>${key(g)}${GROUPS[g]}</h3><p class="count"><b>${on}</b> / ${list.length}</p></div>`
+          + '<ul class="tiles">' + list.map((s) => `<li><button type="button" data-name="${esc(s.name)}" class="${LAYERS[layer].has(s.name) ? 'on' : ''}" aria-pressed="${s.name === current}">${esc(s.name)}</button></li>`).join('') + '</ul></div>';
+      }).join('');
+    };
+
+    const applyLayer = () => {
+      document.querySelectorAll('.map .pt').forEach((pt) => pt.classList.toggle('on', LAYERS[layer].has(pt.dataset.name)));
+      document.querySelectorAll('.layers button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === layer)));
+      const k = $('map-key');
+      if (k) k.textContent = LAYERS[layer].key;
+      drawBoard();
+    };
+
+    /* Settlement card */
+    const sett = $('sett');
+    const seatText = (s) => {
+      if (s.seat) return esc(s.seat);
+      if (s.name === 'Մոզրով') return 'Առանձին նստավայր չի սահմանվել. Մոզրովում է Գնիշիկի վարչական ղեկավարի նստավայրը';
+      return 'Առանձին վարչական ղեկավարի նստավայր չի սահմանվել';
+    };
+    const drawCard = (name) => {
+      const s = byName[name];
+      if (!s || !sett) return;
+      const ds = decOf(name);
+      const ps = procOf(name);
+      const fresh = newSet(name);
+      const nw = (url) => (fresh.has(url) ? '<em class="new">Նոր</em>' : '');
+      const dist = name === CENTRE
+        ? '<b>Համայնքի կենտրոն</b>'
+        : `<b>${km(s.km)}</b><span>ուղիղ գծով. ճանապարհով ավելի երկար է</span>`;
+      const pop = s.pop2011 === 0
+        ? '<b>0</b><span>2011 թ. մարդահամարով մշտական բնակիչ չի գրանցվել</span>'
+        : `<b>${int(s.pop2011)}</b><span>2011 թ. մարդահամար</span>`;
+      const decHtml = ds.length
+        ? '<ul class="sett-list">' + ds.map((d) => `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code><span>${nw(d.url)}${twoLines(d)}</span><time datetime="${d.date}">${dm(d.date)}</time></a></li>`).join('') + '</ul>'
+        : '<p class="sett-empty">Նոր ավագանու որոշումների վերնագրերում դեռ չի նշվել։</p>';
+      const procHtml = ps.length
+        ? '<ul class="sett-list sett-proc">' + ps.slice(0, 3).map((p) => `<li><a href="${esc(p.url)}"><span>${nw(p.url)}${esc(p.title)}</span><time datetime="${p.date}">${dm(p.date)}</time><small>${esc(p.section_short || '')}</small></a></li>`).join('') + '</ul>'
+          + (ps.length > 3 ? `<p class="sett-more"><a href="#money" data-proc-filter="${esc(name)}">Բոլոր ${ps.length} հայտարարությունները</a></p>` : '')
+        : '<p class="sett-empty">11.11.2026-ից հետո բնակավայրի անունով հայտարարություն չի գտնվել։</p>';
+      const hs = headOf(name);
+      /* One short line of facts at the top of the card */
+      const summary = (() => {
+        const all = ds.length + hs.length;
+        const pc = procOf(name).filter((p) => p.date >= MERGER).length;
+        const vh = heads[name];
+        const who = name === CENTRE ? 'Համայնքի կենտրոն'
+          : vh && vh.role === 'appoint' ? `Վարչական ղեկավար՝ <b>${esc(vh.person || '')}</b>`
+            : vh && vh.role === 'release' ? 'Վարչական ղեկավար՝ <b>նշանակված չէ</b>'
+              : 'Վարչական ղեկավար՝ որոշում չկա';
+        const open = probOf(name).filter((x) => !x.closed).sort((a, b) => a.date.localeCompare(b.date));
+        const prob = !open.length ? 'Բաց ահազանգ չկա'
+          : `<b>${open.length}</b> բաց ահազանգ (${days(open[0].date, todayIso)} օր)`;
+        const nu = fresh.size ? `<span class="is-new"><b>${fresh.size}</b> նոր՝ նախորդ այցից հետո</span>` : '';
+        return nu + [`<b>${all}</b> որոշում`, `<b>${pc}</b> գնում`, who, prob].map((x) => `<span>${x}</span>`).join('');
+      })();
+      const vh = heads[name];
+      const vhHtml = name === CENTRE ? ''
+        : `<div><dt>Վարչական ղեկավար</dt><dd>${vh && vh.role === 'appoint'
+          ? `<b>${esc(vh.person || 'Նշանակված է')}</b><span>վերանշանակվել է ${day(vh.date)}, <a href="${esc(vh.url)}">${esc(vh.no)} որոշում</a></span>`
+          : vh && vh.role === 'release'
+            ? `<b>Նշանակման որոշում դեռ չկա</b><span>պաշտոնակատարն ազատվել է ${day(vh.date)}, <a href="${esc(vh.url)}">${esc(vh.no)} որոշում</a></span>`
+            : '<span>Համայնքի ղեկավարի որոշումներում դեռ նշված չէ</span>'}</dd></div>`;
+      const cats = HEAD_CATS.map(([k, t]) => [t, hs.filter((d) => d.cat === k).length]).filter(([, n]) => n);
+      const headHtml = hs.length
+        ? `<p class="sett-empty">${cats.map(([t, n]) => `${esc(t.toLowerCase())}՝ ${n}`).join(', ')}։</p>`
+          + '<ul class="sett-list">' + hs.slice(0, 3).map((d) => `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code><span>${nw(d.url)}${twoLines(d)}</span><time datetime="${d.date}">${dm(d.date)}</time></a></li>`).join('') + '</ul>'
+          + (hs.length > 3 ? `<p class="sett-more"><a href="#leader" data-ld-filter="${esc(name)}">Բոլոր ${hs.length} որոշումները</a></p>` : '')
+        : '<p class="sett-empty">Միավորումից հետո այս բնակավայրի մասին ղեկավարի որոշում չի գտնվել։</p>';
+      const pr = probOf(name);
+      const openPr = pr.filter((x) => !x.closed);
+      const probHtml = (pr.length
+        ? `<p class="sett-empty">Պաշտոնական համակարգում՝ ${pr.length} ահազանգ, որից ${openPr.length} բաց${openPr.length ? `՝ ամենահինը ${days(openPr[openPr.length - 1].date, todayIso)} օր է սպասում` : ''}։</p>`
+        : '<p class="sett-empty">Պաշտոնական համակարգում այս բնակավայրից ահազանգ չկա։</p>')
+        + `<p class="sett-more"><a href="#report" data-rp-place="${esc(name)}">Հայտնել խնդրի մասին</a></p>`;
+      const as = aucOf(name);
+      const soldSum = as.filter((a) => a.status === 'sold').reduce((t, a) => t + (a.sold_price || 0), 0);
+      const aucHtml = as.length
+        ? `<p class="sett-empty">${as.filter((a) => a.status === 'sold').length} վաճառված՝ ${money(soldSum)}, ${as.filter((a) => a.status === 'unsold').length} չվաճառված։</p>`
+          + '<ul class="sett-list sett-proc">' + as.slice(0, 3).map((a) => `<li><a href="${esc(a.url)}"><span>${nw(a.url)}${esc(lotText(a))}</span><time datetime="${a.start.slice(0, 10)}">${dm(a.start.slice(0, 10))}</time><small>${esc(lotStatus(a))}</small></a></li>`).join('') + '</ul>'
+          + (as.length > 3 ? `<p class="sett-more"><a href="#auc" data-auc-filter="${esc(name)}">Բոլոր ${as.length} լոտերը</a></p>` : '')
+        : '<p class="sett-empty">Այս բնակավայրում համայնքային գույքի աճուրդ չի գտնվել։</p>';
+      sett.innerHTML = `<div class="app-bar"><span>Բնակավայրի քարտ</span><span>${key(s.group)}${GROUPS[s.group]}</span></div>
+        <div class="sett-body">
+          <h3 class="sett-name">${esc(name)}</h3>
+          <div class="sett-actions">
+            <button type="button" class="btn btn-line-dark btn-sm" data-share>Կիսվել հղումով</button>
+            <button type="button" class="btn btn-line-dark btn-sm" data-qr aria-expanded="false" aria-controls="sett-qr">QR կոդ</button>
+            <a class="btn btn-line-dark btn-sm" href="poster.html#${esc(s.slug)}" target="_blank" rel="noopener">Տպելու թերթիկ</a>
+            ${tgOf(name) ? `<a class="btn btn-line-dark btn-sm" href="${esc(tgOf(name))}" target="_blank" rel="noopener">Ծանուցումներ Telegram-ում</a>` : ''}
+          </div>
+          <p class="sett-status" id="sett-status" role="status"></p>
+          <p class="sett-sum" title="Միավորումից (${day(MERGER)}) ի վեր">${summary}</p>
+          <div class="sett-qr" id="sett-qr" hidden></div>
+          <dl class="facts">
+            <div><dt>Բնակչություն</dt><dd>${pop}</dd></div>
+            <div><dt>Հեռավորությունը Եղեգնաձորից</dt><dd>${dist}</dd></div>
+            <div><dt>${name === CENTRE ? 'Համայնքի ղեկավարի և ավագանու նստավայրը' : 'Վարչական ղեկավարի նստավայրը'}</dt><dd><span class="seat">${seatText(s)}</span>${SEATS ? `<a href="${esc(SEATS)}">N 09-Ա որոշում</a>` : ''}</dd></div>
+            ${vhHtml}
+          </dl>
+          <h4 class="sett-h">Ավագանու որոշումներ <span>${ds.length}</span></h4>
+          ${decHtml}
+          <h4 class="sett-h">Համայնքի ղեկավարի որոշումներ <span>${hs.length}</span></h4>
+          ${headHtml}
+          <h4 class="sett-h">Ահազանգեր <span>${pr.length}</span></h4>
+          ${probHtml}
+          <h4 class="sett-h">Գնումների հայտարարություններ <span>${ps.length}</span></h4>
+          ${procHtml}
+          <h4 class="sett-h">Աճուրդներ <span>${as.length}</span></h4>
+          ${aucHtml}
+          <h4 class="sett-h">2027 թ. բյուջե</h4>
+          <p class="sett-wait"><i aria-hidden="true"></i>Սպասվում է. բյուջեն դեռ հրապարակված չէ</p>
+        </div>`;
+    };
+
+    const pick = (name, opts = {}) => {
+      if (!byName[name]) return;
+      current = name;
+      if (opts.hash && siteUrl && location.href.startsWith(siteUrl)) {
+        try { history.replaceState(null, '', '#' + byName[name].slug); } catch (x) { /* a viewer may not allow it */ }
+      }
+      document.querySelectorAll('.map .pt').forEach((pt) => pt.setAttribute('aria-pressed', String(pt.dataset.name === name)));
+      document.querySelectorAll('#board button[data-name], #bars button[data-name]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.name === name)));
+      drawCard(name);
+      if (opts.scroll && sett) {
+        const top = window.innerWidth > 1060 ? document.getElementById('pilot') : sett;
+        top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    if (sett) sett.addEventListener('click', async (e) => {
+      const status = $('sett-status');
+      const url = linkOf(current);
+      if (e.target.closest('[data-share]')) {
+        const title = `${current}. ի՞նչ է արվում գյուղի համար`;
+        try {
+          if (navigator.share) { await navigator.share({ title, url }); return; }
+          await navigator.clipboard.writeText(url);
+          status.textContent = 'Հղումը պատճենված է՝ ' + url;
+        } catch (x) {
+          if (x && x.name === 'AbortError') return;
+          status.textContent = 'Պատճենեք հղումը՝ ' + url;
+        }
+      }
+      const qb = e.target.closest('[data-qr]');
+      if (qb) {
+        const box = $('sett-qr');
+        const open = box.hidden;
+        box.hidden = !open;
+        qb.setAttribute('aria-expanded', String(open));
+        if (open) box.innerHTML = `<div class="sett-qr-img">${qrSvg(url)}</div><p>Սկանավորեք հեռախոսով՝ ${esc(gen(current))} էջը բացելու համար։<br><span>${esc(url)}</span></p>`;
+      }
+    });
+
+    document.querySelectorAll('.map .pt').forEach((pt) => {
+      pt.addEventListener('click', () => pick(pt.dataset.name, { hash: true }));
+      pt.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(pt.dataset.name); }
+      });
+    });
+    if (board) board.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-name]');
+      if (b) pick(b.dataset.name, { scroll: window.innerWidth <= 1060, hash: true });
+    });
+    document.querySelectorAll('.layers button').forEach((b) => b.addEventListener('click', () => { layer = b.dataset.layer; applyLayer(); }));
+
+    /* Distances: summary per former community and the ranked bars */
+    const avg = (xs) => xs.reduce((a, b) => a + b, 0) / (xs.length || 1);
+    const sum = $('dist-sum');
+    if (sum) {
+      const rows = Object.keys(GROUPS).map((g) => {
+        const list = S.filter((s) => s.group === g && s.name !== CENTRE);
+        const pop = S.filter((s) => s.group === g).reduce((a, s) => a + s.pop2011, 0);
+        const far = list.slice().sort((a, b) => b.km - a.km)[0];
+        return `<div class="stat"><h3>${key(g)}${GROUPS[g]}</h3><p class="stat-v"><b>${km(avg(list.map((s) => s.km)))}</b><span>միջին հեռավորությունը</span></p>`
+          + `<p class="stat-s">Ամենահեռուն՝ ${esc(far.name)}, ${km(far.km)}։ ${S.filter((s) => s.group === g).length} բնակավայր, ${int(pop)} բնակիչ (2011)։</p></div>`;
+      }).join('');
+      const named = S.filter((s) => decOf(s.name).length && s.name !== CENTRE);
+      const other = S.filter((s) => !decOf(s.name).length && s.name !== CENTRE);
+      const fact = named.length
+        ? `<p class="stat-fact">Որոշման վերնագրում նշված բնակավայրերը (առանց կենտրոնի) Եղեգնաձորից միջինում ${km(avg(named.map((s) => s.km)))} են հեռու, չնշվածները՝ ${km(avg(other.map((s) => s.km)))}։</p>`
+        : '';
+      sum.innerHTML = rows + fact;
+    }
+    const bars = $('bars');
+    if (bars) {
+      const max = ranked[0] ? ranked[0].km : 1;
+      bars.innerHTML = ranked.map((s) => {
+        const mentioned = decOf(s.name).length > 0;
+        const tip = `${s.name}. ${km(s.km)}, ${s.pop2011 ? int(s.pop2011) + ' բնակիչ (2011)' : '2011-ին բնակիչ չի գրանցվել'}, ${GROUPS[s.group].toLowerCase()}`;
+        return `<li><button type="button" data-name="${esc(s.name)}" aria-pressed="false" title="${esc(tip)}" aria-label="${esc(tip)}. Բացել քարտը">`
+          + `<span class="bar-name">${key(s.group)}${esc(s.name)}${mentioned ? '<i class="dot" aria-hidden="true"></i>' : ''}</span>`
+          + `<span class="bar-track"><i style="width:${(s.km / max * 100).toFixed(1)}%"></i></span>`
+          + `<b class="bar-val">${s.km.toFixed(1).replace('.', ',')}</b></button></li>`;
+      }).join('');
+      bars.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-name]');
+        if (b) pick(b.dataset.name, { scroll: true });
+      });
+    }
+
+    /* Next session and open announcements */
+    const next = $('next');
+    if (next) {
+      const u = upcoming[0];
+      const open = announcements.filter((a) => !a.deadline || a.deadline >= todayIso);
+      let html = '';
+      if (u) {
+        const [yy, mm, dd] = u.date.split('-').map(Number);
+        const left = Math.round((new Date(yy, mm - 1, dd) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+        html += `<div class="next-card">
+          <div class="next-date" aria-hidden="true"><b>${+u.date.slice(8, 10)}</b><span>${MONTHS_GEN[+u.date.slice(5, 7) - 1]}</span><span>${u.date.slice(0, 4)}</span></div>
+          <div class="next-body">
+            <p class="next-label">Հաջորդ նիստը</p>
+            <h3>${+u.date.slice(8, 10)} ${MONTHS_GEN[+u.date.slice(5, 7) - 1]} ${u.date.slice(0, 4)} թ.${u.time ? `, ժամը ${esc(u.time)}` : ''}</h3>
+            <p>${esc(u.type)}, ${esc(u.place || '')}${left >= 0 ? `. մնաց ${left} օր` : ''}</p>
+            <p class="next-src">Աղբյուրը՝ <a href="${esc(u.url)}">${esc(u.source)}</a></p>
+            <a class="btn btn-dark next-cal" href="data/sessions.ics" download="eghegnadzor-avagani-nister.ics">Ավելացնել օրացույցում</a>
+          </div>
+        </div>`;
+      } else {
+        html += '<div class="next-card"><div class="next-body"><p class="next-label">Հաջորդ նիստը</p><h3>Դեռ հայտարարված չէ</h3></div></div>';
+      }
+      html += `<div class="next-side">
+          <h3>Բաց հայտարարություններ</h3>
+          ${open.length ? '<ul>' + open.map((a) => `<li><a href="${esc(a.url)}">${esc(a.title)}</a><span>${a.deadline ? `մինչև ${day(a.deadline)}` : day(a.date)}</span></li>`).join('') + '</ul>' : '<p>Այս պահին բաց հայտարարություն չկա։</p>'}
+          <p class="next-note">Արտահերթ նիստերը կհայտնվեն այստեղ, երբ համայնքապետարանը դրանց մասին հայտարարություն հրապարակի yeghegnadzor.am-ում։</p>
+        </div>`;
+      next.innerHTML = html;
+    }
+
+    /* Timeline by month */
+    const tl = $('tl');
+    if (tl) {
+      const sessions = (D.sessions || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      const months = [...new Set(sessions.map((s) => s.date.slice(0, 7)).concat(decisions.map((d) => d.date.slice(0, 7)), upcoming.map((u) => u.date.slice(0, 7))))].sort();
+      const maxDec = Math.max(1, ...months.map((m) => decisions.filter((d) => d.date.startsWith(m)).length));
+      tl.innerHTML = `<p class="tl-key"><span><i class="sw sw-a" aria-hidden="true"></i>Կոնկրետ բնակավայրի համար</span><span><i class="sw sw-n" aria-hidden="true"></i>Այլ որոշումներ</span></p>`
+        + months.map((m) => {
+          const ses = sessions.filter((s) => s.date.startsWith(m));
+          const dec = decisions.filter((d) => d.date.startsWith(m));
+          const spec = dec.filter((d) => (d.settlements || []).length).length;
+          const w = (n) => (n / maxDec * 100).toFixed(1);
+          const sesHtml = ses.map((x) => {
+            const ds = dec.filter((d) => d.date === x.date);
+            const items = ds.map((d) => {
+              const chips = (d.settlements || []).map((n) => `<button type="button" class="chip" data-name="${esc(n)}">${esc(n)}</button>`).join('');
+              return `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code><span>${twoLines(d)}</span></a>${chips ? `<span class="chips">${chips}</span>` : ''}</li>`;
+            }).join('');
+            const linksHtml = [x.video ? `<a href="${esc(x.video)}">Տեսագրություն</a>` : '', x.url ? `<a href="${esc(x.url)}">Նիստի էջը</a>` : ''].filter(Boolean).join('');
+            return `<li class="tl-session"><time datetime="${x.date}">${dm(x.date)}</time><div><h4>Նիստ ${x.n}<span>${esc(x.type)}</span></h4>`
+              + `<details${x === ses[ses.length - 1] && m === months[months.length - 1] ? ' open' : ''}><summary>${ds.length} որոշում</summary><ul class="tl-dec">${items}</ul></details></div>`
+              + `<p class="tl-links">${linksHtml}</p></li>`;
+          }).join('');
+          const plans = upcoming.filter((u) => u.date.startsWith(m));
+          const planHtml = plans.map((u) => `<li class="tl-session tl-plan"><time datetime="${u.date}">${dm(u.date)}</time><div><h4>Սպասվող նիստ<span>${esc(u.type)}${u.time ? `, ժամը ${esc(u.time)}` : ''}</span></h4><p class="tl-plan-src">Օրը սահմանված է՝ <a href="${esc(u.url)}">${esc(u.source)}</a></p></div><p class="tl-links"><a href="data/sessions.ics" download="eghegnadzor-avagani-nister.ics">Օրացույցում</a></p></li>`).join('');
+          if (!ses.length && !dec.length) {
+            return `<div class="tl-month tl-month-plan"><div class="tl-head"><h3>${monthName(m)}</h3><p class="tl-nums-plan">${plans.length} սպասվող նիստ</p></div><ol class="tl-sessions">${planHtml}</ol></div>`;
+          }
+          return `<div class="tl-month"><div class="tl-head"><h3>${monthName(m)}</h3>`
+            + `<dl class="tl-nums"><div><dt>նիստ</dt><dd>${ses.length}</dd></div><div><dt>որոշում</dt><dd>${dec.length}</dd></div><div><dt>որից՝ բնակավայրի համար</dt><dd>${spec}</dd></div></dl>`
+            + `<div class="tl-bar" role="img" aria-label="${dec.length} որոշում, որից ${spec}-ը՝ կոնկրետ բնակավայրի համար">`
+            + (spec ? `<i class="sw-a" style="width:${w(spec)}%"></i>` : '') + (dec.length - spec ? `<i class="sw-n" style="width:${w(dec.length - spec)}%"></i>` : '') + '</div></div>'
+            + `<ol class="tl-sessions">${sesHtml}${planHtml}</ol></div>`;
+        }).join('');
+      tl.addEventListener('click', (e) => {
+        const c = e.target.closest('.chip[data-name]');
+        if (c) pick(c.dataset.name, { scroll: true });
+      });
+    }
+
+    /* Budget and procurement */
+    const budget = $('budget');
+    if (budget) {
+      const b = D.budget2027 || {};
+      const amend = decisions.find((d) => d.no === '17-Ն');
+      const plans = procurement.filter((p) => p.buyer === 'community' && /համայնքի կարիքների համար 2026թ\. կատարվող գնումների պլան/i.test(p.title) && /փոփոխված/i.test(p.title));
+      budget.innerHTML = `<div class="app-bar"><span>Բյուջե <b>/ 2027</b></span><span>Ստուգվել է՝ ${b.checked ? day(b.checked) : ''}</span></div>
+        <div class="app-body">
+          <p class="wait-line"><i aria-hidden="true"></i>Սպասվում է</p>
+          <p>Միավորված համայնքի 2027 թ. բյուջեի նախագիծը yeghegnadzor.am-ի որոշումների նախագծերում դեռ չկա։</p>
+          <p>2026 թ. շարունակում են գործել նախկին երեք համայնքների բյուջեները${amend ? `, որոնք փոփոխվել են <a href="${esc(amend.url)}">17-Ն որոշմամբ</a>` : ''}։</p>
+          ${plans.length ? `<p>Համայնքի 2026 թ. գնումների պլանի փոփոխված տարբերակը gnumner.minfin.am-ում հրապարակվել է ${plans.length} անգամ՝ վերջինը ${day(plans[0].date)}-ին։</p>` : ''}
+          <p>Բյուջեի հրապարակումից հետո ծախսերը կբաշխվեն ըստ բնակավայրերի, իսկ քարտեզի «Բյուջե 2027» շերտում կերևան գումարները։ Թվերը կվերցվեն միայն պաշտոնական փաստաթղթից։</p>
+        </div>`;
+    }
+    const proc = $('proc');
+    if (proc) {
+      let filter = 'community';
+      let place = '';
+      let all = false;
+      const FIRST = 12;
+      const KIND = { community: 'Համայնքային', state: 'Պետական', other: 'Այլ' };
+      const draw = () => {
+        const list = procurement.filter((p) => (filter === 'all' || p.buyer === filter) && (!place || (p.settlements || []).includes(place)));
+        const comm = procurement.filter((p) => p.buyer === 'community');
+        const places = new Set(procurement.flatMap((p) => p.settlements || []));
+        const opts = ['<option value="">Բոլոր բնակավայրերը</option>'].concat(S.filter((s) => places.has(s.name)).map((s) => `<option${s.name === place ? ' selected' : ''}>${esc(s.name)}</option>`)).join('');
+        proc.innerHTML = `<div class="proc-kpis">
+            <div><b>${procurement.length}</b><span>հայտարարություն 11.11.2026-ից</span></div>
+            <div><b>${comm.length}</b><span>համայնքային պատվիրատուներից</span></div>
+            <div><b>${places.size}</b><span>բնակավայր՝ անունով</span></div>
+          </div>
+          <div class="proc-tools">
+            <div class="seg" role="group" aria-label="Պատվիրատու">
+              ${['community', 'state', 'all'].map((k) => `<button type="button" data-kind="${k}" aria-pressed="${filter === k}">${k === 'all' ? 'Բոլորը' : KIND[k]}</button>`).join('')}
+            </div>
+            <label class="sr" for="proc-place">Բնակավայր</label>
+            <select id="proc-place">${opts}</select>
+          </div>
+          ${list.length ? '<ul class="rows proc-rows">' + list.slice(0, all ? list.length : FIRST).map((p) => `<li><a href="${esc(p.url)}"><time datetime="${p.date}">${dm(p.date)}</time><span><b>${esc((p.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>${esc(p.title)}</span><code>${esc(p.section_short || '')}</code></a></li>`).join('') + '</ul>'
+            : '<p class="proc-empty">Այս ընտրությամբ հայտարարություն չկա։</p>'}
+          ${!all && list.length > FIRST ? `<button type="button" class="btn btn-line-dark proc-all">Ցույց տալ բոլոր ${list.length}-ը</button>` : ''}
+          <p class="proc-note">Աղբյուրը՝ gnumner.minfin.am-ի որոնում։ Հայտարարությունը կապվում է բնակավայրին, եթե նրա անունը կա վերնագրում։ Պայմանագրերի գումարները կավելացվեն կնքված պայմանագրերի հայտարարություններից։</p>`;
+      };
+      draw();
+      proc.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-kind]');
+        if (b) { filter = b.dataset.kind; all = false; draw(); }
+        if (e.target.closest('.proc-all')) { all = true; draw(); }
+      });
+      proc.addEventListener('change', (e) => {
+        if (e.target.id === 'proc-place') { place = e.target.value; all = false; draw(); }
+      });
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-proc-filter]');
+        if (a) { place = a.dataset.procFilter; filter = 'all'; all = true; draw(); }
+      });
+    }
+
+    /* Community property auctions (e-auctions.am) */
+    const auc = $('auc');
+    if (auc) {
+      let afilter = 'all';
+      let aplace = '';
+      let aall = false;
+      const sold = auctions.filter((a) => a.status === 'sold');
+      const since = auctions.filter((a) => (a.published || '') >= MERGER);
+      const places = [...new Set(auctions.flatMap((a) => a.settlements || []))];
+      const byPlace = S.filter((x) => places.includes(x.name)).map((x) => {
+        const L = aucOf(x.name);
+        const so = L.filter((a) => a.status === 'sold');
+        return { name: x.name, n: L.length, sold: so.length, sum: so.reduce((t, a) => t + (a.sold_price || 0), 0) };
+      }).sort((a, b) => b.sum - a.sum || b.n - a.n);
+      const noPlace = auctions.filter((a) => !(a.settlements || []).length);
+      const drawAuc = () => {
+        const list = auctions.filter((a) => (afilter === 'all' || a.status === afilter) && (!aplace || (a.settlements || []).includes(aplace)));
+        const shown = aall ? list : list.slice(0, 10);
+        auc.innerHTML = `<div class="auc-head">
+            <h3>Համայնքային գույքի աճուրդներ</h3>
+            <p>${since.length ? `Միավորումից հետո հայտարարվել է ${since.length} լոտ։` : `Միավորումից հետո (${day(MERGER)}) համայնքը e-auctions.am-ում դեռ աճուրդ չի հայտարարել։ Ստորև նախկին Եղեգնաձոր և Արենի համայնքների 2026 թ. աճուրդներն են։`} Ստուգվել է՝ ${D.auctions_checked ? day(D.auctions_checked) : ''}։</p>
+          </div>
+          <div class="auc-grid">
+            <div class="auc-sum">
+              <div class="proc-kpis">
+                <div><b>${auctions.length}</b><span>լոտ</span></div>
+                <div><b>${sold.length}</b><span>վաճառված</span></div>
+                <div><b class="auc-total">${money(sold.reduce((t, a) => t + (a.sold_price || 0), 0))}</b><span>վաճառքից</span></div>
+              </div>
+              <table class="auc-table">
+                <caption class="sr">Աճուրդներն ըստ բնակավայրերի</caption>
+                <thead><tr><th scope="col">Բնակավայր</th><th scope="col">Լոտ</th><th scope="col">Վաճառված</th><th scope="col">Գումար</th></tr></thead>
+                <tbody>${byPlace.map((r) => `<tr><th scope="row"><button type="button" class="linkish" data-auc-place="${esc(r.name)}">${esc(r.name)}</button></th><td>${r.n}</td><td>${r.sold}</td><td>${r.sum ? money(r.sum) : '—'}</td></tr>`).join('')}
+                ${noPlace.length ? `<tr><th scope="row">Շարժական գույք (${esc([...new Set(noPlace.map((a) => a.community))].join(', '))})</th><td>${noPlace.length}</td><td>${noPlace.filter((a) => a.status === 'sold').length}</td><td>${money(noPlace.filter((a) => a.status === 'sold').reduce((t, a) => t + (a.sold_price || 0), 0))}</td></tr>` : ''}</tbody>
+              </table>
+            </div>
+            <div class="auc-list">
+              <div class="proc-tools">
+                <div class="seg" role="group" aria-label="Արդյունք">
+                  ${[['all', 'Բոլորը'], ['sold', 'Վաճառված'], ['unsold', 'Չվաճառված']].map(([k, t]) => `<button type="button" data-auc="${k}" aria-pressed="${afilter === k}">${t}</button>`).join('')}
+                </div>
+                ${aplace ? `<button type="button" class="btn btn-line-dark auc-clear">${esc(aplace)} ✕</button>` : ''}
+              </div>
+              <ul class="rows proc-rows">${shown.map((a) => `<li><a href="${esc(a.url)}"><time datetime="${a.start.slice(0, 10)}">${dm(a.start.slice(0, 10))}</time><span><b>${esc((a.settlements || []).join(', ') || a.community + ' համայնք')}</b>${esc(lotText(a))}</span><code class="st-${a.status}">${esc(lotStatus(a))}</code></a></li>`).join('')}</ul>
+              ${!aall && list.length > 10 ? `<button type="button" class="btn btn-line-dark proc-all auc-all">Ցույց տալ բոլոր ${list.length}-ը</button>` : ''}
+              <p class="proc-note">Աղբյուրը՝ e-auctions.am, «ՀՀ համայնքներ» բաժին։ Գինը և արդյունքը՝ լոտի էջից։ Բնակավայրը որոշվում է լոտի վերնագրից։</p>
+            </div>
+          </div>`;
+      };
+      drawAuc();
+      auc.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-auc]');
+        if (b) { afilter = b.dataset.auc; aall = false; drawAuc(); }
+        const pl = e.target.closest('button[data-auc-place]');
+        if (pl) { aplace = pl.dataset.aucPlace; aall = true; drawAuc(); }
+        if (e.target.closest('.auc-clear')) { aplace = ''; aall = false; drawAuc(); }
+        if (e.target.closest('.auc-all')) { aall = true; drawAuc(); }
+      });
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-auc-filter]');
+        if (a) { aplace = a.dataset.aucFilter; afilter = 'all'; aall = true; drawAuc(); }
+      });
+    }
+
+    /* Community head's decisions and the settlements' administrative heads */
+    const ld = $('ld');
+    if (ld && head.length) {
+      let cat = '';
+      let place = '';
+      let all = false;
+      const FIRST = 12;
+      const first = head.reduce((m, d) => (d.date < m ? d.date : m), head[0].date);
+      const named = new Set(head.flatMap((d) => d.settlements || []));
+      const counts = HEAD_CATS.map(([k, t]) => [k, t, head.filter((d) => d.cat === k).length]).filter((c) => c[2]);
+      const max = Math.max(...counts.map((c) => c[2]));
+      const drawLd = () => {
+        const list = head.filter((d) => (!cat || d.cat === cat) && (!place || (d.settlements || []).includes(place)));
+        const opts = ['<option value="">Բոլոր բնակավայրերը</option>'].concat(S.filter((x) => named.has(x.name)).map((x) => `<option${x.name === place ? ' selected' : ''}>${esc(x.name)}</option>`)).join('');
+        ld.innerHTML = `<div class="app-bar"><span>Ղեկավարի որոշումներ <b>/ ըստ բնակավայրի</b></span><span>Ստուգվել է՝ ${D.head_checked ? day(D.head_checked) : day(D.updated)}</span></div>
+          <div class="proc-kpis ld-kpis">
+            <div><b>${head.length}</b><span>որոշում ${day(first)}-ից</span></div>
+            <div><b>${head.filter((d) => (d.settlements || []).length).length}</b><span>կոնկրետ բնակավայրի համար</span></div>
+            <div><b>${named.size}<em>/32</em></b><span>բնակավայր՝ առնվազն մեկ որոշմամբ</span></div>
+          </div>
+          <div class="ld-body">
+            <div class="ld-cats" role="group" aria-label="Ոլորտ">
+              <button type="button" data-cat="" aria-pressed="${!cat}"><span>Բոլոր ոլորտները</span><b>${head.length}</b></button>
+              ${counts.map(([k, t, n]) => `<button type="button" data-cat="${k}" aria-pressed="${cat === k}"><span>${esc(t)}</span><b>${n}</b><i style="--w:${Math.round(n / max * 100)}%"></i></button>`).join('')}
+            </div>
+            <div class="ld-main">
+              <div class="proc-tools">
+                <p class="ld-count">${list.length} որոշում${cat ? `՝ «${esc(CAT_NAME[cat])}»` : ''}${place ? `, ${esc(place)}` : ''}</p>
+                <label class="sr" for="ld-place">Բնակավայր</label>
+                <select id="ld-place">${opts}</select>
+              </div>
+              ${list.length ? '<ul class="rows proc-rows ld-rows">' + list.slice(0, all ? list.length : FIRST).map((d) => `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code><span><b>${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>${twoLines(d)}</span><time datetime="${d.date}">${dm(d.date)}</time></a></li>`).join('') + '</ul>'
+                : '<p class="proc-empty">Այս ընտրությամբ որոշում չկա։</p>'}
+              ${!all && list.length > FIRST ? `<button type="button" class="btn btn-line-dark proc-all ld-all">Ցույց տալ բոլոր ${list.length}-ը</button>` : ''}
+              <p class="proc-note">Աղբյուրը՝ <a href="${esc((D.sources && D.sources.head) || '#')}">yeghegnadzor.am, համայնքի ղեկավարի որոշումներ</a>։ Բնակավայրը որոշվում է որոշման տեքստից (օր.՝ «գյուղ Գլաձոր», «Արփի բնակավայրի»)։ Մասնավոր անձանց անունները չենք ցուցադրում. ամբողջական տեքստը՝ հղումով։</p>
+            </div>
+          </div>`;
+      };
+      drawLd();
+      ld.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-cat]');
+        if (b) { cat = b.dataset.cat; all = false; drawLd(); }
+        if (e.target.closest('.ld-all')) { all = true; drawLd(); }
+      });
+      ld.addEventListener('change', (e) => {
+        if (e.target.id === 'ld-place') { place = e.target.value; all = false; drawLd(); }
+      });
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-ld-filter]');
+        if (a) { place = a.dataset.ldFilter; cat = ''; all = true; drawLd(); }
+      });
+    }
+    const vhBox = $('vh');
+    if (vhBox) {
+      const others = S.filter((x) => x.name !== CENTRE);
+      const appointed = others.filter((x) => heads[x.name] && heads[x.name].role === 'appoint');
+      const released = others.filter((x) => heads[x.name] && heads[x.name].role === 'release');
+      const none = others.filter((x) => !heads[x.name]);
+      const lastRelease = released.map((x) => heads[x.name].date).sort().pop();
+      const nameBtn = (x) => `<button type="button" class="chip" data-name="${esc(x.name)}">${esc(x.name)}</button>`;
+      vhBox.innerHTML = `<div class="vh-head"><h3>Բնակավայրերի վարչական ղեկավարները</h3>
+          <p>Ըստ համայնքի ղեկավարի որոշումների՝ ${day(D.head_checked || D.updated)} դրությամբ։ Եղեգնաձոր քաղաքը համայնքի կենտրոնն է։</p></div>
+        <div class="vh-cols">
+          <div class="vh-col"><h4><i class="vh-dot vh-on" aria-hidden="true"></i>Նշանակված <b>${appointed.length}</b></h4>
+            <ul class="vh-list">${appointed.map((x) => { const h = heads[x.name]; return `<li><button type="button" class="linkish-ink" data-name="${esc(x.name)}">${esc(x.name)}</button><span>${esc(h.person || '')}</span><a href="${esc(h.url)}">${esc(h.no)}, ${dm(h.date)}</a></li>`; }).join('')}</ul></div>
+          <div class="vh-col"><h4><i class="vh-dot vh-off" aria-hidden="true"></i>Պաշտոնակատարն ազատվել է <b>${released.length}</b></h4>
+            ${released.length ? `<p class="vh-note">${day(lastRelease)}-ին ազատվել են պաշտոնակատարները. նոր նշանակման որոշում դեռ չի հրապարակվել։</p>` : ''}
+            <p class="chips">${released.map(nameBtn).join('')}</p></div>
+          <div class="vh-col"><h4><i class="vh-dot" aria-hidden="true"></i>Որոշումներում դեռ նշված չէ <b>${none.length}</b></h4>
+            <p class="chips">${none.map(nameBtn).join('')}</p></div>
+        </div>`;
+      vhBox.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-name]');
+        if (b) pick(b.dataset.name, { scroll: true });
+      });
+    }
+
+    /* Residents' reports: the form only composes text; the official register is followed here */
+    const rp = $('rp');
+    if (rp) {
+      const since = problems.filter((x) => x.date >= MERGER);
+      const open = problems.filter((x) => !x.closed).sort((a, b) => a.date.localeCompare(b.date));
+      const oldest = open[0];
+      const closed = problems.filter((x) => x.closed);
+      rp.innerHTML = `<div class="app-bar"><span>Գրանցված խնդիրներ <b>/ yeghegnadzor.am</b></span><span>Ստուգվել է՝ ${D.problems_checked ? day(D.problems_checked) : day(D.updated)}</span></div>
+        <div class="proc-kpis rp-kpis">
+          <div><b>${since.length}</b><span>նոր ահազանգ միավորումից հետո</span></div>
+          <div><b>${open.length}</b><span>բաց՝ սպասում է լուծման</span></div>
+          <div><b>${oldest ? days(oldest.date, todayIso) : 0}</b><span>օր՝ ամենահին բաց ահազանգը</span></div>
+        </div>
+        <div class="app-body">
+          <p class="rp-lead">Համայնքապետարանի պաշտոնական համակարգում գրանցված է ${problems.length} խնդիր${problems.length ? `՝ ${day(problems.reduce((m, x) => (x.date < m ? x.date : m), problems[0].date))}-ից` : ''}, որից լուծված է ${closed.length}-ը։${since.length ? '' : ' Միավորումից հետո նոր ահազանգ չի գրանցվել։'}${oldest ? ` Ամենահին բաց ահազանգը ${day(oldest.date)}-ից է (${esc(oldest.settlement || '')}, ${esc(oldest.cat.toLowerCase())})։` : ''}</p>
+          <ul class="rows proc-rows rp-rows">${problems.slice().sort((a, b) => b.date.localeCompare(a.date)).map((x) => `<li><a href="${esc(x.url)}"><time datetime="${x.date}">${day(x.date)}</time><span><b>${esc(x.settlement || 'Բնակավայրը նշված չէ')}</b>${esc(x.cat)}</span><code class="${x.closed ? 'st-sold' : 'st-open'}">${x.closed ? (days(x.date, x.closed) ? `Լուծված՝ ${days(x.date, x.closed)} օրում` : 'Լուծված նույն օրը') : `Սպասում է ${days(x.date, todayIso)} օր`}</code></a></li>`).join('')}</ul>
+          <p class="proc-note">Աղբյուրը՝ <a href="${esc((D.sources && D.sources.problems) || '#')}">yeghegnadzor.am, «Գրանցված խնդիրներ»</a>։ Լուծման ժամկետը հաշվվում է ներկայացման օրից մինչև համայնքապետարանի նշած լուծման օրը։ Ներկայացնողների անունները չենք հրապարակում։</p>
+        </div>`;
+    }
+    const form = $('rp-form');
+    if (form) {
+      const sel = $('rp-place');
+      sel.innerHTML = '<option value="">Ընտրեք</option>' + S.map((x) => `<option>${esc(x.name)}</option>`).join('');
+      const desc = $('rp-desc');
+      const count = $('rp-count');
+      const out = $('rp-out');
+      const err = $('rp-err');
+      const text = $('rp-text');
+      const mail = $('rp-mail');
+      const copied = $('rp-copied');
+      const MAIL_TO = ((D.contacts && D.contacts.emails) || ['yeghegnadzor@gmail.com']).join(',');
+      const MAIL_CC = (D.ngo && D.ngo.email) || '';
+      desc.addEventListener('input', () => { count.textContent = `${desc.value.length} / 400`; });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const place = sel.value;
+        const what = desc.value.trim();
+        if (!place || what.length < 10) {
+          err.hidden = false;
+          err.textContent = !place ? 'Ընտրեք բնակավայրը։' : 'Նկարագրեք խնդիրը մի քանի բառով (առնվազն 10 նիշ)։';
+          (!place ? sel : desc).focus();
+          return;
+        }
+        err.hidden = true;
+        const addr = $('rp-addr').value.trim();
+        const catName = $('rp-cat').value;
+        const body = `Բնակավայր՝ ${place}\n${addr ? `Հասցե՝ ${addr}\n` : ''}${catName ? `Ոլորտ՝ ${catName}\n` : ''}\n${what}`;
+        text.value = body;
+        mail.href = `mailto:${MAIL_TO}?${MAIL_CC ? `cc=${encodeURIComponent(MAIL_CC)}&` : ''}subject=${encodeURIComponent(`Ահազանգ. ${place}${catName ? `, ${catName}` : ''}`)}&body=${encodeURIComponent(body)}`;
+        out.hidden = false;
+        copied.textContent = '';
+        out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      $('rp-official').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text.value);
+          copied.textContent = 'Տեքստը պատճենված է։ Պաշտոնական ձևում տեղադրեք այն «Նկարագրություն» դաշտում։';
+        } catch (x) {
+          text.focus();
+          text.select();
+          copied.textContent = 'Պատճենեք տեքստը վերևի դաշտից (այն արդեն նշված է) և տեղադրեք պաշտոնական ձևում։';
+        }
+      });
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-rp-place]');
+        if (a) sel.value = a.dataset.rpPlace;
+      });
+    }
+
+    /* Hero summary */
+    const named = new Set(decisions.flatMap((d) => d.settlements || []));
+    const first = (D.sessions || []).map((x) => x.date).concat(decisions.map((d) => d.date)).sort();
+    const vals = {
+      dec: decisions.length,
+      ses: (D.sessions || []).length,
+      named: named.size,
+      proc: procurement.filter((p) => p.buyer === 'community').length,
+      range: first.length ? `${dm(first[0])}–${day(first[first.length - 1])}` : ''
+    };
+    document.querySelectorAll('[data-k]').forEach((el) => {
+      if (vals[el.dataset.k] === undefined) return;
+      el.textContent = String(vals[el.dataset.k]);
+      if (el.tagName === 'DATA') el.value = String(vals[el.dataset.k]);
+    });
+    const hg = $('hero-groups');
+    if (hg) hg.innerHTML = Object.keys(GROUPS).map((g) => {
+      const list = S.filter((x) => x.group === g);
+      const on = list.filter((x) => named.has(x.name)).length;
+      return `<div class="dots"><span>${GROUPS[g].replace('Նախկին ', '')}</span><b>${on}/${list.length}</b><p>${list.map((x) => `<i${named.has(x.name) ? ' class="on"' : ''}></i>`).join('')}</p></div>`;
+    }).join('');
+    const ht = $('hero-topics');
+    if (ht) {
+      const counts = {};
+      decisions.forEach((d) => { counts[d.topic] = (counts[d.topic] || 0) + 1; });
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const mx = top.length ? top[0][1] : 1;
+      ht.innerHTML = top.map(([t, n]) => `<div class="bar"><span>${esc(t)}</span><b>${n}</b><i style="--w:${Math.round(n / mx * 100)}%"></i></div>`).join('');
+    }
+
+    /* Calendar file. On an ordinary host the link downloads data/sessions.ics.
+       Inside Claude's artifact viewer links cannot download, so the file is
+       built from the same data and offered through the viewer's downloads. */
+    if (window.claude && typeof window.claude.use === 'function') {
+      const icsText = () => {
+        const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//bnakavayreri-hamachap-zargacum//sessions//HY', 'CALSCALE:GREGORIAN'];
+        upcoming.forEach((u) => {
+          const [h, m] = (u.time || '00:00').split(':').map(Number);
+          const [y, mo, d] = u.date.split('-').map(Number);
+          const t = new Date(Date.UTC(y, mo - 1, d, h - 4, m));   // Yerevan is UTC+4
+          const z = `${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}T${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}00Z`;
+          L.push('BEGIN:VEVENT', `UID:session-${u.date}@bnakavayreri-monitor`, `DTSTAMP:${z}`, `DTSTART:${z}`,
+            `SUMMARY:Եղեգնաձորի ավագանու ${(u.type || 'նիստ').toLowerCase()}`, `LOCATION:${u.place || ''}`,
+            `DESCRIPTION:Աղբյուր՝ ${u.source || ''} ${u.url || ''}`, 'END:VEVENT');
+        });
+        L.push('END:VCALENDAR');
+        return L.join('\r\n') + '\r\n';
+      };
+      const dl = window.claude.use('downloads');
+      document.addEventListener('click', async (e) => {
+        const a = e.target.closest('a[href="data/sessions.ics"]');
+        if (!a) return;
+        e.preventDefault();
+        const downloads = await dl;
+        if (!downloads) { a.hidden = true; return; }
+        try { await downloads.save({ filename: 'eghegnadzor-avagani-nister.ics', data: icsText() }); } catch (err) { /* declined or unavailable */ }
+      });
+      dl.then((downloads) => { if (!downloads) document.querySelectorAll('a[href="data/sessions.ics"]').forEach((a) => { a.hidden = true; }); });
+    }
+
+    applyLayer();
+    pick(CENTRE);
+    /* #getap (or #Գետափ) in the address opens that settlement's card */
+    /* «Ընտրեք Ձեր գյուղը»: 32 buttons at the top of the page */
+    const picker = $('picker');
+    const drawPicker = () => {
+      if (!picker) return;
+      const my = myVillage();
+      const fresh = my ? newSet(my).size : 0;
+      picker.innerHTML = (my ? `<div class="pk-my"><p>Ձեր գյուղը՝ <b>${esc(my)}</b>${fresh ? ` <em class="new">${fresh} նոր</em>` : ''}</p><button type="button" class="btn btn-line-dark btn-sm" data-pick="${esc(my)}">Բացել քարտը</button></div>` : '')
+        + Object.keys(GROUPS).map((g) => `<div class="pk-group"><p class="app-label">${GROUPS[g]} համայնք</p><div class="pk-btns">${S.filter((x) => x.group === g).sort((a, b) => a.name.localeCompare(b.name, 'hy'))
+          .map((x) => `<button type="button" class="pk-btn${x.name === my ? ' is-my' : ''}" data-pick="${esc(x.name)}"${x.name === my ? ' aria-current="true"' : ''}>${esc(x.name)}</button>`).join('')}</div></div>`).join('')
+        + '<p class="pk-note">Ձեր ընտրությունը պահվում է միայն այս սարքում։ Հաջորդ անգամ կայքը կբացվի Ձեր գյուղով, և նոր որոշումները կնշվեն «Նոր»։</p>';
+    };
+    if (picker) picker.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]');
+      if (!b) return;
+      setMy(b.dataset.pick);
+      pick(b.dataset.pick, { scroll: true, hash: true });
+      drawPicker();
+    });
+
+    const fromHash = (first) => {
+      let h = '';
+      try { h = decodeURIComponent(location.hash.slice(1)); } catch (x) { return; }
+      const s = S.find((x) => x.slug === h.toLowerCase() || x.name === h);
+      if (!s) {
+        if (first && myVillage()) pick(myVillage());   // the visitor's own village, without jumping down
+        drawPicker();
+        return;
+      }
+      setMy(s.name);
+      drawPicker();
+      pick(s.name, { scroll: !first });
+      if (first) {
+        // on arrival, wait until fonts and the map have settled, then jump (no animation)
+        let at = null;
+        const go = () => {
+          if (at !== null && Math.abs(window.scrollY - at) > 40) return;   // the visitor has already scrolled
+          (window.innerWidth > 1060 ? $('pilot') : sett).scrollIntoView({ block: 'start' });
+          at = window.scrollY;
+        };
+        if (document.readyState === 'complete') setTimeout(go, 150);
+        else window.addEventListener('load', () => setTimeout(go, 150), { once: true });
+        setTimeout(go, 1200);
+      }
+    };
+    fromHash(true);
+    window.addEventListener('hashchange', () => fromHash(false));
+    /* Telegram channel, once it is set in data/site.json */
+    const tgAll = tgOf('');
+    document.querySelectorAll('[data-tg]').forEach((a) => { if (tgAll) { a.href = tgAll; a.hidden = false; } });
+  }
+}
