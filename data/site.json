@@ -3684,6 +3684,267 @@
  "auctions_checked": "2026-12-16",
  "head": [
   {
+   "no": "0196-Ա",
+   "date": "2026-12-18",
+   "cat": "addr",
+   "title": "Անշարժ գույքին հասցե տրամադրելու մասին",
+   "settlements": [
+    "Մալիշկա"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=49d8fe48-b471-42ec-8493-0fca4ef64d6a",
+   "plain": "Տանը, հողամասին կամ այլ գույքին պաշտոնական հասցե է տրվել։"
+  },
+  {
+   "no": "0195-Ա",
+   "date": "2026-12-18",
+   "cat": "amend",
+   "title": "Համայնքի ղեկավարի 2026 թվականի դեկտեմբերի 2-ի N 80-Ա որոշման մեջ փոփոխություն կատարելու մասին",
+   "settlements": [],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=3d341510-cc0a-4329-94fb-3344141e81b7",
+   "plain": "Փոփոխվել կամ լրացվել է ավելի վաղ ընդունված որոշում։"
+  },
+  {
+   "no": "0194-Ա",
+   "date": "2026-12-17",
+   "cat": "amend",
+   "title": "Եղեգնաձոր համայնքի ղեկավարի 2026 թվականի նոյեմբերի 5-ի N 693-Ա որոշման մեջ լրացում կատարելու մասին",
+   "settlements": [],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=13f1b7fa-42c4-464c-89ca-855b3a9f0a15",
+   "plain": "Փոփոխվել կամ լրացվել է ավելի վաղ ընդունված որոշում։"
+  },
+  {
+   "no": "0193-Ա",
+   "date": "2026-12-17",
+   "cat": "addr",
+   "title": "Անշարժ գույքին հասցե տրամադրելու մասին",
+   "settlements": [
+    "Գլաձոր"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=b4419a5f-8e31-48de-a3a9-07dca0c20841",
+   "plain": "Տանը, հողամասին կամ այլ գույքին պաշտոնական հասցե է տրվել։"
+  },
+  {
+   "no": "0192-Ա",
+   "date": "2026-12-17",
+   "cat": "staff",
+   "title": "Հայկազ Շահենի Ղազարյանին Սալլի բնակավայրի վարչական ղեկավարի պաշտոնում նշանակելու մասին",
+   "settlements": [
+    "Սալլի"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=ffeb3952-2e35-4f5b-ba37-de7216bdb63d",
+   "role": "appoint",
+   "person": "Հայկազ Ղազարյան",
+   "plain": "Սալլիում վերանշանակվել է վարչական ղեկավար՝ Հայկազ Ղազարյան։"
+  },
+  {
+   "no": "0191-Ա",
+   "date": "2026-12-17",
+   "cat": "land",
+   "title": "Գյուղատնտեսական նշանակության հողատեսքն առանձին միավոր ճանաչելու և ցածրարժեք հողատեսքը բարձրարժեք հողատեսքի փոխադրելու մասին",
+   "settlements": [
+    "Վերնաշեն"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=d7278f2c-bb46-4018-a77d-c43108883bc5",
+   "plain": "Գյուղատնտեսական հողի տեսակը փոխվել է՝ ցածրարժեքից բարձրարժեքի։"
+  },
+  {
+   "no": "0190-Ա",
+   "date": "2026-12-17",
+   "cat": "other",
+   "title": "Անշարժ գույքի անհատույց օգտագործման պայմանագիր կնքելու մասին",
+   "settlements": [
+    "Ելփին"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=2af31d97-0615-42f3-be53-e88d6edc197c"
+  },
+  {
+   "no": "0189-Ն",
+   "date": "2026-12-17",
+   "cat": "other",
+   "title": "Եղեգնաձոր համայնքի 2026 թվականի տարեկան բյուջեում վերաբաշխում կատարելու մասին",
+   "settlements": [],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=4d9a0204-a954-4825-9365-74b6da87ea9a"
+  },
+  {
+   "no": "0188-Ա",
+   "date": "2026-12-17",
+   "cat": "land",
+   "title": "Բնակելի տան, օժանդակ շինությունների և ավել օգտագործվող հողամասի նկատմամբ սեփականության իրավունքը ճանաչելու մասին",
+   "settlements": [
+    "Մալիշկա"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=cdbbb71d-b68b-49ad-84f1-e23970a39d5b",
+   "plain": "Քաղաքացու օգտագործած լրացուցիչ հողի նկատմամբ ճանաչվել է նրա սեփականության իրավունքը։"
+  },
+  {
+   "no": "0187-Ա",
+   "date": "2026-12-17",
+   "cat": "land",
+   "title": "Ավել օգտագործվող հողի նկատմամբ սեփականության իրավունքը ճանաչելու մասին",
+   "settlements": [
+    "Մալիշկա"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=2962d80e-17b5-4526-96a6-e9ce5bde061c",
+   "plain": "Քաղաքացու օգտագործած լրացուցիչ հողի նկատմամբ ճանաչվել է նրա սեփականության իրավունքը։"
+  },
+  {
+   "no": "0186-Ն",
+   "date": "2026-12-17",
+   "cat": "other",
+   "title": "Արենի համայնքի ավագանու 2026 թվականի հունվարի 16-ի N 002-Ն որոշմամբ հաստատված բյուջեում վերաբաշխում կատարելու մասին",
+   "settlements": [],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=cb877f7b-b52f-4bbe-8084-a00ec7918d42"
+  },
+  {
+   "no": "0185-Ն",
+   "date": "2026-12-16",
+   "cat": "other",
+   "title": "Եղեգիս համայնքի 2026 թվականի տարեկան բյուջեում վերաբաշխում կատարելու մասին",
+   "settlements": [],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=19627b31-5a24-4297-b8b4-e38c85f1251b"
+  },
+  {
+   "no": "0184-Ա",
+   "date": "2026-12-16",
+   "cat": "addr",
+   "title": "Անշարժ գույքերին հասցեներ տրամադրելու մասին",
+   "settlements": [
+    "Արտաբույնք"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=b7dc5373-8aba-4866-9fd2-407a5f2926c8"
+  },
+  {
+   "no": "0183-Ա",
+   "date": "2026-12-16",
+   "cat": "addr",
+   "title": "Անշարժ գույքին հասցե տրամադրելու մասին",
+   "settlements": [
+    "Մալիշկա"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=ee59d0ce-13d2-44df-b89c-5c0474d274ac",
+   "plain": "Տանը, հողամասին կամ այլ գույքին պաշտոնական հասցե է տրվել։"
+  },
+  {
+   "no": "0182-Ա",
+   "date": "2026-12-16",
+   "cat": "staff",
+   "title": "Արշամ Յուրիկի Եղյանին Թառաթումբ բնակավայրի վարչական ղեկավարի պաշտոնում նշանակելու մասին",
+   "settlements": [
+    "Թառաթումբ"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=38249640-d355-4a7a-b639-c6218db2d5b5",
+   "role": "appoint",
+   "person": "Արշամ Եղյան",
+   "plain": "Թառաթմբում վերանշանակվել է վարչական ղեկավար՝ Արշամ Եղյան։"
+  },
+  {
+   "no": "0181-Ա",
+   "date": "2026-12-16",
+   "cat": "staff",
+   "title": "Արամ Գառնիկի Պողոսյանին Խաչիկ բնակավայրի վարչական ղեկավարի պաշտոնում նշանակելու մասին",
+   "settlements": [
+    "Խաչիկ"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=165fe093-d7bf-4f03-b57e-37d3cb60edf5",
+   "role": "appoint",
+   "person": "Արամ Պողոսյան",
+   "plain": "Խաչիկում վերանշանակվել է վարչական ղեկավար՝ Արամ Պողոսյան։"
+  },
+  {
+   "no": "0180-Ա",
+   "date": "2026-12-16",
+   "cat": "staff",
+   "title": "Գագիկ Եղիշի Սմբատյանին Ելփին բնակավայրի վարչական ղեկավարի պաշտոնում նշանակելու մասին",
+   "settlements": [
+    "Ելփին"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=b345f66b-b56c-4ec6-9448-00cf9b72fa00",
+   "role": "appoint",
+   "person": "Գագիկ Սմբատյան",
+   "plain": "Ելփինում վերանշանակվել է վարչական ղեկավար՝ Գագիկ Սմբատյան։"
+  },
+  {
+   "no": "0179-Ա",
+   "date": "2026-12-16",
+   "cat": "addr",
+   "title": "Անշարժ գույքերին հասցե տրամադրելու մասին",
+   "settlements": [
+    "Արենի",
+    "Ելփին",
+    "Խաչիկ"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=85bd95c9-8feb-4d0a-99c9-75f3e26df0f3",
+   "plain": "Տանը, հողամասին կամ այլ գույքին պաշտոնական հասցե է տրվել։"
+  },
+  {
+   "no": "0178-Ա",
+   "date": "2026-12-16",
+   "cat": "staff",
+   "title": "Գնել Հրաչիկի Ղազարյանին Արփի բնակավայրի վարչական ղեկավարի պաշտոնում նշանակելու մասին",
+   "settlements": [
+    "Արփի"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=a38bdb74-3cd4-4a5d-928e-afac9498888a",
+   "role": "appoint",
+   "person": "Գնել Ղազարյան",
+   "plain": "Արփիում վերանշանակվել է վարչական ղեկավար՝ Գնել Ղազարյան։"
+  },
+  {
+   "no": "0177-Ա",
+   "date": "2026-12-16",
+   "cat": "land",
+   "title": "Էներգետիկայի, կապի տրանսպորտի, կոմունալ ենթակառուցվածքների օբյեկտների նպատակային նշանակության հողամասը առանձին միավոր ճանաչելու մասին",
+   "settlements": [
+    "Ռինդ"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=295a7761-776b-4fa0-b334-a20fe87bf9f4"
+  },
+  {
+   "no": "0176-Ա",
+   "date": "2026-12-16",
+   "cat": "land",
+   "title": "Ջրային նշանակության հողամասը առանձին միավոր ճանաչելու մասին",
+   "settlements": [
+    "Խաչիկ"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=4e6cfe67-576c-445e-a6f7-32180f313f72"
+  },
+  {
+   "no": "0175-Ա",
+   "date": "2026-12-16",
+   "cat": "land",
+   "title": "Բնակավայրերի նշանակության հողամասերը առանձին միավոր ճանաչելու մասին",
+   "settlements": [
+    "Արենի",
+    "Ելփին",
+    "Խաչիկ"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=1ff0f0ee-665a-43bb-a31b-6e0d148f8fe2"
+  },
+  {
+   "no": "0174-Ա",
+   "date": "2026-12-16",
+   "cat": "land",
+   "title": "Գյուղատնտեսական նշանակության հողատեսքն առանձին միավոր ճանաչելու մասին",
+   "settlements": [
+    "Ելփին"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=4cd39173-13dc-4420-b0fa-c6910dd32496",
+   "plain": "Գյուղատնտեսական հողի մի մասն առանձնացվել է որպես առանձին հողամաս։"
+  },
+  {
+   "no": "0173-Ա",
+   "date": "2026-12-16",
+   "cat": "land",
+   "title": "Բնակավայրերի նշանակության հողի գործառնական նշանակությունը փոխելու մասին",
+   "settlements": [
+    "Արենի",
+    "Խաչիկ"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=a32756e7-7386-4d61-a6c7-2acc6c4ecffc",
+   "plain": "Հողի կամ շինության օգտագործման նպատակը փոխվել է։"
+  },
+  {
    "no": "0172-Ա",
    "date": "2026-12-16",
    "cat": "land",
@@ -5660,11 +5921,11 @@
    "person": null
   },
   "Թառաթումբ": {
-   "role": "release",
-   "date": "2026-12-15",
-   "no": "0158-Ա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=0e57d615-081e-4757-a555-bd0c46b23421",
-   "person": null
+   "role": "appoint",
+   "date": "2026-12-16",
+   "no": "0182-Ա",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=38249640-d355-4a7a-b639-c6218db2d5b5",
+   "person": "Արշամ Եղյան"
   },
   "Հերմոն": {
    "role": "release",
@@ -5688,11 +5949,11 @@
    "person": null
   },
   "Սալլի": {
-   "role": "release",
-   "date": "2026-12-15",
-   "no": "0162-Ա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=f701ec2a-cbe9-4bd5-b263-54ed67c3ba2c",
-   "person": null
+   "role": "appoint",
+   "date": "2026-12-17",
+   "no": "0192-Ա",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=ffeb3952-2e35-4f5b-ba37-de7216bdb63d",
+   "person": "Հայկազ Ղազարյան"
   },
   "Քարագլուխ": {
    "role": "release",
@@ -5702,11 +5963,11 @@
    "person": null
   },
   "Ելփին": {
-   "role": "release",
-   "date": "2026-12-15",
-   "no": "0164-Ա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=7d0eda27-903b-4e6a-9cc4-f9043bf711a2",
-   "person": null
+   "role": "appoint",
+   "date": "2026-12-16",
+   "no": "0180-Ա",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=b345f66b-b56c-4ec6-9448-00cf9b72fa00",
+   "person": "Գագիկ Սմբատյան"
   },
   "Չիվա": {
    "role": "release",
@@ -5737,18 +5998,18 @@
    "person": null
   },
   "Խաչիկ": {
-   "role": "release",
-   "date": "2026-12-15",
-   "no": "0169-Ա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=de03adc6-b9f3-4f00-a268-d657e2a2d272",
-   "person": null
+   "role": "appoint",
+   "date": "2026-12-16",
+   "no": "0181-Ա",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=165fe093-d7bf-4f03-b57e-37d3cb60edf5",
+   "person": "Արամ Պողոսյան"
   },
   "Արփի": {
-   "role": "release",
-   "date": "2026-12-15",
-   "no": "0170-Ա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=dddcb6de-24aa-4888-b55d-5893bb0653d3",
-   "person": null
+   "role": "appoint",
+   "date": "2026-12-16",
+   "no": "0178-Ա",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=a38bdb74-3cd4-4a5d-928e-afac9498888a",
+   "person": "Գնել Ղազարյան"
   }
  },
  "head_checked": "2026-12-16",
@@ -5758,63 +6019,63 @@
    "date": "2026-09-21",
    "cat": "Բնապահպանություն",
    "status": "Գրանցված է և սպասում է լուծման",
-   "registered": "2026-09-22",
-   "closed": null,
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=b7b75413-c439-431c-96d6-52a93f71eb0e",
    "settlement": "Եղեգնաձոր",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=b7b75413-c439-431c-96d6-52a93f71eb0e"
+   "registered": "2026-09-22",
+   "closed": null
   },
   {
    "id": "e5691e86-d67a-49f9-8ad7-db82df76d965",
    "date": "2025-11-26",
    "cat": "Կենդանիներ",
    "status": "Լուծված է և փակված",
-   "registered": "2025-11-26",
-   "closed": "2025-11-26",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=e5691e86-d67a-49f9-8ad7-db82df76d965",
    "settlement": "Եղեգնաձոր",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=e5691e86-d67a-49f9-8ad7-db82df76d965"
+   "registered": "2025-11-26",
+   "closed": "2025-11-26"
   },
   {
    "id": "baf8e17c-bf69-4c6b-9899-35730c704c33",
    "date": "2025-10-08",
    "cat": "Բնապահպանություն",
    "status": "Լուծված է և փակված",
-   "registered": "2025-10-09",
-   "closed": "2025-11-26",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=baf8e17c-bf69-4c6b-9899-35730c704c33",
    "settlement": "Եղեգնաձոր",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=baf8e17c-bf69-4c6b-9899-35730c704c33"
+   "registered": "2025-10-09",
+   "closed": "2025-11-26"
   },
   {
    "id": "f0a2ef62-4639-48a4-9506-fba450958dca",
    "date": "2025-10-02",
    "cat": "Շինարարություն և բարեկարգում",
    "status": "Լուծված է և փակված",
-   "registered": "2025-10-02",
-   "closed": "2025-11-26",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=f0a2ef62-4639-48a4-9506-fba450958dca",
    "settlement": "Մալիշկա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=f0a2ef62-4639-48a4-9506-fba450958dca"
+   "registered": "2025-10-02",
+   "closed": "2025-11-26"
   },
   {
    "id": "baeaa50d-d049-46e6-8246-1bfba8af4e0c",
    "date": "2025-09-26",
    "cat": "Այլ",
    "status": "Լուծված է և փակված",
-   "registered": "2025-09-29",
-   "closed": "2025-09-29",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=baeaa50d-d049-46e6-8246-1bfba8af4e0c",
    "settlement": "Մալիշկա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=baeaa50d-d049-46e6-8246-1bfba8af4e0c"
+   "registered": "2025-09-29",
+   "closed": "2025-09-29"
   },
   {
    "id": "d03c7eec-37dc-4428-b43b-f38f21ad1ad7",
    "date": "2025-09-23",
    "cat": "Աղբահանություն և սանիտարական մաքրում",
    "status": "Լուծված է և փակված",
-   "registered": "2025-09-23",
-   "closed": "2025-09-23",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=d03c7eec-37dc-4428-b43b-f38f21ad1ad7",
    "settlement": "Եղեգնաձոր",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=d03c7eec-37dc-4428-b43b-f38f21ad1ad7"
+   "registered": "2025-09-23",
+   "closed": "2025-09-23"
   }
  ],
- "problems_checked": "2026-12-16",
+ "problems_checked": "2026-12-20",
  "contacts": {
   "address": "ք. Եղեգնաձոր, Շահումյան 1",
   "phones": [
