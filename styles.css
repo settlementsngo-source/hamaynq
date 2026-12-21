@@ -284,8 +284,8 @@ h3 {
     height: 38px;
   }
 
-  /* the method stays in the footer; here it would crowd the logo */
-  .menu a[href="#how"] {
+  /* «Մեր մասին» stays in the footer; here it would crowd the logo */
+  .menu a[href="mer-masin.html"] {
     display: none;
   }
 }
@@ -311,7 +311,8 @@ h3 {
 }
 
 .menu a:not(.btn):hover,
-.menu a[aria-current="true"] {
+.menu a[aria-current="true"],
+.menu a[aria-current="page"] {
   background-size: 100% 1px;
 }
 
@@ -564,11 +565,69 @@ h3 {
 
 .hero-copy,
 .split > div,
-.head-row > h2 {
+.head-row > h2,
+.head-row > h1 {
   padding-right: 48px;
 }
 
-.split > figure {
+/* Inner pages: the page's title has the size of a section title */
+.head-row > h1 {
+  font-size: clamp(30px, 3.3vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.page-intro {
+  padding-bottom: 0;
+}
+
+/* Inner pages read as pages, not full-screen slides: each part is as tall as its content */
+.page .band {
+  min-height: 0;
+  justify-content: flex-start;
+}
+
+.page-404 {
+  min-height: 52vh;
+  padding-bottom: var(--band);
+}
+
+/* Home: each part of the site links to its page */
+.index-links h3 a {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size .2s ease;
+}
+
+.index-links h3 a::after {
+  content: " →";
+  color: var(--graphite);
+}
+
+.index-links h3 a:hover,
+.index-links h3 a:focus-visible {
+  background-size: 100% 1px;
+}
+
+.index-links p a {
+  color: var(--ink-2);
+}
+
+.latest-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--dark-line);
+  font-size: 15px;
+}
+
+.latest-more a {
+  color: var(--on-dark);
+}
+
+.split > figure,
+.money-grid > .budget {
   position: sticky;
   top: 96px;
 }
@@ -804,6 +863,7 @@ h3 {
 
 
 .fine {
+  max-width: 72ch;
   margin-top: 20px;
   color: var(--on-dark-2);
   font-size: 14px;
@@ -1093,9 +1153,8 @@ h3 {
 
 .reply {
   margin-top: 18px;
-  padding: 14px 16px;
-  border: 1px dashed #5d636a;
-  border-radius: var(--r-sm);
+  padding-top: 14px;
+  border-top: 1px solid var(--dark-line);
 }
 
 .reply p + p {
@@ -1602,7 +1661,7 @@ h3 {
 }
 
 .note {
-  max-width: 820px;
+  max-width: 72ch;
   margin-top: 32px;
   color: var(--graphite);
   font-size: 14px;
@@ -1957,6 +2016,7 @@ h3 {
 
 .proc-rows span {
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .proc-rows span b {
@@ -1976,6 +2036,7 @@ h3 {
 
 .proc-empty,
 .proc-note {
+  max-width: 72ch;
   margin-top: 12px;
   color: var(--on-dark-2);
   font-size: 14px;
@@ -2268,7 +2329,8 @@ h3 {
 @media (max-width: 1060px) {
   .hero-copy,
   .split > div,
-  .head-row > h2 {
+  .head-row > h2,
+  .head-row > h1 {
     padding-right: 0;
   }
 
@@ -2296,6 +2358,10 @@ h3 {
     padding: 16px 0;
     border-bottom: 1px solid var(--hair-soft);
     background: none;
+  }
+
+  .menu a[aria-current="page"] {
+    font-weight: 600;
   }
 
   .menu .btn {
@@ -2464,7 +2530,8 @@ h3 {
 
 @media (max-width: 1060px) {
   .sett,
-  .dist-sum {
+  .dist-sum,
+  .money-grid > .budget {
     position: static;
   }
 
@@ -2546,7 +2613,12 @@ h3 {
     text-align: left;
   }
 
+  .layers {
+    flex-wrap: wrap;
+  }
+
   .layers button {
+    flex: 1 1 30%;
     font-size: 14px;
     padding: 0 6px;
   }

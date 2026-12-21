@@ -1,9 +1,28 @@
-# «Բնակավայրերի համաչափ զարգացում» ՀԿ — monitoring site (v7)
+# «Բնակավայրերի համաչափ զարգացում» ՀԿ — monitoring site (v8)
 
 Static site: open `index.html`, or put the folder on any host. No build step.
 Fonts are self-hosted in `fonts/` (Noto Sans Armenian, SIL Open Font License).
 
-## What is new in v7
+## What is new in v8: a site with pages
+The one-page landing is now a site with a page for each part. The header menu leads to the pages and marks the one that is open.
+
+| Page | What is on it |
+|---|---|
+| `index.html` | Home: choose your village, what each page holds, the latest council and head decisions |
+| `bnakavayrer.html` | Map, settlement card, all 32 settlements, distance from the centre |
+| `avagani.html` | Next council session and the sessions month by month |
+| `ghekavar.html` | Head of community decisions by settlement, administrative heads |
+| `gnumner.html` | 2027 budget, procurement, community property auctions |
+| `ahazang.html` | Report a problem, the problem register |
+| `mer-masin.html` | How we work, what guides us, contact and joining |
+| `404.html` | Page not found |
+
+- Old village links and QR codes (`hamaynq.am/#getap`) still work: the home page sends them on to `bnakavayrer.html#getap`.
+- Links in a settlement card carry the village: `gnumner.html?place=Գետափ`, `ghekavar.html?place=…`, `ahazang.html?place=…`, `gnumner.html?auc=…#auc` open those lists already filtered.
+- `robots.txt` and `sitemap.xml` list the pages for search engines.
+- Each page's JavaScript-drawn parts are pre-rendered into its HTML (`prerender_pages.py` in the build folder), so every page also reads without JavaScript.
+
+## What was new in v7
 1. **Each settlement has its own address.** The site's address + `#` + the settlement's Latin name opens its card, e.g. `…#getap`, `…#malishka` (the Armenian name works too: `…#Գետափ`). The slugs are in `data/site.json` (`settlements[].slug`). The card has «Կիսվել հղումով» (share or copy the link), «QR կոդ» and «Տպելու թերթիկ».
 2. **A4 sheets for the village notice board.**
    - *Permanent sheet* — `poster.html#getap` (all 32: `poster.html#all`). No dates and no figures, so it never goes out of date: the village name, a large QR code to the village's page (which the site refreshes every day), what the page shows, and how to report a problem. Print once, laminate, hang. Reprint only if the site's address changes.
@@ -79,7 +98,8 @@ No tokens or secrets are needed: both sources are public.
 ## What was tested
 - The updater's parsing was tested on real rows of yeghegnadzor.am (decision, session and announcement tables, head decision rows and pages, the problem register and its detail pages) and of e-auctions.am (lot cards and lot pages), and run live against gnumner.minfin.am. Its live run against yeghegnadzor.am will happen on GitHub, because this build environment cannot reach that site.
 - Playwright: 1440 and 390 px, clicks on map, list, chart and timeline chips, head decision filters, the administrative heads panel and the report form; no sideways scroll; no console errors.
-- Impeccable detector on `index.html` + `styles.css`.
+- Impeccable detector on every page, in the browser (v8): no findings left except one long list beside a short card on `gnumner.html`, where the card now stays in view while the list scrolls.
+- v8 Playwright: every page at 1440 and 390 px, menu on the phone, old `#slug` links, the `?place=` and `?auc=` links; no sideways scroll, no console errors.
 
 ## Before going live
 1. Connect the form to e-mail or Telegram (now it only says nothing was sent).
