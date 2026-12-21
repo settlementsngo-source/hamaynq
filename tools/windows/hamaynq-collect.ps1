@@ -8,6 +8,7 @@
 # It does exactly what tools/collect.js does in a browser: 15-40 requests, one at a time.
 # Works in Windows PowerShell 5.1 (built into Windows 10 and 11). Nothing else to install.
 # Armenian words are written as \u codes so the file reads the same in any encoding.
+# PowerShell variable names ignore case (site and SITE would be one variable), so names here never differ by case alone.
 #
 # Files next to this script: token.dat (the GitHub token, encrypted by Windows for this user),
 # log.txt (what each run did), last.txt (time of the last successful run).
@@ -162,11 +163,11 @@ function Invoke-Collect {
     $knownHead = New-Object 'System.Collections.Generic.HashSet[string]'
     $knownAnn = New-Object 'System.Collections.Generic.HashSet[string]'
     try {
-        $site = (Get-Page ($RAW + '?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())) | ConvertFrom-Json
+        $siteData = (Get-Page ($RAW + '?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())) | ConvertFrom-Json
     } catch { throw ('site.json not read: ' + $_.Exception.Message) }
-    foreach ($d in @($site.decisions)) { if ($null -ne $d.no) { [void]$knownCouncil.Add([string]$d.no) } }
-    foreach ($d in @($site.head)) { if ($null -ne $d.no) { [void]$knownHead.Add([string]$d.no) } }
-    foreach ($a in @($site.announcements)) { if ($null -ne $a.id) { [void]$knownAnn.Add([string]$a.id) } }
+    foreach ($d in @($siteData.decisions)) { if ($null -ne $d.no) { [void]$knownCouncil.Add([string]$d.no) } }
+    foreach ($d in @($siteData.head)) { if ($null -ne $d.no) { [void]$knownHead.Add([string]$d.no) } }
+    foreach ($a in @($siteData.announcements)) { if ($null -ne $a.id) { [void]$knownAnn.Add([string]$a.id) } }
 
     # council decisions: list pages, newest first, until a page holds nothing new
     $ROW = '<tr class="dfGrid[^"]*">\s*<td[^>]*><a[^>]*href="\?a=v&(?:amp;)?g=[0-9a-f-]{36}"[^>]*>([^<]+)</a>\s*</td><td[^>]*>([0-9]{2}/[0-9]{2}/[0-9]{4})</td>'
