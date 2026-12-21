@@ -81,6 +81,19 @@ The NGO's new logo («Ափերի մեջ», eight houses) is in the header and fo
 5. Actions → "Update data" → "Run workflow" once to check it. After that it runs every morning.
 No tokens or secrets are needed: both sources are public.
 
+## yeghegnadzor.am pages: collected on a computer in Armenia
+yeghegnadzor.am refuses requests from GitHub's servers, so its pages are collected on an ordinary computer and saved to `cache/yeghegnadzor.json`; that push starts "Update data", which reads the pages from the file (`PAGE_CACHE`).
+
+**Automatic (Windows).** `tools/windows/hamaynq-collect.ps1` does once a day what `tools/collect.js` does in a browser (15-40 public pages, one at a time) and saves the file through the GitHub API. Setup, once, in PowerShell, no administrator rights:
+
+```
+irm https://raw.githubusercontent.com/settlementsngo-source/hamaynq/main/tools/windows/install.ps1 | iex
+```
+
+It asks for a fine-grained GitHub token with access to this repository only and "Contents: Read and write" ([prefilled form](https://github.com/settings/personal-access-tokens/new?name=hamaynq-collector&description=Daily+collection+of+yeghegnadzor.am+pages&target_name=settlementsngo-source&expires_in=365&contents=write); choose "Only select repositories" → `hamaynq`). Windows keeps the token encrypted for that user in `%LOCALAPPDATA%\hamaynq\token.dat`. Task Scheduler runs the task `hamaynq-daily` every day at 21:47, or as soon as the computer is on if it was off then. Log: `%LOCALAPPDATA%\hamaynq\log.txt`. Remove: `tools/windows/uninstall.ps1` the same way. The token expires after a year; run the setup again with a new one.
+
+**By hand (any browser).** Run `tools/collect.js` on a yeghegnadzor.am page and paste the copied text into `cache/yeghegnadzor.json` on GitHub.
+
 ## Data and how it is linked to settlements
 - **Settlements (32):** decision N 09-Ա (19.11.2026) and the CEC list of settlements without a polling station.
 - **Population:** 2011 census (ArmStat), via citypopulation.de and Wikipedia. Per-settlement 2022 census figures were not available to us; the former Yeghegnadzor municipality had 16 304 people in 2022 against 17 624 in 2011, so 2011 figures overstate today's population. Arates, Getikvank, Kalasar and Amaghu had no permanent residents in 2011.
