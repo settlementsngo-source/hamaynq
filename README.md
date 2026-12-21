@@ -47,7 +47,7 @@ The one-page landing is now a site with a page for each part. The header menu le
 5. **Privacy.** Private persons' names in head decision titles are replaced by «քաղաքացի» / «աշխատակից»; only officials appointed as a settlement's administrative head keep their name. Full texts stay one click away on the official site.
 
 ## Logo (v5.1)
-The NGO's new logo («Ափերի մեջ», eight houses) is in the header and footer (`assets/logo-header.svg`), with `favicon.ico`, `favicon.svg` and `apple-touch-icon.png` at the root. The full logo package (all versions, social images, usage rules) is delivered separately. The site's own colours are unchanged.
+The NGO's logo (its original picture, redrawn clean on 22.12.2026: hands, map of Armenia, eternity sign with the scales of justice) is in the header and footer (`assets/logo-header.svg`), with `favicon.ico`, `favicon.svg` and `apple-touch-icon.png` at the root. The full logo package (all versions, social images, usage rules) is delivered separately. The site's own colours are unchanged.
 
 ## What is new in v5
 1. **Next council session.** The timeline opens with the next session's date and time (now 11.02.2027, 18:30, set by council decision N 5-Ա), a countdown, the source, and an "add to calendar" button (`data/sessions.ics`). The session also appears as a planned entry in the month-by-month timeline.

@@ -76,7 +76,7 @@
       const where = s.name === CENTRE ? 'համայնքի կենտրոն' : `${km(s.km)} Եղեգնաձորից (ուղիղ գծով)`;
       return `<article class="sheet" aria-label="${esc(s.name)}">
         <header class="sh-top">
-          <img class="sh-logo" src="assets/logo-header.svg" alt="«Բնակավայրերի համաչափ զարգացում» ՀԿ" width="252" height="44">
+          <img class="sh-logo" src="assets/logo-header.svg" alt="«Բնակավայրերի համաչափ զարգացում» ՀԿ" width="234" height="44">
           <p class="sh-month">${MONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}<br><span>Թերթիկ գյուղի ցուցատախտակի համար</span></p>
         </header>
         <p class="sh-kicker">Եղեգնաձոր համայնք · ${esc(GROUPS[s.group] || '')}</p>
@@ -124,7 +124,7 @@
       const tg = tgOf(s.name);
       return `<article class="sheet perm" aria-label="${esc(s.name)}">
         <header class="sh-top">
-          <img class="sh-logo" src="assets/logo-header.svg" alt="«Բնակավայրերի համաչափ զարգացում» ՀԿ" width="252" height="44">
+          <img class="sh-logo" src="assets/logo-header.svg" alt="«Բնակավայրերի համաչափ զարգացում» ՀԿ" width="234" height="44">
           <p class="sh-month">Եղեգնաձոր համայնք<br><span>${esc(GROUPS[s.group] || '')}</span></p>
         </header>
         <h1 class="pm-name">${esc(s.name)}</h1>
