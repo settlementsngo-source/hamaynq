@@ -1,0 +1,42 @@
+# Downloads the monument photos listed in data/photos-src.json from Wikimedia Commons
+# (free licences only: CC BY, CC BY-SA, CC0, public domain) and commits
+# assets/mon/*.jpg and data/photos.json (author and licence for the credit lines).
+name: Monument photos
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["data/photos-src.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install "pillow>=10"
+
+      - run: python3 scripts/fetch_photos.py
+
+      - name: Commit if anything changed
+        run: |
+          git add assets/mon data/photos.json
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git commit -m "Հուշարձանների լուսանկարներ (Wikimedia Commons)"
+          git pull --rebase origin main
+          git push
