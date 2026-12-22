@@ -3567,3 +3567,331 @@ em.new {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Reports sent through this page (data-api on the form): extra fields, the confirmation, the register, subscriptions */
+.rp-form .rp-check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 18px 0 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.rp-form .rp-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--ink);
+}
+
+.rp-opt {
+  color: var(--graphite);
+  font-size: 13px;
+}
+
+.rp-direct .rp-row {
+  align-items: end;
+}
+
+.rp-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+#rp-turnstile:not(:empty) {
+  margin-top: 16px;
+}
+
+.rp-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.rp-alt {
+  margin-top: 14px;
+}
+
+.rp-done {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  background: var(--soft);
+}
+
+.rp-done:focus {
+  outline: none;
+}
+
+.rp-done p + p {
+  margin-top: 10px;
+}
+
+.rp-done .rp-step b {
+  background: var(--accent);
+}
+
+.rp-num {
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.rp-done a:not(.btn) {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.rg {
+  margin-top: 32px;
+}
+
+.rg-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--hair-soft);
+}
+
+.rg-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+}
+
+.rg-kpis b {
+  display: block;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rg-kpis span {
+  color: var(--graphite);
+  font-size: 14px;
+}
+
+.rg-filter label,
+.sub-box label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.rg-filter select,
+.sub-box select,
+.sub-box input {
+  min-width: 240px;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r);
+  background: var(--canvas);
+  color: var(--ink);
+  font: 400 16px/1.45 var(--font);
+}
+
+.rg-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rg-item {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--hair-soft);
+  scroll-margin-top: 120px;
+}
+
+.rg-item.rg-hit {
+  margin: 0 -16px;
+  padding: 20px 16px;
+  background: var(--soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.rg-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  color: var(--graphite);
+  font-size: 14px;
+}
+
+.rg-num {
+  color: var(--ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rg-place {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.rg-urgent {
+  color: #9b2c1f;
+  font-weight: 600;
+}
+
+.rg-text {
+  max-width: 70ch;
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rg-wait {
+  color: var(--graphite);
+  font-style: italic;
+}
+
+.rg-addr,
+.rg-note {
+  max-width: 70ch;
+  margin-top: 6px;
+  color: var(--graphite);
+  font-size: 14px;
+}
+
+.rg-note {
+  padding-left: 12px;
+  border-left: 2px solid var(--hair-soft);
+  color: var(--ink-2);
+}
+
+.rg-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  margin-top: 10px;
+  color: var(--graphite);
+  font-size: 14px;
+}
+
+.rg-st {
+  padding: 3px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.rg-st.work {
+  border-color: var(--ink);
+}
+
+.rg-st.done {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-dark);
+}
+
+.rg-st.muted {
+  color: var(--graphite);
+}
+
+.rg-st.late,
+.rg-due.late {
+  border-color: #9b2c1f;
+  color: #9b2c1f;
+}
+
+.rg-due.late {
+  font-weight: 600;
+}
+
+.rg-empty,
+.rg-foot {
+  margin-top: 20px;
+  color: var(--graphite);
+  font-size: 15px;
+}
+
+.rg-foot {
+  font-size: 13px;
+}
+
+.sub-box {
+  max-width: 640px;
+  margin-top: 32px;
+  padding: 28px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r);
+  background: var(--canvas);
+}
+
+.sub-actions {
+  margin-top: 16px;
+}
+
+.sub-mail {
+  margin-top: 24px;
+}
+
+.sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sub-row input {
+  flex: 1 1 240px;
+}
+
+.sub-msg {
+  margin-top: 12px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sub-msg:empty {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .rg-filter,
+  .rg-filter select,
+  .sub-box select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sub-box {
+    padding: 20px;
+  }
+
+  .rp-num {
+    font-size: 28px;
+  }
+}

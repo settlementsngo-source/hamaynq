@@ -44,15 +44,16 @@
   </header>
 
   <main id="main">
-    <!-- /0.55 Residents' reports: sent through the municipality's own register, then followed here -->
+    <!-- /0.55 Residents' reports. With data-api on the form they are sent to the NGO's service (worker/), get a number and show in the register below;
+         without it the form only composes text for the municipality's own register, which is followed on the right -->
     <section class="band band-soft" id="report">
       <div class="wrap">
         <div class="head-row">
           <h1>Հայտնեք խնդրի մասին համայնքապետարանին</h1>
-          <p class="intro">Խնդիրը գրանցեք համայնքապետարանի պաշտոնական համակարգում։ Այնտեղ գրանցված խնդիրը երևում է հրապարակային ցանկում, և այս էջը ամեն օր ստուգում է, թե երբ է այն լուծվում։</p>
+          <p class="intro"><span data-mode="official">Խնդիրը գրանցեք համայնքապետարանի պաշտոնական համակարգում։ Այնտեղ գրանցված խնդիրը երևում է հրապարակային ցանկում, և այս էջը ամեն օր ստուգում է, թե երբ է այն լուծվում։</span><span data-mode="direct" hidden>Գրեք խնդիրը այստեղ։ Ահազանգը կստանա համար, մենք այն կփոխանցենք համայնքապետարանին, իսկ ընթացքը կերևա <a href="#register">ահազանգերի ցանկում</a>։</span></p>
         </div>
         <div class="rp-grid">
-          <form class="rp-form" id="rp-form" data-ui novalidate>
+          <form class="rp-form" id="rp-form" data-ui data-api="https://hamaynq-ahazang.settlementsngo.workers.dev" novalidate>
             <p class="rp-step"><b>1</b>Կազմեք ահազանգը</p>
             <div class="rp-row">
               <div>
@@ -71,8 +72,27 @@
             <label for="rp-desc">Ինչ է պատահել</label>
             <textarea id="rp-desc" rows="4" maxlength="400" required></textarea>
             <p class="rp-count" id="rp-count" aria-live="polite">0 / 400</p>
-            <button class="btn btn-dark" type="submit">Պատրաստել տեքստը</button>
+            <div class="rp-direct" data-mode="direct" hidden>
+              <label class="rp-check"><input type="checkbox" id="rp-urgent"><span>Վթարային կամ անվտանգության խնդիր է (օրինակ՝ ջրի վթար, պոկված էլեկտրալար)</span></label>
+              <div class="rp-row">
+                <div>
+                  <label for="rp-name">Անուն <span class="rp-opt">ըստ ցանկության</span></label>
+                  <input id="rp-name" type="text" maxlength="80" autocomplete="name">
+                </div>
+                <div>
+                  <label for="rp-contact">Հեռախոս կամ էլ. փոստ <span class="rp-opt">ըստ ցանկության</span></label>
+                  <input id="rp-contact" type="text" maxlength="100" autocomplete="tel" inputmode="email">
+                </div>
+              </div>
+              <p class="rp-note">Անունը և կոնտակտը տեսնում է միայն ՀԿ-ն, եթե պետք լինի ճշտել մանրամասները։ Դրանք չեն հրապարակվում և ջնջվում են ահազանգի փակվելուց 12 ամիս հետո։</p>
+              <label class="rp-check"><input type="checkbox" id="rp-consent"><span>Համաձայն եմ, որ ահազանգը փոխանցվի համայնքապետարանին, իսկ բնակավայրը, հասցեն և տեքստը՝ առանց անձնական տվյալների, ստուգումից հետո հրապարակվեն այս կայքում։</span></label>
+              <div class="rp-hp" aria-hidden="true"><label for="rp-website">Կայք</label><input id="rp-website" type="text" tabindex="-1" autocomplete="off"></div>
+              <div id="rp-turnstile"></div>
+            </div>
+            <button class="btn btn-dark" type="submit" id="rp-submit">Պատրաստել տեքստը</button>
+            <p class="rp-alt" data-mode="direct" hidden><button type="button" class="rp-link" id="rp-alt">Կամ ուղարկեք ինքներդ՝ պաշտոնական ուղիով</button></p>
             <p class="rp-err" id="rp-err" role="alert" hidden></p>
+            <div class="rp-done" id="rp-done" role="status" tabindex="-1" hidden></div>
             <div class="rp-out" id="rp-out" hidden>
               <p class="rp-step"><b>2</b>Ուղարկեք պաշտոնական ուղիով</p>
               <label for="rp-text">Պատրաստի տեքստը</label>
@@ -86,7 +106,7 @@
               <p class="rp-note">Էլ. նամակի պատճենը կգնա նաև մեզ՝ <a href="mailto:settlementsngo@gmail.com">settlementsngo@gmail.com</a>, որպեսզի հետևենք համայնքապետարանի պատասխանին։ Եթե չեք ուզում, ջնջեք այդ հասցեն նամակից։</p>
               <p class="rp-note">Պաշտոնական ձևում կնշեք Ձեր անունը, էլ. փոստը և հեռախոսը, կարող եք կցել լուսանկար։ Համայնքապետարանի հեռախոսը՝ <a href="tel:+37428122020">+374&nbsp;281&nbsp;22020</a>։</p>
             </div>
-            <p class="rp-privacy">Այս ձևը ոչինչ չի պահում և ոչ մի տեղ չի ուղարկում։ Տեքստը մնում է Ձեր սարքում, մինչև Դուք ինքներդ ուղարկեք այն։</p>
+            <p class="rp-privacy"><span data-mode="official">Այս ձևը ոչինչ չի պահում և ոչ մի տեղ չի ուղարկում։ Տեքստը մնում է Ձեր սարքում, մինչև Դուք ինքներդ ուղարկեք այն։</span><span data-mode="direct" hidden>«Ուղարկել» սեղմելիս ահազանգը պահվում է «Բնակավայրերի համաչափ զարգացում» ՀԿ-ի համակարգում և ուղարկվում ՀԿ-ին։ Հրապարակվում են միայն համարը, ամսաթիվը, բնակավայրը, ոլորտը, հասցեն և տեքստը։ Հարցերի համար՝ <a href="mailto:settlementsngo@gmail.com">settlementsngo@gmail.com</a>։</span></p>
           </form>
           <div class="app rp-track" id="rp" data-ui><div class="app-bar"><span>Գրանցված խնդիրներ <b>/ yeghegnadzor.am</b></span><span>Ստուգվել է՝ 22.12.2026</span></div>
         <div class="proc-kpis rp-kpis">
@@ -99,6 +119,40 @@
           <ul class="rows proc-rows rp-rows"><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=b7b75413-c439-431c-96d6-52a93f71eb0e"><time datetime="2026-09-21">21.09.2026</time><span><b>Եղեգնաձոր</b>Բնապահպանություն</span><code class="st-open">Սպասում է 92 օր</code></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=e5691e86-d67a-49f9-8ad7-db82df76d965"><time datetime="2025-11-26">26.11.2025</time><span><b>Եղեգնաձոր</b>Կենդանիներ</span><code class="st-sold">Լուծված նույն օրը</code></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=baf8e17c-bf69-4c6b-9899-35730c704c33"><time datetime="2025-10-08">08.10.2025</time><span><b>Եղեգնաձոր</b>Բնապահպանություն</span><code class="st-sold">Լուծված՝ 49 օրում</code></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=f0a2ef62-4639-48a4-9506-fba450958dca"><time datetime="2025-10-02">02.10.2025</time><span><b>Մալիշկա</b>Շինարարություն և բարեկարգում</span><code class="st-sold">Լուծված՝ 55 օրում</code></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=baeaa50d-d049-46e6-8246-1bfba8af4e0c"><time datetime="2025-09-26">26.09.2025</time><span><b>Մալիշկա</b>Այլ</span><code class="st-sold">Լուծված՝ 3 օրում</code></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=d03c7eec-37dc-4428-b43b-f38f21ad1ad7"><time datetime="2025-09-23">23.09.2025</time><span><b>Եղեգնաձոր</b>Աղբահանություն և սանիտարական մաքրում</span><code class="st-sold">Լուծված նույն օրը</code></a></li></ul>
           <p class="proc-note">Աղբյուրը՝ <a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?nt=1&amp;dt=R_Problems">yeghegnadzor.am, «Գրանցված խնդիրներ»</a>։ Լուծման ժամկետը հաշվվում է ներկայացման օրից մինչև համայնքապետարանի նշած լուծման օրը։ Ներկայացնողների անունները չենք հրապարակում։</p>
         </div><!--/rp--></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Register of the reports sent through this page (from the NGO's service; no personal data) -->
+    <section class="band" id="register" data-mode="direct" hidden>
+      <div class="wrap">
+        <div class="head-row">
+          <h2>Ահազանգերի ցանկը</h2>
+          <p class="intro">Այս էջից ուղարկված բոլոր ահազանգերը՝ համարով և ընթացքով։ Տեքստը հրապարակվում է ՀԿ-ի ստուգումից հետո, առանց անունների և կոնտակտների։</p>
+        </div>
+        <div class="rg" id="rg" aria-live="polite"><p class="rg-empty">Բեռնվում է…</p></div>
+      </div>
+    </section>
+
+    <!-- Subscriptions: a settlement's news by Telegram (and by e-mail once it is set up) -->
+    <section class="band band-soft" id="subscribe" data-mode="direct" hidden>
+      <div class="wrap">
+        <div class="head-row">
+          <h2>Ստացեք Ձեր բնակավայրի նորությունները</h2>
+          <p class="intro">Ընտրեք բնակավայրը։ Եթե օրվա ընթացքում նրա մասին նոր որոշում, գնում, աճուրդ կամ ահազանգ լինի, կստանաք կարճ ամփոփում՝ 09:00-ից 21:00-ն։</p>
+        </div>
+        <div class="sub-box">
+          <label for="sub-place">Բնակավայր</label>
+          <select id="sub-place"><option value="*">Ամբողջ համայնքը</option></select>
+          <div class="sub-actions">
+            <a class="btn btn-dark" id="sub-tg" href="https://t.me/" target="_blank" rel="noopener">Ստանալ Telegram-ով</a>
+          </div>
+          <form class="sub-mail" id="sub-mail" novalidate hidden>
+            <label for="sub-email">Կամ էլ. փոստով</label>
+            <div class="sub-row"><input id="sub-email" type="email" autocomplete="email" placeholder="անուն@օրինակ.am"><button class="btn btn-line" type="submit">Բաժանորդագրվել</button></div>
+          </form>
+          <p class="sub-msg" id="sub-msg" role="status"></p>
+          <p class="rp-note">Դադարեցնել կարող եք ցանկացած պահի՝ Telegram-ում գրելով /stop։</p>
         </div>
       </div>
     </section>

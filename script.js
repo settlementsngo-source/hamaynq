@@ -687,6 +687,11 @@
     }
     const form = $('rp-form');
     if (form) {
+      /* With data-api the report goes to the NGO's service (worker/): it gets a number and appears in the register.
+         Without it the form only composes text for the municipality's own channels, as before. */
+      const API = (form.dataset.api || '').replace(/\/+$/, '');
+      const direct = Boolean(API);
+      document.querySelectorAll('[data-mode]').forEach((el) => { el.hidden = (el.dataset.mode === 'direct') !== direct; });
       const sel = $('rp-place');
       sel.innerHTML = '<option value="">Ընտրեք</option>' + S.map((x) => `<option>${esc(x.name)}</option>`).join('');
       if (byName[QP.get('place')]) sel.value = QP.get('place');
@@ -697,28 +702,86 @@
       const text = $('rp-text');
       const mail = $('rp-mail');
       const copied = $('rp-copied');
+      const done = $('rp-done');
+      const submit = $('rp-submit');
+      const MAX = direct ? 1000 : 400;
       const MAIL_TO = ((D.contacts && D.contacts.emails) || ['yeghegnadzor@gmail.com']).join(',');
       const MAIL_CC = (D.ngo && D.ngo.email) || '';
-      desc.addEventListener('input', () => { count.textContent = `${desc.value.length} / 400`; });
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
+      const shownAt = Date.now();
+      let info = {};
+      desc.maxLength = MAX;
+      count.textContent = `${desc.value.length} / ${MAX}`;
+      if (direct) submit.textContent = 'Ուղարկել ահազանգը';
+      desc.addEventListener('input', () => { count.textContent = `${desc.value.length} / ${MAX}`; });
+      const fail = (msg, el) => { err.hidden = false; err.textContent = msg; if (el) el.focus(); return null; };
+      const compose = () => {
         const place = sel.value;
         const what = desc.value.trim();
-        if (!place || what.length < 10) {
-          err.hidden = false;
-          err.textContent = !place ? 'Ընտրեք բնակավայրը։' : 'Նկարագրեք խնդիրը մի քանի բառով (առնվազն 10 նիշ)։';
-          (!place ? sel : desc).focus();
-          return;
-        }
+        if (!place) return fail('Ընտրեք բնակավայրը։', sel);
+        if (what.length < 10) return fail('Նկարագրեք խնդիրը մի քանի բառով (առնվազն 10 նիշ)։', desc);
         err.hidden = true;
         const addr = $('rp-addr').value.trim();
         const catName = $('rp-cat').value;
-        const body = `Բնակավայր՝ ${place}\n${addr ? `Հասցե՝ ${addr}\n` : ''}${catName ? `Ոլորտ՝ ${catName}\n` : ''}\n${what}`;
-        text.value = body;
-        mail.href = `mailto:${MAIL_TO}?${MAIL_CC ? `cc=${encodeURIComponent(MAIL_CC)}&` : ''}subject=${encodeURIComponent(`Ահազանգ. ${place}${catName ? `, ${catName}` : ''}`)}&body=${encodeURIComponent(body)}`;
+        return { place, what, addr, catName, body: `Բնակավայր՝ ${place}\n${addr ? `Հասցե՝ ${addr}\n` : ''}${catName ? `Ոլորտ՝ ${catName}\n` : ''}\n${what}` };
+      };
+      const showOfficial = (c) => {
+        text.value = c.body.slice(0, 1200);
+        mail.href = `mailto:${MAIL_TO}?${MAIL_CC ? `cc=${encodeURIComponent(MAIL_CC)}&` : ''}subject=${encodeURIComponent(`Ահազանգ. ${c.place}${c.catName ? `, ${c.catName}` : ''}`)}&body=${encodeURIComponent(c.body)}`;
         out.hidden = false;
         copied.textContent = '';
         out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+      const tgLink = (place) => (info.bot ? `https://t.me/${encodeURIComponent(info.bot)}?start=sub_${place && byName[place] ? byName[place].slug : 'all'}` : '');
+      const ERR = {
+        place: 'Ընտրեք բնակավայրը։', text: 'Նկարագրեք խնդիրը մի քանի բառով (առնվազն 10 նիշ)։', consent: 'Նշեք համաձայնության վանդակը։',
+        too_fast: 'Մի պահ սպասեք և նորից սեղմեք «Ուղարկել»։', limit: 'Այս սարքից վերջին ժամում արդեն մի քանի ահազանգ է ուղարկվել։ Փորձեք ավելի ուշ կամ գրեք settlementsngo@gmail.com հասցեին։',
+        check: 'Ստուգումը չանցավ։ Թարմացրեք էջը և նորից փորձեք։',
+      };
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const c = compose();
+        if (!c) return;
+        if (!direct) { showOfficial(c); return; }
+        if (!$('rp-consent').checked) { fail(ERR.consent, $('rp-consent')); return; }
+        submit.disabled = true;
+        submit.textContent = 'Ուղարկվում է…';
+        try {
+          const res = await fetch(`${API}/api/report`, {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              place: c.place, cat: c.catName || null, addr: c.addr, text: c.what, urgent: $('rp-urgent').checked,
+              name: $('rp-name').value.trim(), contact: $('rp-contact').value.trim(), consent: true,
+              website: $('rp-website').value, t: shownAt, turnstile: window.turnstile ? window.turnstile.getResponse() : undefined,
+            }),
+          });
+          const r = await res.json().catch(() => ({}));
+          if (!res.ok || !r.ok) throw new Error(r.error || 'server');
+          const link = tgLink(c.place);
+          done.innerHTML = `<p class="rp-step"><b>✓</b>Ահազանգը գրանցված է</p>
+            <p class="rp-num">${esc(r.num || '')}</p>
+            <p>Պահեք այս համարը։ Մենք ահազանգը կստուգենք և կփոխանցենք համայնքապետարանին, իսկ ընթացքը կերևա <a href="#register">ահազանգերի ցանկում</a>։</p>
+            ${link ? `<p><a class="btn btn-line" href="${esc(link)}" target="_blank" rel="noopener">Ստանալ «${esc(c.place)}» բնակավայրի նորությունները Telegram-ով</a></p>` : ''}
+            <p><button type="button" class="rp-link" id="rp-again">Ուղարկել ևս մեկ ահազանգ</button></p>`;
+          done.hidden = false;
+          out.hidden = true;
+          form.querySelectorAll('textarea, input:not([type=checkbox])').forEach((x) => { if (x.id !== 'rp-text') x.value = ''; });
+          $('rp-urgent').checked = false;
+          count.textContent = `0 / ${MAX}`;
+          done.focus();
+          done.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (window.turnstile) window.turnstile.reset();
+          loadRegister();
+        } catch (x) {
+          const key = String(x && x.message);
+          fail(ERR[key] || 'Չհաջողվեց ուղարկել։ Ստուգեք ինտերնետը և նորից փորձեք, կամ ուղարկեք պաշտոնական ուղիով՝ ներքևի հղումով։');
+        } finally {
+          submit.disabled = false;
+          submit.textContent = 'Ուղարկել ահազանգը';
+        }
+      });
+      $('rp-alt').addEventListener('click', () => { const c = compose(); if (c) showOfficial(c); });
+      done.addEventListener('click', (e) => {
+        if (e.target.id === 'rp-again') { done.hidden = true; desc.focus(); }
       });
       $('rp-official').addEventListener('click', async () => {
         try {
@@ -734,6 +797,99 @@
         const a = e.target.closest('[data-rp-place]');
         if (a) sel.value = a.dataset.rpPlace;
       });
+
+      /* The register: every report sent through this page, its number and progress; no names or contacts */
+      const rg = $('rg');
+      let rgData = null;
+      let rgPlace = byName[QP.get('place')] ? QP.get('place') : '';
+      const ST_CLASS = { new: 'new', forwarded: 'work', accepted: 'work', other: 'work', answered: 'done', resolved: 'done', duplicate: 'muted' };
+      const dtime = (iso) => { const d = new Date(iso); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
+      const drawRegister = () => {
+        const d = rgData;
+        const list = d.reports.filter((r) => !rgPlace || r.place === rgPlace);
+        const open = d.total - d.closed;
+        rg.innerHTML = `<div class="rg-head">
+            <div class="rg-kpis"><div><b>${d.total}</b><span>ահազանգ</span></div><div><b>${d.closed}</b><span>լուծված կամ պատասխանված</span></div>${d.memo_signed ? `<div><b>${d.overdue}</b><span>ժամկետանց</span></div>` : `<div><b>${open}</b><span>ընթացքում</span></div>`}</div>
+            <div class="rg-filter"><label for="rg-place">Բնակավայր</label><select id="rg-place"><option value="">Բոլորը</option>${S.map((x) => `<option${x.name === rgPlace ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+          </div>
+          ${list.length ? `<ol class="rg-list">${list.map((r) => {
+            const due = r.overdue ? `<span class="rg-due late">Ժամկետանց՝ ${dtime(r.overdue === 'ack' ? r.ack_due : r.answer_due)}-ից</span>`
+              : (r.answer_due && !['answered', 'resolved', 'duplicate'].includes(r.status) ? `<span class="rg-due">Պատասխանի ժամկետը՝ ${dtime(r.answer_due)}</span>` : '');
+            return `<li class="rg-item" id="r-${esc(r.num.replace(/\D/g, ''))}">
+              <div class="rg-top"><b class="rg-num">${esc(r.num)}</b><time datetime="${esc(r.created)}">${dtime(r.created)}</time><span class="rg-place">${esc(r.place)}</span>${r.cat ? `<span class="rg-cat">${esc(r.cat)}</span>` : ''}${r.urgent ? '<span class="rg-urgent">Վթարային</span>' : ''}</div>
+              ${r.checked ? `<p class="rg-text">${esc(r.text)}</p>${r.addr ? `<p class="rg-addr">Հասցե՝ ${esc(r.addr)}</p>` : ''}` : '<p class="rg-text rg-wait">Տեքստը կհրապարակվի ստուգումից հետո։</p>'}
+              <p class="rg-status"><span class="rg-st ${r.overdue ? 'late' : ST_CLASS[r.status] || 'new'}">${esc(r.status_label)}</span><span>${dtime(r.status_at)}</span>${due}</p>
+              ${r.note ? `<p class="rg-note">${esc(r.note)}</p>` : ''}
+            </li>`;
+          }).join('')}</ol>` : `<p class="rg-empty">${rgPlace ? `«${esc(rgPlace)}» բնակավայրից դեռ ահազանգ չի ուղարկվել։` : 'Դեռ ահազանգ չկա։ Առաջինը կարող եք ուղարկել վերևի ձևով։'}</p>`}
+          <p class="rg-foot">${d.memo_signed ? 'Համայնքապետարանի հետ հուշագրով ստացումը հաստատվում է 1 աշխատանքային օրում, պատասխանը տրվում է 10 աշխատանքային օրում (վթարայինը՝ 24 ժամում)։ ' : ''}Թարմացվել է՝ ${dtime(d.updated)}։</p>`;
+        const hit = /^#(?:Ա-|%D4%B1-|r-)0*(\d+)$/i.exec(location.hash);
+        if (hit) {
+          const el = $(`r-${hit[1].padStart(4, '0')}`);
+          if (el) { el.classList.add('rg-hit'); el.scrollIntoView({ block: 'center' }); }
+        }
+      };
+      const loadRegister = async () => {
+        if (!direct || !rg) return;
+        try {
+          const res = await fetch(`${API}/api/reports?limit=200`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(res.status);
+          rgData = await res.json();
+          drawRegister();
+        } catch (x) {
+          rg.innerHTML = '<p class="rg-empty">Ցանկը հիմա չհաջողվեց բեռնել։ Փորձեք մի փոքր ուշ։</p>';
+        }
+      };
+      if (rg) {
+        rg.addEventListener('change', (e) => { if (e.target.id === 'rg-place') { rgPlace = e.target.value; drawRegister(); } });
+      }
+
+      /* Subscriptions */
+      const subPlace = $('sub-place');
+      const subTg = $('sub-tg');
+      const subMail = $('sub-mail');
+      const subMsg = $('sub-msg');
+      const drawSub = () => {
+        const link = tgLink(subPlace.value === '*' ? '' : subPlace.value);
+        subTg.hidden = !link;
+        if (link) subTg.href = link;
+      };
+      if (direct && subPlace) {
+        subPlace.innerHTML = '<option value="*">Ամբողջ համայնքը</option>' + S.map((x) => `<option>${esc(x.name)}</option>`).join('');
+        if (byName[QP.get('place')]) subPlace.value = QP.get('place');
+        subPlace.addEventListener('change', drawSub);
+        subMail.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = $('sub-email').value.trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { subMsg.textContent = 'Ստուգեք էլ. փոստի հասցեն։'; return; }
+          subMsg.textContent = 'Ուղարկվում է…';
+          try {
+            const res = await fetch(`${API}/api/subscribe`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, place: subPlace.value }) });
+            if (!res.ok) throw new Error(res.status);
+            subMsg.textContent = 'Ստուգեք Ձեր էլ. փոստը և սեղմեք հաստատման հղումը։';
+            $('sub-email').value = '';
+          } catch (x) {
+            subMsg.textContent = 'Չհաջողվեց։ Փորձեք մի փոքր ուշ։';
+          }
+        });
+      }
+      if (direct) {
+        fetch(`${API}/api/info`).then((r) => r.json()).then((i) => {
+          info = i || {};
+          if (subPlace) { drawSub(); subMail.hidden = !info.email; }
+          if (!info.bot && !info.email) $('subscribe').hidden = true;
+          if (info.turnstile) {
+            const box = $('rp-turnstile');
+            box.className = 'cf-turnstile';
+            box.dataset.sitekey = info.turnstile;
+            const sc = document.createElement('script');
+            sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+            sc.async = true;
+            document.head.appendChild(sc);
+          }
+        }).catch(() => { if ($('subscribe')) $('subscribe').hidden = true; });
+        loadRegister();
+      }
     }
 
     /* Home: the latest decisions of the council and of the head, newest first */
