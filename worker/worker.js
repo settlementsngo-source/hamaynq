@@ -61,6 +61,8 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS subs ( id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, address TEXT NOT NULL, place TEXT NOT NULL, created TEXT NOT NULL, confirmed INTEGER NOT NULL DEFAULT 0, token TEXT, UNIQUE (kind, address, place) )",
   "CREATE TABLE IF NOT EXISTS news ( url TEXT PRIMARY KEY, kind TEXT, label TEXT, date TEXT, title TEXT, places TEXT, seen TEXT, batch TEXT )",
   "CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)",
+  "CREATE TABLE IF NOT EXISTS people ( id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL, first_name TEXT NOT NULL, last_name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT, places TEXT NOT NULL, token TEXT UNIQUE, chat_id TEXT, activated TEXT )",
+  "CREATE INDEX IF NOT EXISTS people_chat ON people (chat_id)",
 ];
 let schemaReady = false;
 async function ensureSchema(env) {
@@ -300,9 +302,10 @@ async function refreshAdminMessages(env, r) {
 }
 
 /* ---------- Telegram webhook ---------- */
+const REG_URL = 'https://hamaynq.am/ahazang.html#subscribe';
 const HELP = 'Բարև։ Սա hamaynq.am-ի բոտն է։\n\n'
-  + 'Ձեր բնակավայրի նորությունները (որոշումներ, գնումներ, աճուրդներ, ահազանգեր) ստանալու համար ընտրեք բնակավայրը կայքում՝ '
-  + 'https://hamaynq.am/ahazang.html#subscribe\n\n/list՝ Ձեր բաժանորդագրությունները\n/stop՝ դադարեցնել բոլորը';
+  + 'Ձեր բնակավայրի նորությունները (որոշումներ, գնումներ, աճուրդներ, ահազանգեր) ստանալու համար գրանցվեք կայքում և սեղմեք «Բացել Telegram-ը» կոճակը՝ '
+  + REG_URL + '\n\n/list՝ Ձեր բաժանորդագրությունները\n/stop՝ դադարեցնել բոլորը և ջնջել Ձեր տվյալները';
 
 async function onTelegram(req, env) {
   const want = (await hmac(secretKey(env), 'webhook')).slice(0, 48);
@@ -337,16 +340,30 @@ async function onTelegram(req, env) {
   const start = /^\/start(?:\s+(\S+))?$/.exec(text);
   if (start) {
     const p = start[1] || '';
-    const m = /^sub_([a-z]+|all)$/.exec(p);
-    if (m) {
-      const place = m[1] === 'all' ? ALL : SLUG[m[1]];
-      if (place) {
-        await env.DB.prepare(`INSERT INTO subs (kind, address, place, created, confirmed) VALUES ('tg', ?, ?, ?, 1)
-          ON CONFLICT(kind, address, place) DO UPDATE SET confirmed = 1`).bind(String(chat), place, now()).run();
-        await reply(`Բաժանորդագրվեցիք՝ ${place === ALL ? 'ամբողջ Եղեգնաձոր համայնքի' : place + ' բնակավայրի'} նորություններին։ `
-          + 'Ամեն օր, եթե նորություն լինի, կստանաք կարճ ամփոփում (09:00–21:00)։\n\n/list՝ բոլոր բաժանորդագրությունները\n/stop՝ դադարեցնել');
+    const reg = /^reg_([0-9a-f]{24})$/.exec(p);
+    if (reg && msg.chat.type === 'private') {
+      const person = await env.DB.prepare('SELECT * FROM people WHERE token = ?').bind(reg[1]).first();
+      if (!person) {
+        await reply('Այս հղումն արդեն օգտագործված է կամ սխալ է։ Եթե բաժանորդագրությունը չի միացել, նորից գրանցվեք կայքում՝ ' + REG_URL);
         return new Response('ok');
       }
+      const places = JSON.parse(person.places || '[]');
+      await env.DB.batch([
+        env.DB.prepare('UPDATE people SET chat_id = ?, activated = ?, token = NULL WHERE id = ?').bind(String(chat), now(), person.id),
+        ...places.map((pl) => env.DB.prepare(`INSERT INTO subs (kind, address, place, created, confirmed) VALUES ('tg', ?, ?, ?, 1)
+          ON CONFLICT(kind, address, place) DO UPDATE SET confirmed = 1`).bind(String(chat), pl, now())),
+      ]);
+      await reply(`Շնորհակալություն, ${person.first_name}։ Բաժանորդագրությունը միացված է՝ ${places.map((x) => (x === ALL ? 'ամբողջ համայնքը' : x)).join(', ')}։ `
+        + 'Եթե օրվա ընթացքում նորություն լինի, կստանաք կարճ ամփոփում (09:00–21:00)։\n\n/list՝ բաժանորդագրությունները\n/stop՝ դադարեցնել և ջնջել Ձեր տվյալները');
+      return new Response('ok');
+    }
+    // older links (/start sub_<place>) now lead to the registration form
+    const m = /^sub_([a-z]+|all)$/.exec(p);
+    if (m) {
+      const slug = m[1] === 'all' ? '' : (SLUG[m[1]] ? m[1] : '');
+      await reply('Բաժանորդագրվելու համար նախ գրանցվեք կայքում (անուն, ազգանուն, հեռախոս, էլ. փոստ), հետո սեղմեք «Բացել Telegram-ը»՝ '
+        + (slug ? `https://hamaynq.am/ahazang.html?place=${encodeURIComponent(SLUG[slug])}#subscribe` : REG_URL));
+      return new Response('ok');
     }
     await reply(HELP);
     return new Response('ok');
@@ -357,8 +374,21 @@ async function onTelegram(req, env) {
     return new Response('ok');
   }
   if (text === '/stop') {
-    await env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(String(chat)).run();
-    await reply('Բոլոր բաժանորդագրությունները դադարեցված են։ Նորից միանալու համար՝ https://hamaynq.am/ahazang.html#subscribe');
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(String(chat)),
+      env.DB.prepare('DELETE FROM people WHERE chat_id = ?').bind(String(chat)),   // personal data go with the subscription
+    ]);
+    await reply('Բոլոր բաժանորդագրությունները դադարեցված են, և Ձեր տվյալները ջնջված են։ Նորից միանալու համար՝ ' + REG_URL);
+    return new Response('ok');
+  }
+
+  // the NGO's admin page: a one-time sign-in link, valid 10 minutes, only in the NGO's chat
+  if (text === '/admin') {
+    if (!isAdmin(env, chat)) { await reply(HELP); return new Response('ok'); }
+    const t = randomToken();
+    await kvSet(env, 'login:' + t, String(Date.now() + 10 * 60e3));
+    const origin = (await kvGet(env, 'origin')) || '';
+    await reply(`Ադմինի էջ մուտքի հղումը (գործում է 10 րոպե, մեկ անգամ)՝\n${origin}/admin/login?t=${t}\n\nՀղումը որևէ մեկին մի ուղարկեք։`);
     return new Response('ok');
   }
 
@@ -485,7 +515,12 @@ async function sendDigests(env) {
     if (!mine.length) continue;
     if (s.kind === 'tg') {
       const r = await tg(env, 'sendMessage', { chat_id: s.address, text: digestText(mine, places, 'tg'), parse_mode: 'HTML', disable_web_page_preview: true });
-      if (!r.ok && r.error_code === 403) await env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(s.address).run();   // the person blocked the bot
+      if (!r.ok && r.error_code === 403) {                                         // the person blocked the bot: forget the subscription and the data
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(s.address),
+          env.DB.prepare('DELETE FROM people WHERE chat_id = ?').bind(s.address),
+        ]);
+      }
     } else {
       await mail(env, s.address, 'Նորություններ hamaynq.am-ից', digestText(mine, places, 'email') + (origin ? `\n\nԴադարեցնել՝ ${origin}/api/unsub?t=${s.token}` : ''));
     }
@@ -509,8 +544,205 @@ async function housekeeping(env) {
     env.DB.prepare(`UPDATE reports SET name = NULL, contact = NULL WHERE (name IS NOT NULL OR contact IS NOT NULL)
       AND status IN ('answered','resolved','duplicate') AND status_at < ?`).bind(yearAgo),
     env.DB.prepare('DELETE FROM news WHERE batch IS NOT NULL AND seen < ?').bind(monthAgo),
+    // registrations never activated in Telegram are deleted after 30 days
+    env.DB.prepare('DELETE FROM people WHERE activated IS NULL AND created < ?').bind(new Date(Date.now() - 30 * 86400e3).toISOString()),
+    env.DB.prepare("DELETE FROM kv WHERE k LIKE 'login:%' AND CAST(v AS INTEGER) < ?").bind(Date.now()),
   ]);
 }
+
+
+/* ---------- registration for news (name, surname, phone, e-mail), then Telegram with a one-time code ---------- */
+async function register(req, env, ip) {
+  let b;
+  try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
+  if (b.website) return json({ ok: true, link: null });                           // honeypot
+  const first = clean(b.first_name, 60);
+  const last = clean(b.last_name, 60);
+  const phone = clean(b.phone, 30);
+  const email = clean(b.email, 120).toLowerCase();
+  const places = [...new Set((Array.isArray(b.places) ? b.places : [b.place]).filter((x) => x === ALL || NAMES.has(x)))].slice(0, 5);
+  if (first.length < 2 || last.length < 2) return json({ error: 'name' }, 400);
+  if ((phone.match(/\d/g) || []).length < 8 || !/^[+\d\s()-]+$/.test(phone)) return json({ error: 'phone' }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'email' }, 400);
+  if (!places.length) return json({ error: 'place' }, 400);
+  if (!b.consent) return json({ error: 'consent' }, 400);
+  if (!env.BOT_USERNAME) return json({ error: 'bot_off' }, 503);
+  const ipHash = (await hmac(secretKey(env), 'reg:' + ip)).slice(0, 32);
+  const c = await env.DB.prepare('SELECT COUNT(*) AS d FROM hits WHERE ip_hash = ? AND at > ?').bind(ipHash, new Date(Date.now() - 86400e3).toISOString()).first();
+  if ((c?.d || 0) >= 10) return json({ error: 'limit' }, 429);
+  const token = randomToken().slice(0, 24);
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO people (created, first_name, last_name, phone, email, places, token) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(now(), first, last, phone, email, JSON.stringify(places), token),
+    env.DB.prepare('INSERT INTO hits (ip_hash, at) VALUES (?, ?)').bind(ipHash, now()),
+  ]);
+  return json({ ok: true, link: `https://t.me/${env.BOT_USERNAME}?start=reg_${token}` });
+}
+
+/* ---------- admin sessions: a signed cookie set by the one-time link from the bot ---------- */
+const SESSION_H = 12;
+async function sessionOk(req, env) {
+  const m = /(?:^|;\s*)hs=(\d+)\.([0-9a-f]{64})/.exec(req.headers.get('cookie') || '');
+  if (!m || Number(m[1]) < Date.now()) return false;
+  return m[2] === await hmac(secretKey(env), 'admin:' + m[1]);
+}
+async function adminLogin(url, env) {
+  const t = url.searchParams.get('t') || '';
+  const exp = /^[0-9a-f]{36}$/.test(t) ? await kvGet(env, 'login:' + t) : null;
+  if (t) await env.DB.prepare('DELETE FROM kv WHERE k = ?').bind('login:' + t).run();   // one use only
+  if (!exp || Number(exp) < Date.now()) {
+    return new Response(adminShell('<p class="msg">Հղումը սխալ է կամ ժամկետանց։ Telegram-ում @' + escHtml(env.BOT_USERNAME || 'բոտին') + ' գրեք <b>/admin</b> և բացեք նոր հղումը։</p>'), { status: 403, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  }
+  const until = Date.now() + SESSION_H * 3600e3;
+  const sig = await hmac(secretKey(env), 'admin:' + until);
+  return new Response(null, { status: 302, headers: { location: '/admin', 'set-cookie': `hs=${until}.${sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_H * 3600}` } });
+}
+const sameOrigin = (req) => { const o = req.headers.get('origin'); return !o || o === new URL(req.url).origin; };
+
+async function adminData(env) {
+  const [reports, people, subs] = await Promise.all([
+    env.DB.prepare('SELECT * FROM reports ORDER BY id DESC LIMIT 500').all(),
+    env.DB.prepare('SELECT id, created, first_name, last_name, phone, email, places, chat_id, activated FROM people ORDER BY id DESC LIMIT 2000').all(),
+    env.DB.prepare("SELECT place, kind, COUNT(DISTINCT address) AS n FROM subs WHERE confirmed = 1 GROUP BY place, kind").all(),
+  ]);
+  return json({
+    memo_signed: env.MEMO_SIGNED === 'yes', statuses: STATUS,
+    reports: reports.results.map((r) => ({ ...publicView(r, env), id: r.id, text: r.text, pub_text: r.pub_text, addr: r.addr, note: r.note, name: r.name, contact: r.contact, public: r.public })),
+    people: people.results.map((x) => ({ ...x, places: JSON.parse(x.places || '[]') })),
+    subs: subs.results,
+  }, 200, { 'cache-control': 'no-store' });
+}
+async function adminAction(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const id = Number(b.id);
+  const who = 'admin-page';
+  if (!id) return json({ error: 'id' }, 400);
+  if (b.act === 'status' && STATUS[b.value]) await setStatus(env, id, b.value, who);
+  else if (b.act === 'public' && [1, -1, 0].includes(b.value)) await setField(env, id, 'public', b.value, who);
+  else if (b.act === 'note') await setField(env, id, 'note', clean(b.value, 500) || null, who);
+  else if (b.act === 'pub_text') await setField(env, id, 'pub_text', clean(b.value, LIMITS.text[1]) || null, who);
+  else if (b.act === 'delete_report') {
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM reports WHERE id = ?').bind(id),
+      env.DB.prepare('DELETE FROM events WHERE report_id = ?').bind(id),
+      env.DB.prepare('DELETE FROM admin_msgs WHERE report_id = ?').bind(id),
+    ]);
+    return json({ ok: true });
+  } else if (b.act === 'delete_person') {
+    const p = await env.DB.prepare('SELECT chat_id FROM people WHERE id = ?').bind(id).first();
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM people WHERE id = ?').bind(id),
+      ...(p && p.chat_id ? [env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(p.chat_id)] : []),
+    ]);
+    return json({ ok: true });
+  } else return json({ error: 'act' }, 400);
+  const r = await getReport(env, id);
+  if (r) await refreshAdminMessages(env, r);
+  return json({ ok: true });
+}
+async function peopleCsv(env) {
+  const { results } = await env.DB.prepare('SELECT created, first_name, last_name, phone, email, places, activated FROM people ORDER BY id').all();
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Գրանցվել է', 'Անուն', 'Ազգանուն', 'Հեռախոս', 'Էլ. փոստ', 'Բնակավայրեր', 'Telegram-ը միացված է'],
+    ...results.map((x) => [x.created.slice(0, 10), x.first_name, x.last_name, x.phone, x.email, JSON.parse(x.places || '[]').map((p) => (p === ALL ? 'Ամբողջ համայնքը' : p)).join('; '), x.activated ? x.activated.slice(0, 10) : 'ոչ'])];
+  return new Response('\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n'), {
+    headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="hamaynq-bajanordner-${dayStr(now())}.csv"`, 'cache-control': 'no-store' },
+  });
+}
+
+function adminShell(body) {
+  return `<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Ադմին, hamaynq.am</title><style>${ADMIN_CSS}</style></head><body><header><b>hamaynq.am</b><span>Ադմինի էջ</span></header><main>${body}</main></body></html>`;
+}
+const ADMIN_CSS = `*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Noto Sans Armenian",system-ui,"Segoe UI",sans-serif;color:#1e2124;background:#f7f7f7}
+header{display:flex;gap:14px;align-items:baseline;padding:14px 24px;background:#1e2124;color:#fff}header span{color:#c4c7ca}
+main{max-width:1240px;margin:0 auto;padding:24px}.msg{max-width:40em;margin:12vh auto;font-size:18px}
+nav{display:flex;gap:8px;margin-bottom:20px}nav button{padding:9px 16px;border:1px solid #aaa;border-radius:4px;background:#fff;font:inherit;cursor:pointer}nav button[aria-pressed=true]{background:#1e2124;border-color:#1e2124;color:#fff}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 36px;margin-bottom:18px}.kpis b{display:block;font-size:28px;line-height:1.1}.kpis span{color:#4a4e53;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}select,input,textarea{font:inherit;padding:7px 10px;border:1px solid #aaa;border-radius:4px;background:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e3e3e3}th,td{padding:9px 10px;border-bottom:1px solid #e3e3e3;text-align:left;vertical-align:top}th{font-size:13px;color:#4a4e53;background:#fafafa;position:sticky;top:0}
+td.num{white-space:nowrap;font-weight:600}.small{font-size:13px;color:#4a4e53}.hid{opacity:.55}.pend{background:#fffbe8}
+button.a{padding:5px 10px;border:1px solid #aaa;border-radius:4px;background:#fff;font:inherit;font-size:13px;cursor:pointer;margin:2px 0}button.a:hover{border-color:#1e2124}button.danger{color:#9b2c1f;border-color:#d9a7a0}button.danger.sure{background:#9b2c1f;color:#fff}
+.text{white-space:pre-line;max-width:46ch}.ok{color:#2b5945}.note{margin-top:6px;padding-left:8px;border-left:2px solid #e3e3e3}
+#toast{position:fixed;right:20px;bottom:20px;padding:10px 16px;background:#1e2124;color:#fff;border-radius:4px;display:none}a{color:#1e2124}
+@media(max-width:800px){main{padding:12px}table{font-size:13px}th,td{padding:6px}}`;
+
+const ADMIN_JS = String.raw`
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const d = (iso) => { if (!iso) return ''; const x = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return p(x.getDate()) + '.' + p(x.getMonth() + 1) + '.' + x.getFullYear() + ' ' + p(x.getHours()) + ':' + p(x.getMinutes()); };
+let DATA = null, TAB = 'reports', FILTER = '', PFILTER = '';
+const toast = (t) => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { e.style.display = 'none'; }, 2200); };
+async function load() {
+  const r = await fetch('/api/admin/data', { headers: { 'x-admin': '1' } });
+  if (r.status === 401) { location.reload(); return; }
+  DATA = await r.json(); draw();
+}
+async function act(body) {
+  const r = await fetch('/api/admin/action', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin': '1' }, body: JSON.stringify(body) });
+  if (!r.ok) { toast('Չստացվեց'); return; }
+  toast('Պահված է'); await load();
+}
+function drawReports() {
+  const list = DATA.reports.filter((r) => !FILTER || r.place === FILTER);
+  const places = [...new Set(DATA.reports.map((r) => r.place))].sort();
+  const open = DATA.reports.filter((r) => !['answered', 'resolved', 'duplicate'].includes(r.status)).length;
+  return '<div class="kpis"><div><b>' + DATA.reports.length + '</b><span>ահազանգ</span></div><div><b>' + DATA.reports.filter((r) => r.public === 0).length + '</b><span>սպասում է ստուգման</span></div><div><b>' + open + '</b><span>բաց</span></div>' + (DATA.memo_signed ? '<div><b>' + DATA.reports.filter((r) => r.overdue).length + '</b><span>ժամկետանց</span></div>' : '') + '</div>'
+    + '<div class="bar"><label>Բնակավայր <select id="f-place"><option value="">Բոլորը</option>' + places.map((p) => '<option' + (p === FILTER ? ' selected' : '') + '>' + esc(p) + '</option>').join('') + '</select></label></div>'
+    + (list.length ? '<table><thead><tr><th>Համար</th><th>Ամսաթիվ</th><th>Բնակավայր, ոլորտ</th><th>Տեքստ</th><th>Կապ (չի հրապարակվում)</th><th>Կարգավիճակ</th><th>Գործողություններ</th></tr></thead><tbody>'
+    + list.map((r) => '<tr class="' + (r.public === -1 ? 'hid' : r.public === 0 ? 'pend' : '') + '"><td class="num">' + esc(r.num) + (r.urgent ? '<div class="small" style="color:#9b2c1f">Վթարային</div>' : '') + '</td><td class="small">' + d(r.created) + '</td><td><b>' + esc(r.place) + '</b><div class="small">' + esc(r.cat || '') + '</div>' + (r.addr ? '<div class="small">Հասցե՝ ' + esc(r.addr) + '</div>' : '') + '</td>'
+      + '<td><div class="text">' + esc(r.text) + '</div>' + (r.pub_text ? '<div class="note small">Հրապարակվող՝ ' + esc(r.pub_text) + '</div>' : '') + (r.note ? '<div class="note small">Նշում՝ ' + esc(r.note) + '</div>' : '') + '</td>'
+      + '<td class="small">' + esc([r.name, r.contact].filter(Boolean).join(', ') || '—') + '</td>'
+      + '<td><select data-id="' + r.id + '" data-act="status">' + Object.entries(DATA.statuses).map(([k, v]) => '<option value="' + k + '"' + (k === r.status ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select><div class="small">' + (r.public === 1 ? '<span class="ok">Հրապարակված</span>' : r.public === -1 ? 'Թաքցված' : 'Սպասում է ստուգման') + (r.overdue ? ', <b style="color:#9b2c1f">ժամկետանց</b>' : '') + '</div></td>'
+      + '<td>' + (r.public === 1 ? '<button class="a" data-id="' + r.id + '" data-act="public" data-v="-1">Թաքցնել</button>' : '<button class="a" data-id="' + r.id + '" data-act="public" data-v="1">Հրապարակել</button>')
+      + '<br><button class="a" data-id="' + r.id + '" data-act="note">Նշում</button> <button class="a" data-id="' + r.id + '" data-act="pub_text">Խմբագրել տեքստը</button><br><button class="a danger" data-id="' + r.id + '" data-act="delete_report">Ջնջել</button></td></tr>').join('')
+    + '</tbody></table>' : '<p>Ահազանգ դեռ չկա։</p>');
+}
+function drawPeople() {
+  const counts = {};
+  DATA.subs.forEach((s) => { counts[s.place] = (counts[s.place] || 0) + s.n; });
+  const active = DATA.people.filter((p) => p.activated).length;
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const list = DATA.people.filter((p) => !PFILTER || p.places.includes(PFILTER));
+  return '<div class="kpis"><div><b>' + DATA.people.length + '</b><span>գրանցված</span></div><div><b>' + active + '</b><span>Telegram-ը միացրել է</span></div><div><b>' + (DATA.people.length - active) + '</b><span>դեռ չի միացրել</span></div></div>'
+    + '<h3>Ըստ բնակավայրերի (Telegram բաժանորդներ)</h3>' + (rows.length ? '<table style="max-width:520px"><thead><tr><th>Բնակավայր</th><th>Բաժանորդ</th></tr></thead><tbody>' + rows.map(([p, n]) => '<tr><td>' + esc(p === '*' ? 'Ամբողջ համայնքը' : p) + '</td><td><b>' + n + '</b></td></tr>').join('') + '</tbody></table>' : '<p>Բաժանորդ դեռ չկա։</p>')
+    + '<h3 style="margin-top:28px">Գրանցվածները</h3><div class="bar"><label>Բնակավայր <select id="f-pplace"><option value="">Բոլորը</option>' + [...new Set(DATA.people.flatMap((p) => p.places))].sort().map((p) => '<option value="' + esc(p) + '"' + (p === PFILTER ? ' selected' : '') + '>' + esc(p === '*' ? 'Ամբողջ համայնքը' : p) + '</option>').join('') + '</select></label> <a href="/api/admin/people.csv">Ներբեռնել CSV (Excel)</a></div>'
+    + (list.length ? '<table><thead><tr><th>Անուն, ազգանուն</th><th>Հեռախոս</th><th>Էլ. փոստ</th><th>Բնակավայրեր</th><th>Գրանցվել է</th><th>Telegram</th><th></th></tr></thead><tbody>'
+    + list.map((p) => '<tr><td><b>' + esc(p.first_name + ' ' + p.last_name) + '</b></td><td>' + esc(p.phone) + '</td><td>' + esc(p.email || '') + '</td><td class="small">' + esc(p.places.map((x) => (x === '*' ? 'Ամբողջ համայնքը' : x)).join(', ')) + '</td><td class="small">' + d(p.created) + '</td><td class="small">' + (p.activated ? '<span class="ok">Միացված ' + d(p.activated).slice(0, 10) + '</span>' : 'Չի միացրել') + '</td><td><button class="a danger" data-id="' + p.id + '" data-act="delete_person">Ջնջել</button></td></tr>').join('')
+    + '</tbody></table>' : '<p>Գրանցված դեռ չկա։</p>');
+}
+function draw() {
+  $('app').innerHTML = '<nav><button data-tab="reports" aria-pressed="' + (TAB === 'reports') + '">Ահազանգեր</button><button data-tab="people" aria-pressed="' + (TAB === 'people') + '">Բաժանորդներ</button><button data-tab="reload">Թարմացնել</button></nav>' + (TAB === 'reports' ? drawReports() : drawPeople());
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { if (t.dataset.tab === 'reload') load(); else { TAB = t.dataset.tab; draw(); } return; }
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const id = Number(b.dataset.id), a = b.dataset.act;
+  if (a === 'public') act({ id, act: 'public', value: Number(b.dataset.v) });
+  if (a === 'note' || a === 'pub_text') {
+    const r = DATA.reports.find((x) => x.id === id);
+    const cur = a === 'note' ? r.note : (r.pub_text || r.text);
+    const cell = b.closest('td');
+    cell.innerHTML = '<textarea rows="5" style="width:100%">' + esc(cur || '') + '</textarea><br><button class="a" data-save="' + a + '" data-id="' + id + '">Պահել</button> <button class="a" data-tab="reload">Չեղարկել</button>';
+  }
+  if (a === 'delete_report' || a === 'delete_person') {
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Հաստատել ջնջումը'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Ջնջել'; }, 5000); return; }
+    act({ id, act: a });
+  }
+});
+document.addEventListener('click', (e) => {
+  const s = e.target.closest('[data-save]');
+  if (s) act({ id: Number(s.dataset.id), act: s.dataset.save, value: s.closest('td').querySelector('textarea').value });
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'f-place') { FILTER = e.target.value; draw(); }
+  if (e.target.id === 'f-pplace') { PFILTER = e.target.value; draw(); }
+  if (e.target.dataset.act === 'status') act({ id: Number(e.target.dataset.id), act: 'status', value: e.target.value });
+});
+load();
+`;
 
 /* ---------- entry points ---------- */
 export default {
@@ -525,13 +757,28 @@ export default {
       if (url.pathname === '/api/report' && req.method === 'POST') return withCors(await createReport(req, env, ip));
       if (url.pathname === '/api/reports' && req.method === 'GET') return withCors(await listReports(url, env));
       if (url.pathname === '/api/info') {
-        return withCors(json({ bot: env.BOT_USERNAME || null, email: mailOn(env), memo_signed: env.MEMO_SIGNED === 'yes', turnstile: env.TURNSTILE_SITEKEY || null }, 200, { 'cache-control': 'public, max-age=300' }));
+        return withCors(json({ bot: env.BOT_USERNAME || null, register: Boolean(env.BOT_USERNAME), email: mailOn(env), memo_signed: env.MEMO_SIGNED === 'yes', turnstile: env.TURNSTILE_SITEKEY || null }, 200, { 'cache-control': 'public, max-age=300' }));
       }
       if (url.pathname === '/api/subscribe' && req.method === 'POST') return withCors(await subscribe(req, env, url));
       if (url.pathname === '/api/confirm') return confirmOrUnsub(url, env, false);
       if (url.pathname === '/api/unsub') return confirmOrUnsub(url, env, true);
       if (url.pathname === '/tg' && req.method === 'POST') return onTelegram(req, env);
       if (url.pathname === '/setup' && req.method === 'GET') return setup(req, env);
+      if (url.pathname === '/api/register' && req.method === 'POST') return withCors(await register(req, env, ip));
+      if (url.pathname === '/admin/login') return adminLogin(url, env);
+      if (url.pathname === '/admin') {
+        const page = (await sessionOk(req, env))
+          ? adminShell('<div id="app">Բեռնվում է…</div><div id="toast" role="status"></div><script>' + ADMIN_JS + '</script>')
+          : adminShell('<p class="msg">Մուտք գործելու համար Telegram-ում @' + escHtml(env.BOT_USERNAME || 'բոտին') + ' գրեք <b>/admin</b> և բացեք ստացված հղումը։</p>');
+        return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer' } });
+      }
+      if (url.pathname.startsWith('/api/admin/')) {
+        if (!(await sessionOk(req, env)) || !sameOrigin(req)) return json({ error: 'auth' }, 401);
+        if (url.pathname === '/api/admin/data' && req.headers.get('x-admin') === '1') return adminData(env);
+        if (url.pathname === '/api/admin/action' && req.method === 'POST' && req.headers.get('x-admin') === '1') return adminAction(req, env);
+        if (url.pathname === '/api/admin/people.csv') return peopleCsv(env);
+        return json({ error: 'not_found' }, 404);
+      }
       if (url.pathname === '/') return new Response('hamaynq.am reports API', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
       return new Response('not found', { status: 404 });
     } catch (e) {

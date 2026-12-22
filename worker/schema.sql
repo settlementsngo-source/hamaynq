@@ -41,3 +41,11 @@ CREATE TABLE IF NOT EXISTS news (                   -- items seen in hamaynq.am/
   url TEXT PRIMARY KEY, kind TEXT, label TEXT, date TEXT, title TEXT, places TEXT, seen TEXT, batch TEXT
 );
 CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
+
+CREATE TABLE IF NOT EXISTS people (                 -- residents registered for news; never published, deleted on /stop
+  id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL, first_name TEXT NOT NULL, last_name TEXT NOT NULL,
+  phone TEXT NOT NULL, email TEXT, places TEXT NOT NULL,  -- JSON list of settlements ('*' = all)
+  token TEXT UNIQUE,                                -- one-time code for the Telegram link, cleared once used
+  chat_id TEXT, activated TEXT                      -- set when the person opens the bot with that code
+);
+CREATE INDEX IF NOT EXISTS people_chat ON people (chat_id);
