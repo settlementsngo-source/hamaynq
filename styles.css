@@ -226,7 +226,7 @@ h3 {
 }
 
 .btn-sm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   font-size: 15px;
 }
@@ -304,7 +304,7 @@ h3 {
 }
 
 .menu a:not(.btn) {
-  padding: 10px 0;
+  padding: 11px 0;
   text-decoration: none;
   background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1px no-repeat;
   transition: background-size .2s ease;
@@ -1285,7 +1285,7 @@ h3 {
 }
 
 .foot-links a {
-  padding: 10px 0;
+  padding: 11px 0;
   text-decoration: none;
 }
 
@@ -3178,7 +3178,7 @@ h3 {
 }
 
 .sett-actions .btn-sm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   font-size: 14px;
 }
@@ -3614,6 +3614,9 @@ em.new {
 }
 
 .rp-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -3922,4 +3925,26 @@ em.new {
 
 .sub-done .rp-step b {
   background: var(--accent);
+}
+
+/* Text that would leave one word alone on its last line, and field errors right under their field */
+.head-row .intro,
+.proc-note,
+.rp-privacy,
+.rp-note,
+.rg-text,
+.rg-note,
+.rp-done p,
+.sub-done p {
+  text-wrap: pretty;
+}
+
+.rp-form [aria-invalid="true"],
+.sub-box [aria-invalid="true"] {
+  border-color: #9b2c1f;
+}
+
+.rp-form .rp-err,
+.sub-box .rp-err {
+  margin-top: 6px;
 }

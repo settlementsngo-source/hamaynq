@@ -713,7 +713,16 @@
       count.textContent = `${desc.value.length} / ${MAX}`;
       if (direct) submit.textContent = 'Ուղարկել ահազանգը';
       desc.addEventListener('input', () => { count.textContent = `${desc.value.length} / ${MAX}`; });
-      const fail = (msg, el) => { err.hidden = false; err.textContent = msg; if (el) el.focus(); return null; };
+      // an error shows right under the field it is about (or under the button when no field is to blame)
+      const errHome = [err.parentNode, err.nextSibling];
+      const placeErr = (box, el) => {
+        const host = el ? (el.closest('.rp-check') || el.closest('.rp-row > div') || el) : null;
+        if (host) host.after(box); else errHome[0].insertBefore(box, errHome[1]);
+        if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); }
+      };
+      const fail = (msg, el) => { err.hidden = false; err.textContent = msg; placeErr(err, el); return null; };
+      form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); err.hidden = true; } });
+      form.addEventListener('change', (e) => { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); err.hidden = true; } });
       const compose = () => {
         const place = sel.value;
         const what = desc.value.trim();
@@ -853,7 +862,17 @@
         name: 'Գրեք անունը և ազգանունը։', phone: 'Ստուգեք հեռախոսահամարը։', email: 'Ստուգեք էլ. փոստի հասցեն։', place: 'Ընտրեք բնակավայրը։',
         consent: 'Նշեք համաձայնության վանդակը։', limit: 'Այս սարքից այսօր արդեն մի քանի գրանցում է արվել։ Փորձեք վաղը։', bot_off: 'Բաժանորդագրությունը ժամանակավորապես անհասանելի է։',
       };
-      const subFail = (msg, el) => { subErr.hidden = false; subErr.textContent = msg; if (el) el.focus(); };
+      const subErrHome = subErr ? [subErr.parentNode, subErr.nextSibling] : [];
+      const subFail = (msg, el) => {
+        subErr.hidden = false;
+        subErr.textContent = msg;
+        const host = el ? (el.closest('.rp-check') || el.closest('.rp-row > div') || el) : null;
+        if (host) host.after(subErr); else subErrHome[0].insertBefore(subErr, subErrHome[1]);
+        if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); }
+      };
+      if (subForm) {
+        ['input', 'change'].forEach((ev) => subForm.addEventListener(ev, (e) => { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); subErr.hidden = true; } }));
+      }
       if (direct && subForm) {
         subPlace.innerHTML = '<option value="*">Ամբողջ համայնքը</option>' + S.map((x) => `<option>${esc(x.name)}</option>`).join('');
         if (byName[QP.get('place')]) subPlace.value = QP.get('place');
