@@ -6,7 +6,7 @@
   const root = document.getElementById('sheets');
   const pickEl = document.getElementById('pick');
   if (D && D.settlements && root) {
-    const S = D.settlements;
+    const S = (D.settlements).slice().sort((a, b) => (b.name === 'Շատին') - (a.name === 'Շատին'));   // Շատին first
     const NB = ' ';
     const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const int = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB);

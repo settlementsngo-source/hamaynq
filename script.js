@@ -64,7 +64,11 @@
     const GROUPS = { y: 'Նախկին Եղեգնաձոր', a: 'Նախկին Արենի', e: 'Նախկին Եղեգիս' };
     const CENTRE = 'Եղեգնաձոր';
     const SEATS = D.sources && D.sources.seats;
-    const S = D.settlements;
+    /* Շատին always comes first: first in every list, and its former community's group first in the picker */
+    const PIN = 'Շատին';
+    const S = D.settlements.slice().sort((a, b) => (b.name === PIN) - (a.name === PIN));
+    const GORDER = (() => { const k = Object.keys(GROUPS), p = (D.settlements.find((s) => s.name === PIN) || {}).group; return p ? [p, ...k.filter((g) => g !== p)] : k; })();
+    const pinFirst = (a, b) => (b.name === PIN) - (a.name === PIN) || a.name.localeCompare(b.name, 'hy');
     const byName = Object.fromEntries(S.map((s) => [s.name, s]));
     /* Each settlement has its own address: the page's address + #slug (e.g. #getap).
        On the site's own host the current address is used; elsewhere (inside a viewer) the published one. */
@@ -793,7 +797,7 @@
       const my = myVillage();
       const fresh = my ? newSet(my).size : 0;
       picker.innerHTML = (my ? `<div class="pk-my"><p>Ձեր գյուղը՝ <b>${esc(my)}</b>${fresh ? ` <em class="new">${fresh} նոր</em>` : ''}</p><button type="button" class="btn btn-line-dark btn-sm" data-pick="${esc(my)}">Բացել քարտը</button></div>` : '')
-        + Object.keys(GROUPS).map((g) => `<div class="pk-group"><p class="app-label">${GROUPS[g]} համայնք</p><div class="pk-btns">${S.filter((x) => x.group === g).sort((a, b) => a.name.localeCompare(b.name, 'hy'))
+        + GORDER.map((g) => `<div class="pk-group"><p class="app-label">${GROUPS[g]} համայնք</p><div class="pk-btns">${S.filter((x) => x.group === g).sort(pinFirst)
           .map((x) => `<button type="button" class="pk-btn${x.name === my ? ' is-my' : ''}" data-pick="${esc(x.name)}"${x.name === my ? ' aria-current="true"' : ''}>${esc(x.name)}</button>`).join('')}</div></div>`).join('')
         + '<p class="pk-note">Ձեր ընտրությունը պահվում է միայն այս սարքում։ Հաջորդ անգամ կայքը կբացվի Ձեր գյուղով, և նոր որոշումները կնշվեն «Նոր»։</p>';
     };
