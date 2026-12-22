@@ -1,0 +1,553 @@
+/*
+ * hamaynq.am, residents' reports ("ահազանգ") and subscriptions, a Cloudflare Worker.
+ *
+ *   POST /api/report      a resident sends a report from ahazang.html; it gets a number (Ա-0001),
+ *                         is stored in D1 and the NGO is told at once in Telegram (and by e-mail, if set up)
+ *   GET  /api/reports     the public register: no names, phones or e-mails, ever
+ *   GET  /api/info        what the page needs to know (bot name, whether e-mail and deadlines are on)
+ *   POST /api/subscribe   e-mail subscription to a settlement's news (double opt-in), if e-mail is set up
+ *   GET  /api/confirm, /api/unsub   links from those e-mails
+ *   POST /tg              Telegram webhook: status buttons for the NGO, /start sub_<place> for residents
+ *   GET  /setup           points the bot's webhook here (safe to open more than once)
+ *   cron (every 15 min)   sends residents the news of their settlement from hamaynq.am/data/news.json
+ *                         (09:00–21:00 Yerevan time), clears old rate-limit rows, and deletes the
+ *                         names and contacts of reports closed more than 12 months ago
+ *
+ * Bindings and settings (wrangler.toml and the dashboard):
+ *   DB                   D1 database (the tables are made on first use; schema.sql has the same)
+ *   TELEGRAM_BOT_TOKEN   secret: the bot's token from @BotFather (the same bot that posts to the channel)
+ *   ADMIN_CHAT_IDS       the NGO's Telegram chat id(s), comma separated; send /id to the bot to see yours
+ *   RESEND_API_KEY       secret, optional: e-mail through resend.com once hamaynq.am is verified there
+ *   TURNSTILE_SECRET     secret, optional: Cloudflare Turnstile check on the form
+ *   MEMO_SIGNED          "yes" once the memorandum with the municipality is signed: deadlines count from then on
+ *   HOLIDAYS             optional, non-working days besides weekends, "MM-DD" or "YYYY-MM-DD", comma separated
+ */
+
+const PLACES = [["yeghegnadzor", "Եղեգնաձոր"], ["malishka", "Մալիշկա"], ["gladzor", "Գլաձոր"], ["getap", "Գետափ"], ["vernashen", "Վերնաշեն"], ["areni", "Արենի"], ["agarakadzor", "Ագարակաձոր"], ["aghavnadzor", "Աղավնաձոր"], ["arpi", "Արփի"], ["gnishik", "Գնիշիկ"], ["yelpin", "Ելփին"], ["khachik", "Խաչիկ"], ["chiva", "Չիվա"], ["rind", "Ռինդ"], ["mozrov", "Մոզրով"], ["amaghu", "Ամաղու"], ["shatin", "Շատին"], ["artabuynk", "Արտաբույնք"], ["horbategh", "Հորբատեղ"], ["yeghegis", "Եղեգիս"], ["hermon", "Հերմոն"], ["goghtanik", "Գողթանիկ"], ["vardahovit", "Վարդահովիտ"], ["hors", "Հորս"], ["salli", "Սալլի"], ["karaglukh", "Քարագլուխ"], ["taratumb", "Թառաթումբ"], ["aghnjadzor", "Աղնջաձոր"], ["arates", "Արատես"], ["getikvank", "Գետիկվանք"], ["kalasar", "Կալասար"], ["sevazhayr", "Սևաժայռ"]];
+const SLUG = Object.fromEntries(PLACES);                         // slug -> name
+const NAMES = new Set(PLACES.map((p) => p[1]));
+const ALL = '*';                                                 // subscription to the whole community
+
+const CATS = ['Աղբահանություն և սանիտարական մաքրում', 'Արտաքին լուսավորություն', 'Խմելու ջրամատակարարում և կեղտաջրերի հեռացում',
+  'Տրանսպորտ և ճանապարհներ', 'Փողոցների (բակերի) մաքրում', 'Շինարարություն և բարեկարգում', 'Կրթություն', 'Առողջապահություն', 'Մշակույթ',
+  'Կոմունալ ծառայություններ', 'Բնապահպանություն', 'Կենդանիներ', 'Ճանապարհային նշաններ կամ սարքեր', 'Քաղաքաշինություն և հողերի վերահսկողություն',
+  'Առևտուր և ծառայություններ', 'Արտաքին ձևավորում և գովազդ', 'Այլ'];
+
+// statuses as in the memorandum; "overdue" is never stored, it is worked out from the deadlines
+const STATUS = {
+  new: 'Ստացված',
+  forwarded: 'Փոխանցված համայնքապետարանին',
+  accepted: 'Ընդունված',
+  other: 'Փոխանցված այլ մարմնի',
+  answered: 'Պատասխանված',
+  resolved: 'Լուծված',
+  duplicate: 'Կրկնվող ահազանգ',
+};
+const CLOSED = new Set(['answered', 'resolved', 'duplicate']);
+
+const LIMITS = { text: [10, 2000], addr: 150, name: 80, contact: 100, perHour: 3, perDay: 10 };
+const TZ_MS = 4 * 3600e3;                                        // Armenia: UTC+4, no daylight saving
+const DIGEST_HOURS = [9, 21];                                    // residents get news between 09:00 and 21:00
+const SENDS_PER_RUN = 40;                                        // Workers allow 50 outside requests per run
+
+/* ---------- the tables are created on first use, so no console step is needed (same as schema.sql) ---------- */
+const SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS reports ( id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL, place TEXT NOT NULL, cat TEXT, addr TEXT, text TEXT NOT NULL, pub_text TEXT, name TEXT, contact TEXT, urgent INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'new', status_at TEXT NOT NULL, forwarded_at TEXT, ack_due TEXT, answer_due TEXT, note TEXT, public INTEGER NOT NULL DEFAULT 0 )",
+  "CREATE INDEX IF NOT EXISTS reports_place ON reports (place, id)",
+  "CREATE TABLE IF NOT EXISTS events ( id INTEGER PRIMARY KEY AUTOINCREMENT, report_id INTEGER NOT NULL, at TEXT NOT NULL, what TEXT NOT NULL, who TEXT )",
+  "CREATE TABLE IF NOT EXISTS admin_msgs ( report_id INTEGER NOT NULL, chat_id TEXT NOT NULL, message_id INTEGER NOT NULL )",
+  "CREATE TABLE IF NOT EXISTS hits ( ip_hash TEXT NOT NULL, at TEXT NOT NULL )",
+  "CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip_hash, at)",
+  "CREATE TABLE IF NOT EXISTS subs ( id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, address TEXT NOT NULL, place TEXT NOT NULL, created TEXT NOT NULL, confirmed INTEGER NOT NULL DEFAULT 0, token TEXT, UNIQUE (kind, address, place) )",
+  "CREATE TABLE IF NOT EXISTS news ( url TEXT PRIMARY KEY, kind TEXT, label TEXT, date TEXT, title TEXT, places TEXT, seen TEXT, batch TEXT )",
+  "CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)",
+];
+let schemaReady = false;
+async function ensureSchema(env) {
+  if (schemaReady) return;
+  await env.DB.batch(SCHEMA.map((q) => env.DB.prepare(q)));
+  schemaReady = true;
+}
+
+/* ---------- small helpers ---------- */
+const now = () => new Date().toISOString();
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers },
+});
+const escHtml = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\uE000-\uF8FF]/g, '')
+  .replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
+const num = (id) => 'Ա-' + String(id).padStart(4, '0');
+const idOf = (n) => { const m = /^\s*(?:Ա-)?0*(\d{1,7})\s*$/.exec(String(n || '')); return m ? Number(m[1]) : null; };
+const local = (iso) => new Date(new Date(iso).getTime() + TZ_MS);       // a Date whose UTC fields read as Yerevan time
+const dayStr = (iso) => local(iso).toISOString().slice(0, 10);
+
+async function hmac(key, msg) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+const secretKey = (env) => env.TELEGRAM_BOT_TOKEN || env.RESEND_API_KEY || 'hamaynq';
+const randomToken = () => [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/* ---------- deadlines in working days (weekends and HOLIDAYS skipped) ---------- */
+function isWorkday(d, env) {
+  const wd = d.getUTCDay();
+  if (wd === 0 || wd === 6) return false;
+  const ymd = d.toISOString().slice(0, 10);
+  const hol = String(env.HOLIDAYS || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return !hol.includes(ymd) && !hol.includes(ymd.slice(5));
+}
+// end of the n-th working day after the given moment, Yerevan time, returned as UTC ISO
+function addWorkdays(iso, n, env) {
+  const d = local(iso);
+  let left = n;
+  while (left > 0) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    if (isWorkday(d, env)) left -= 1;
+  }
+  d.setUTCHours(23, 59, 0, 0);
+  return new Date(d.getTime() - TZ_MS).toISOString();
+}
+// the memorandum's proposal: acknowledgement in 1 working day, an answer in 10 working days, emergencies in 24 hours
+function deadlines(forwardedAt, urgent, env) {
+  return {
+    ack_due: addWorkdays(forwardedAt, 1, env),
+    answer_due: urgent ? new Date(new Date(forwardedAt).getTime() + 24 * 3600e3).toISOString() : addWorkdays(forwardedAt, 10, env),
+  };
+}
+function overdue(r, env, at = now()) {
+  if (env.MEMO_SIGNED !== 'yes' || CLOSED.has(r.status) || !r.forwarded_at) return null;
+  if (r.answer_due && at > r.answer_due) return 'answer';
+  if (r.status === 'forwarded' && r.ack_due && at > r.ack_due) return 'ack';
+  return null;
+}
+
+/* ---------- CORS ---------- */
+function corsHeaders(req, env) {
+  const origin = req.headers.get('origin') || '';
+  const allowed = [env.SITE || 'https://hamaynq.am', ...String(env.ALLOW_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean)];
+  return allowed.includes(origin)
+    ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' }
+    : { vary: 'origin' };
+}
+
+/* ---------- Telegram ---------- */
+async function tg(env, method, body) {
+  if (!env.TELEGRAM_BOT_TOKEN) return { ok: false, description: 'no token' };
+  try {
+    const r = await fetch(`${env.TG_API || 'https://api.telegram.org'}/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    return await r.json();
+  } catch (e) {
+    console.error('telegram', method, e && e.message);
+    return { ok: false };
+  }
+}
+const admins = (env) => String(env.ADMIN_CHAT_IDS || '').split(',').map((x) => x.trim()).filter(Boolean);
+const isAdmin = (env, chatId) => admins(env).includes(String(chatId));
+
+function adminText(r, env) {
+  const od = overdue(r, env);
+  const lines = [
+    `<b>${num(r.id)}</b> · ${escHtml(r.place)}${r.cat ? ' · ' + escHtml(r.cat) : ''}${r.urgent ? '\n<b>Վթարային / անվտանգության խնդիր</b>' : ''}`,
+    r.addr ? `Հասցե՝ ${escHtml(r.addr)}` : '',
+    '',
+    escHtml(r.text),
+    r.pub_text ? `\n<i>Հրապարակվող տեքստը՝</i> ${escHtml(r.pub_text)}` : '',
+    '',
+    (r.name || r.contact) ? `Կապ (չի հրապարակվում)՝ ${escHtml([r.name, r.contact].filter(Boolean).join(', '))}` : 'Կապի տվյալներ չկան',
+    `Կարգավիճակ՝ <b>${STATUS[r.status]}</b>${od ? ' (ժամկետանց)' : ''} · ${r.public === 1 ? 'հրապարակված' : r.public === -1 ? 'թաքցված' : 'սպասում է ստուգման'}`,
+    r.note ? `Նշում՝ ${escHtml(r.note)}` : '',
+    `${env.SITE || 'https://hamaynq.am'}/ahazang.html#${encodeURIComponent(num(r.id))}`,
+  ];
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 4000);
+}
+function adminButtons(r) {
+  const b = (text, data) => ({ text, callback_data: data });
+  return {
+    inline_keyboard: [
+      r.public === 1 ? [b('Թաքցնել', `hide:${r.id}`)] : [b('Հրապարակել', `pub:${r.id}`), b('Թաքցնել (սպամ)', `hide:${r.id}`)],
+      [b('Փոխանցված', `st:${r.id}:forwarded`), b('Ընդունված', `st:${r.id}:accepted`), b('Այլ մարմնի', `st:${r.id}:other`)],
+      [b('Պատասխանված', `st:${r.id}:answered`), b('Լուծված', `st:${r.id}:resolved`), b('Կրկնվող', `st:${r.id}:duplicate`)],
+    ],
+  };
+}
+
+/* ---------- e-mail (resend.com), only when RESEND_API_KEY and MAIL_FROM are set ---------- */
+const mailOn = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
+async function mail(env, to, subject, text) {
+  if (!mailOn(env)) return false;
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text }),
+    });
+    return r.ok;
+  } catch (e) {
+    console.error('mail', e && e.message);
+    return false;
+  }
+}
+
+/* ---------- reports ---------- */
+async function getReport(env, id) {
+  return env.DB.prepare('SELECT * FROM reports WHERE id = ?').bind(id).first();
+}
+function publicView(r, env) {
+  const shown = r.public === 1;
+  return {
+    num: num(r.id), created: r.created, place: r.place, cat: r.cat || null, urgent: Boolean(r.urgent),
+    text: shown ? (r.pub_text || r.text) : null, addr: shown ? r.addr || null : null,
+    status: r.status, status_label: STATUS[r.status], status_at: r.status_at,
+    forwarded_at: r.forwarded_at || null,
+    ack_due: env.MEMO_SIGNED === 'yes' ? r.ack_due || null : null,
+    answer_due: env.MEMO_SIGNED === 'yes' ? r.answer_due || null : null,
+    overdue: overdue(r, env), note: shown ? r.note || null : null, checked: shown,
+  };
+}
+
+async function createReport(req, env, ip) {
+  let b;
+  try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
+  if (b.website) return json({ ok: true, num: null });                              // honeypot: quietly drop
+  const place = clean(b.place, 40);
+  const text = clean(b.text, LIMITS.text[1]);
+  const cat = CATS.includes(b.cat) ? b.cat : null;
+  if (!NAMES.has(place)) return json({ error: 'place' }, 400);
+  if (text.length < LIMITS.text[0]) return json({ error: 'text' }, 400);
+  if (!b.consent) return json({ error: 'consent' }, 400);
+  if (typeof b.t === 'number' && Date.now() - b.t < 3000) return json({ error: 'too_fast' }, 400);
+
+  if (env.TURNSTILE_SECRET) {
+    const fd = new FormData();
+    fd.append('secret', env.TURNSTILE_SECRET); fd.append('response', String(b.turnstile || '')); fd.append('remoteip', ip);
+    const v = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: fd }).then((r) => r.json()).catch(() => ({}));
+    if (!v.success) return json({ error: 'check' }, 400);
+  }
+
+  const ipHash = (await hmac(secretKey(env), 'ip:' + ip)).slice(0, 32);
+  const hour = new Date(Date.now() - 3600e3).toISOString();
+  const dayAgo = new Date(Date.now() - 86400e3).toISOString();
+  const c = await env.DB.prepare('SELECT SUM(at > ?) AS h, COUNT(*) AS d FROM hits WHERE ip_hash = ? AND at > ?').bind(hour, ipHash, dayAgo).first();
+  if ((c?.h || 0) >= LIMITS.perHour || (c?.d || 0) >= LIMITS.perDay) return json({ error: 'limit' }, 429);
+
+  const at = now();
+  const row = await env.DB.prepare(`INSERT INTO reports (created, place, cat, addr, text, name, contact, urgent, status, status_at, public)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, 0) RETURNING *`)
+    .bind(at, place, cat, clean(b.addr, LIMITS.addr) || null, text, clean(b.name, LIMITS.name) || null,
+      clean(b.contact, LIMITS.contact) || null, b.urgent ? 1 : 0, at).first();
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO hits (ip_hash, at) VALUES (?, ?)').bind(ipHash, at),
+    env.DB.prepare("INSERT INTO events (report_id, at, what, who) VALUES (?, ?, 'new', 'site')").bind(row.id, at),
+  ]);
+
+  // tell the NGO; a failed message never loses the report, it is already stored
+  for (const chat of admins(env)) {
+    const m = await tg(env, 'sendMessage', { chat_id: chat, text: 'Նոր ահազանգ\n' + adminText(row, env), parse_mode: 'HTML', reply_markup: adminButtons(row), disable_web_page_preview: true });
+    if (m.ok) await env.DB.prepare('INSERT INTO admin_msgs (report_id, chat_id, message_id) VALUES (?, ?, ?)').bind(row.id, String(chat), m.result.message_id).run();
+  }
+  if (env.NGO_EMAIL) await mail(env, env.NGO_EMAIL, `Նոր ահազանգ ${num(row.id)}, ${place}`, adminText(row, env).replace(/<[^>]+>/g, ''));
+  return json({ ok: true, num: num(row.id), place, bot: env.BOT_USERNAME || null });
+}
+
+async function listReports(url, env) {
+  const place = url.searchParams.get('place');
+  const limit = Math.min(Number(url.searchParams.get('limit')) || 100, 300);
+  const q = NAMES.has(place)
+    ? env.DB.prepare('SELECT * FROM reports WHERE public >= 0 AND place = ? ORDER BY id DESC LIMIT ?').bind(place, limit)
+    : env.DB.prepare('SELECT * FROM reports WHERE public >= 0 ORDER BY id DESC LIMIT ?').bind(limit);
+  const { results } = await q.all();
+  const totals = await env.DB.prepare(`SELECT COUNT(*) AS all_, SUM(status IN ('answered','resolved','duplicate')) AS closed FROM reports WHERE public >= 0`).first();
+  const reports = results.map((r) => publicView(r, env));
+  return json({
+    updated: now(), memo_signed: env.MEMO_SIGNED === 'yes',
+    total: totals?.all_ || 0, closed: totals?.closed || 0, overdue: reports.filter((r) => r.overdue).length,
+    reports,
+  }, 200, { 'cache-control': 'public, max-age=60' });
+}
+
+/* ---------- status changes from the NGO (Telegram buttons or commands) ---------- */
+async function setStatus(env, id, status, who) {
+  const r = await getReport(env, id);
+  if (!r || !STATUS[status]) return null;
+  const at = now();
+  let extra = {};
+  if (status === 'forwarded' && !r.forwarded_at) extra = { forwarded_at: at, ...deadlines(at, r.urgent, env) };
+  const sets = ['status = ?', 'status_at = ?', ...Object.keys(extra).map((k) => `${k} = ?`)];
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE reports SET ${sets.join(', ')} WHERE id = ?`).bind(status, at, ...Object.values(extra), id),
+    env.DB.prepare('INSERT INTO events (report_id, at, what, who) VALUES (?, ?, ?, ?)').bind(id, at, status, who),
+  ]);
+  return getReport(env, id);
+}
+async function setField(env, id, field, value, who) {
+  if (!['public', 'note', 'pub_text'].includes(field)) return null;
+  const at = now();
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE reports SET ${field} = ? WHERE id = ?`).bind(value, id),
+    env.DB.prepare('INSERT INTO events (report_id, at, what, who) VALUES (?, ?, ?, ?)').bind(id, at, `${field}=${String(value).slice(0, 60)}`, who),
+  ]);
+  return getReport(env, id);
+}
+async function refreshAdminMessages(env, r) {
+  const { results } = await env.DB.prepare('SELECT chat_id, message_id FROM admin_msgs WHERE report_id = ?').bind(r.id).all();
+  for (const m of results) {
+    await tg(env, 'editMessageText', { chat_id: m.chat_id, message_id: m.message_id, text: adminText(r, env), parse_mode: 'HTML', reply_markup: adminButtons(r), disable_web_page_preview: true });
+  }
+}
+
+/* ---------- Telegram webhook ---------- */
+const HELP = 'Բարև։ Սա hamaynq.am-ի բոտն է։\n\n'
+  + 'Ձեր բնակավայրի նորությունները (որոշումներ, գնումներ, աճուրդներ, ահազանգեր) ստանալու համար ընտրեք բնակավայրը կայքում՝ '
+  + 'https://hamaynq.am/ahazang.html#subscribe\n\n/list՝ Ձեր բաժանորդագրությունները\n/stop՝ դադարեցնել բոլորը';
+
+async function onTelegram(req, env) {
+  const want = (await hmac(secretKey(env), 'webhook')).slice(0, 48);
+  if (req.headers.get('x-telegram-bot-api-secret-token') !== want) return new Response('forbidden', { status: 403 });
+  const u = await req.json().catch(() => ({}));
+
+  if (u.callback_query) {
+    const cq = u.callback_query;
+    const chat = cq.message?.chat?.id;
+    if (!isAdmin(env, chat)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Միայն ՀԿ-ի համար' }); return new Response('ok'); }
+    const [act, idS, st] = String(cq.data || '').split(':');
+    const id = Number(idS);
+    const who = 'tg:' + (cq.from?.username || cq.from?.id || '');
+    let r = null;
+    if (act === 'st') r = await setStatus(env, id, st, who);
+    if (act === 'pub') r = await setField(env, id, 'public', 1, who);
+    if (act === 'hide') r = await setField(env, id, 'public', -1, who);
+    await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: r ? `${num(id)}՝ ${act === 'st' ? STATUS[st] : act === 'pub' ? 'հրապարակված' : 'թաքցված'}` : 'Չստացվեց' });
+    if (r) await refreshAdminMessages(env, r);
+    return new Response('ok');
+  }
+
+  const msg = u.message;
+  if (!msg || !msg.text) return new Response('ok');
+  const chat = msg.chat.id;
+  const text = msg.text.trim().replace(/^(\/\w+)@\w+/, '$1');          // "/id@bot" in groups
+  if (msg.chat.type !== 'private' && !text.startsWith('/')) return new Response('ok');
+  const reply = (t, extra = {}) => tg(env, 'sendMessage', { chat_id: chat, text: t, disable_web_page_preview: true, ...extra });
+
+  if (text === '/id') { await reply(`Այս զրույցի id-ն՝ ${chat}`); return new Response('ok'); }
+
+  const start = /^\/start(?:\s+(\S+))?$/.exec(text);
+  if (start) {
+    const p = start[1] || '';
+    const m = /^sub_([a-z]+|all)$/.exec(p);
+    if (m) {
+      const place = m[1] === 'all' ? ALL : SLUG[m[1]];
+      if (place) {
+        await env.DB.prepare(`INSERT INTO subs (kind, address, place, created, confirmed) VALUES ('tg', ?, ?, ?, 1)
+          ON CONFLICT(kind, address, place) DO UPDATE SET confirmed = 1`).bind(String(chat), place, now()).run();
+        await reply(`Բաժանորդագրվեցիք՝ ${place === ALL ? 'ամբողջ Եղեգնաձոր համայնքի' : place + ' բնակավայրի'} նորություններին։ `
+          + 'Ամեն օր, եթե նորություն լինի, կստանաք կարճ ամփոփում (09:00–21:00)։\n\n/list՝ բոլոր բաժանորդագրությունները\n/stop՝ դադարեցնել');
+        return new Response('ok');
+      }
+    }
+    await reply(HELP);
+    return new Response('ok');
+  }
+  if (text === '/list') {
+    const { results } = await env.DB.prepare("SELECT place FROM subs WHERE kind = 'tg' AND address = ? AND confirmed = 1").bind(String(chat)).all();
+    await reply(results.length ? 'Ձեր բաժանորդագրությունները՝\n' + results.map((x) => '• ' + (x.place === ALL ? 'Ամբողջ համայնքը' : x.place)).join('\n') + '\n\n/stop՝ դադարեցնել' : 'Բաժանորդագրություն չունեք։\n\n' + HELP);
+    return new Response('ok');
+  }
+  if (text === '/stop') {
+    await env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(String(chat)).run();
+    await reply('Բոլոր բաժանորդագրությունները դադարեցված են։ Նորից միանալու համար՝ https://hamaynq.am/ahazang.html#subscribe');
+    return new Response('ok');
+  }
+
+  // NGO commands: /note Ա-0007 text, /edit Ա-0007 text, /status Ա-0007 resolved, /show Ա-0007
+  if (isAdmin(env, chat)) {
+    const c = /^\/(note|edit|status|show)\s+(\S+)\s*([\s\S]*)$/.exec(text);
+    if (c) {
+      const id = idOf(c[2]);
+      const arg = c[3].trim();
+      let r = null;
+      if (id && c[1] === 'note') r = await setField(env, id, 'note', clean(arg, 500) || null, 'tg');
+      if (id && c[1] === 'edit') r = await setField(env, id, 'pub_text', clean(arg, LIMITS.text[1]) || null, 'tg');
+      if (id && c[1] === 'status') r = STATUS[arg] ? await setStatus(env, id, arg, 'tg') : null;
+      if (id && c[1] === 'show') r = await getReport(env, id);
+      if (r) {
+        await refreshAdminMessages(env, r);
+        await reply(adminText(r, env), { parse_mode: 'HTML', reply_markup: adminButtons(r) });
+      } else {
+        await reply('Չստացվեց։ Օրինակներ՝\n/note Ա-0007 Համայնքապետարանը պատասխանել է…\n/edit Ա-0007 հրապարակվող տեքստը\n/status Ա-0007 resolved\n/show Ա-0007\n\nԿարգավիճակներ՝ ' + Object.keys(STATUS).join(', '));
+      }
+      return new Response('ok');
+    }
+  }
+  await reply(HELP);
+  return new Response('ok');
+}
+
+async function setup(req, env) {
+  if (!env.TELEGRAM_BOT_TOKEN) return json({ ok: false, error: 'TELEGRAM_BOT_TOKEN is not set' }, 500);
+  const origin = new URL(req.url).origin;
+  const secret = (await hmac(secretKey(env), 'webhook')).slice(0, 48);
+  const me = await tg(env, 'getMe', {});
+  await kvSet(env, 'origin', origin);                                              // for the unsubscribe links in e-mails
+  const hook = await tg(env, 'setWebhook', { url: `${origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
+  await tg(env, 'setMyCommands', { commands: [{ command: 'list', description: 'Իմ բաժանորդագրությունները' }, { command: 'stop', description: 'Դադարեցնել բաժանորդագրությունը' }] });
+  return json({ ok: Boolean(hook.ok), webhook: `${origin}/tg`, bot: me.result?.username || null, admins: admins(env).length, telegram: hook.description || null });
+}
+
+/* ---------- e-mail subscriptions (double opt-in) ---------- */
+async function subscribe(req, env, url) {
+  if (!mailOn(env)) return json({ error: 'email_off' }, 503);
+  let b;
+  try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
+  if (b.website) return json({ ok: true });
+  const email = clean(b.email, 120).toLowerCase();
+  const place = b.place === ALL ? ALL : (NAMES.has(b.place) ? b.place : null);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !place) return json({ error: 'input' }, 400);
+  const token = randomToken();
+  await env.DB.prepare(`INSERT INTO subs (kind, address, place, created, confirmed, token) VALUES ('email', ?, ?, ?, 0, ?)
+    ON CONFLICT(kind, address, place) DO UPDATE SET token = excluded.token`).bind(email, place, now(), token).run();
+  const link = `${url.origin}/api/confirm?t=${token}`;
+  await mail(env, email, 'Հաստատեք բաժանորդագրությունը, hamaynq.am',
+    `Բարև։\n\nՈւզում եք ստանալ ${place === ALL ? 'Եղեգնաձոր համայնքի' : place + ' բնակավայրի'} նորությունները hamaynq.am-ից։ Հաստատելու համար բացեք հղումը՝\n${link}\n\nԵթե Դուք չեք խնդրել, պարզապես անտեսեք այս նամակը։\n\n«Բնակավայրերի համաչափ զարգացում» ՀԿ`);
+  return json({ ok: true });
+}
+async function confirmOrUnsub(url, env, unsub) {
+  const t = url.searchParams.get('t') || '';
+  const page = (msg) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>hamaynq.am</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:36em;margin:15vh auto;padding:0 20px"><p>${msg}</p><p><a href="${env.SITE || 'https://hamaynq.am'}">hamaynq.am</a></p>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  if (!/^[0-9a-f]{36}$/.test(t)) return page('Հղումը սխալ է։');
+  const r = unsub
+    ? await env.DB.prepare("DELETE FROM subs WHERE kind = 'email' AND token = ?").bind(t).run()
+    : await env.DB.prepare("UPDATE subs SET confirmed = 1 WHERE kind = 'email' AND token = ?").bind(t).run();
+  if (!r.meta.changes) return page('Հղումն այլևս չի գործում։');
+  return page(unsub ? 'Բաժանորդագրությունը դադարեցված է։' : 'Շնորհակալություն, բաժանորդագրությունը հաստատված է։ Նորությունները կստանաք էլ. փոստով։');
+}
+
+/* ---------- daily news for subscribers, in chunks ---------- */
+async function kvGet(env, k) { const r = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first(); return r ? r.v : null; }
+async function kvSet(env, k, v) { await env.DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, v).run(); }
+
+async function collectNews(env) {
+  const r = await fetch(`${env.NEWS_URL || (env.SITE || 'https://hamaynq.am') + '/data/news.json'}`, { cf: { cacheTtl: 300 } }).catch(() => null);
+  if (!r || !r.ok) return 1;
+  const news = await r.json().catch(() => ({}));
+  const items = (news.items || []).filter((x) => x && x.url && x.title);
+  const stmts = items.map((x) => env.DB.prepare(`INSERT INTO news (url, kind, label, date, title, places, seen) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(url) DO NOTHING`).bind(x.url, x.kind || '', x.label || '', x.date || '', String(x.title).slice(0, 400), JSON.stringify(x.settlements || []), now()));
+  if (stmts.length) await env.DB.batch(stmts);
+  return 1;
+}
+
+function digestText(items, places, chan) {
+  const head = places.includes(ALL) ? 'Եղեգնաձոր համայնքի նորությունները' : `Նորություններ՝ ${places.join(', ')}`;
+  const line = (x) => {
+    const where = JSON.parse(x.places || '[]');
+    return chan === 'tg'
+      ? `• <b>${escHtml(x.label)}</b>${where.length ? ' (' + escHtml(where.join(', ')) + ')' : ''}: <a href="${escHtml(x.url)}">${escHtml(x.title.slice(0, 220))}</a>`
+      : `• ${x.label}${where.length ? ' (' + where.join(', ') + ')' : ''}: ${x.title.slice(0, 220)}\n  ${x.url}`;
+  };
+  const shown = items.slice(0, 15);
+  const more = items.length - shown.length;
+  return `${chan === 'tg' ? '<b>' + escHtml(head) + '</b>' : head}\n\n${shown.map(line).join('\n')}${more > 0 ? `\n…և ևս ${more}` : ''}\n\nԲոլորը՝ https://hamaynq.am`;
+}
+
+async function sendDigests(env) {
+  const h = local(now()).getUTCHours();
+  if (h < DIGEST_HOURS[0] || h >= DIGEST_HOURS[1]) return;
+  let batch = await kvGet(env, 'digest_batch');
+  if (!batch) {
+    const { results } = await env.DB.prepare('SELECT rowid FROM news WHERE batch IS NULL LIMIT 200').all();
+    if (!results.length) return;
+    batch = String(Date.now());
+    await env.DB.prepare(`UPDATE news SET batch = ? WHERE rowid IN (${results.map(() => '?').join(',')})`).bind(batch, ...results.map((x) => x.rowid)).run();
+    await kvSet(env, 'digest_batch', batch);
+    await kvSet(env, 'digest_cursor', '');
+  }
+  const { results: items } = await env.DB.prepare('SELECT * FROM news WHERE batch = ? ORDER BY date DESC').bind(batch).all();
+  let cursor = (await kvGet(env, 'digest_cursor')) || '';
+  // one message per address (chat or e-mail), covering all its settlements
+  const { results: subs } = await env.DB.prepare(`SELECT kind, address, group_concat(place, '|') AS places, MIN(token) AS token FROM subs
+      WHERE confirmed = 1 AND (kind || ':' || address) > ? GROUP BY kind, address ORDER BY kind || ':' || address LIMIT 400`).bind(cursor).all();
+  const origin = (await kvGet(env, 'origin')) || '';
+  let sent = 0;
+  let done = subs.length < 400;
+  for (const s of subs) {
+    if (sent >= SENDS_PER_RUN) { done = false; break; }
+    cursor = `${s.kind}:${s.address}`;
+    if (s.kind === 'email' && !mailOn(env)) continue;
+    const places = s.places.split('|');
+    const mine = items.filter((x) => {
+      const where = JSON.parse(x.places || '[]');
+      return places.includes(ALL) || where.some((p) => places.includes(p));
+    });
+    if (!mine.length) continue;
+    if (s.kind === 'tg') {
+      const r = await tg(env, 'sendMessage', { chat_id: s.address, text: digestText(mine, places, 'tg'), parse_mode: 'HTML', disable_web_page_preview: true });
+      if (!r.ok && r.error_code === 403) await env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(s.address).run();   // the person blocked the bot
+    } else {
+      await mail(env, s.address, 'Նորություններ hamaynq.am-ից', digestText(mine, places, 'email') + (origin ? `\n\nԴադարեցնել՝ ${origin}/api/unsub?t=${s.token}` : ''));
+    }
+    sent += 1;
+  }
+  if (done) {                                                                       // everyone has had this batch
+    await kvSet(env, 'digest_batch', '');
+    await kvSet(env, 'digest_cursor', '');
+  } else {
+    await kvSet(env, 'digest_cursor', cursor);
+  }
+}
+
+async function housekeeping(env) {
+  const dayAgo = new Date(Date.now() - 2 * 86400e3).toISOString();
+  const yearAgo = new Date(Date.now() - 365 * 86400e3).toISOString();
+  const monthAgo = new Date(Date.now() - 60 * 86400e3).toISOString();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM hits WHERE at < ?').bind(dayAgo),
+    // the memorandum's proposal: personal data are deleted 12 months after a report is closed
+    env.DB.prepare(`UPDATE reports SET name = NULL, contact = NULL WHERE (name IS NOT NULL OR contact IS NOT NULL)
+      AND status IN ('answered','resolved','duplicate') AND status_at < ?`).bind(yearAgo),
+    env.DB.prepare('DELETE FROM news WHERE batch IS NOT NULL AND seen < ?').bind(monthAgo),
+  ]);
+}
+
+/* ---------- entry points ---------- */
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const cors = corsHeaders(req, env);
+    const withCors = (res) => { Object.entries(cors).forEach(([k, v]) => res.headers.set(k, v)); return res; };
+    try {
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (url.pathname !== '/') await ensureSchema(env);
+      const ip = req.headers.get('cf-connecting-ip') || '0.0.0.0';
+      if (url.pathname === '/api/report' && req.method === 'POST') return withCors(await createReport(req, env, ip));
+      if (url.pathname === '/api/reports' && req.method === 'GET') return withCors(await listReports(url, env));
+      if (url.pathname === '/api/info') {
+        return withCors(json({ bot: env.BOT_USERNAME || null, email: mailOn(env), memo_signed: env.MEMO_SIGNED === 'yes', turnstile: env.TURNSTILE_SITEKEY || null }, 200, { 'cache-control': 'public, max-age=300' }));
+      }
+      if (url.pathname === '/api/subscribe' && req.method === 'POST') return withCors(await subscribe(req, env, url));
+      if (url.pathname === '/api/confirm') return confirmOrUnsub(url, env, false);
+      if (url.pathname === '/api/unsub') return confirmOrUnsub(url, env, true);
+      if (url.pathname === '/tg' && req.method === 'POST') return onTelegram(req, env);
+      if (url.pathname === '/setup' && req.method === 'GET') return setup(req, env);
+      if (url.pathname === '/') return new Response('hamaynq.am reports API', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      return new Response('not found', { status: 404 });
+    } catch (e) {
+      console.error(e && e.stack || e);
+      return withCors(json({ error: 'server' }, 500));
+    }
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      try {
+        await ensureSchema(env);
+        await collectNews(env);
+        await sendDigests(env);
+        if (local(now()).getUTCHours() === 3 && local(now()).getUTCMinutes() < 15) await housekeeping(env);
+      } catch (e) { console.error(e && e.stack || e); }
+    })());
+  },
+};
