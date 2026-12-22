@@ -690,7 +690,14 @@ td.num{white-space:nowrap;font-weight:600}.small{font-size:13px;color:#4a4e53}.h
 button.a{padding:5px 10px;border:1px solid #aaa;border-radius:4px;background:#fff;font:inherit;font-size:13px;cursor:pointer;margin:2px 0}button.a:hover{border-color:#1e2124}button.danger{color:#9b2c1f;border-color:#d9a7a0}button.danger.sure{background:#9b2c1f;color:#fff}
 .text{white-space:pre-line;max-width:46ch}.ok{color:#2b5945}.note{margin-top:6px;padding-left:8px;border-left:2px solid #e3e3e3}
 #toast{position:fixed;right:20px;bottom:20px;padding:10px 16px;background:#1e2124;color:#fff;border-radius:4px;display:none}a{color:#1e2124}
-@media(max-width:800px){main{padding:12px}table{font-size:13px}th,td{padding:6px}}`;
+nav{flex-wrap:wrap}html,body{max-width:100%;overflow-x:hidden}
+@media(max-width:760px){main{padding:12px}header{padding:12px}
+table,thead,tbody,tr,th,td{display:block;width:100%}thead{display:none}table{border:0;background:none}
+table.counts{display:table;max-width:none}table.counts thead{display:table-header-group}table.counts tbody{display:table-row-group}table.counts tr{display:table-row;border:0;margin:0;padding:0}table.counts th,table.counts td{display:table-cell;width:auto;padding:8px 10px;border-bottom:1px solid #e3e3e3}table.counts td::before{content:none}
+tr{background:#fff;border:1px solid #e3e3e3;border-radius:6px;margin-bottom:12px;padding:6px 0}tr.pend{background:#fffbe8}
+td{border:0;padding:6px 14px}td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:#4a4e53;margin-bottom:2px}
+.text{max-width:none}select,input,textarea{font-size:16px;max-width:100%}td select{width:100%}
+button.a{padding:8px 12px;font-size:14px}.kpis{gap:10px 24px}.kpis b{font-size:24px}}`;
 
 const ADMIN_JS = String.raw`
 const $ = (id) => document.getElementById(id);
@@ -730,7 +737,7 @@ function drawPeople() {
   const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   const list = DATA.people.filter((p) => !PFILTER || p.places.includes(PFILTER));
   return '<div class="kpis"><div><b>' + DATA.people.length + '</b><span>գրանցված</span></div><div><b>' + active + '</b><span>Telegram-ը միացրել է</span></div><div><b>' + (DATA.people.length - active) + '</b><span>դեռ չի միացրել</span></div></div>'
-    + '<h3>Ըստ բնակավայրերի (Telegram բաժանորդներ)</h3>' + (rows.length ? '<table style="max-width:520px"><thead><tr><th>Բնակավայր</th><th>Բաժանորդ</th></tr></thead><tbody>' + rows.map(([p, n]) => '<tr><td>' + esc(p === '*' ? 'Ամբողջ համայնքը' : p) + '</td><td><b>' + n + '</b></td></tr>').join('') + '</tbody></table>' : '<p>Բաժանորդ դեռ չկա։</p>')
+    + '<h3>Ըստ բնակավայրերի (Telegram բաժանորդներ)</h3>' + (rows.length ? '<table class="counts" style="max-width:520px"><thead><tr><th>Բնակավայր</th><th>Բաժանորդ</th></tr></thead><tbody>' + rows.map(([p, n]) => '<tr><td>' + esc(p === '*' ? 'Ամբողջ համայնքը' : p) + '</td><td><b>' + n + '</b></td></tr>').join('') + '</tbody></table>' : '<p>Բաժանորդ դեռ չկա։</p>')
     + '<h3 style="margin-top:28px">Գրանցվածները</h3><div class="bar"><label>Բնակավայր <select id="f-pplace"><option value="">Բոլորը</option>' + [...new Set(DATA.people.flatMap((p) => p.places))].sort().map((p) => '<option value="' + esc(p) + '"' + (p === PFILTER ? ' selected' : '') + '>' + esc(p === '*' ? 'Ամբողջ համայնքը' : p) + '</option>').join('') + '</select></label> <a href="/api/admin/people.csv">Ներբեռնել CSV (Excel)</a></div>'
     + (list.length ? '<table><thead><tr><th>Անուն, ազգանուն</th><th>Հեռախոս</th><th>Էլ. փոստ</th><th>Բնակավայրեր</th><th>Գրանցվել է</th><th>Telegram</th><th></th></tr></thead><tbody>'
     + list.map((p) => '<tr><td><b>' + esc(p.first_name + ' ' + p.last_name) + '</b></td><td>' + esc(p.phone) + '</td><td>' + esc(p.email || '') + '</td><td class="small">' + esc(p.places.map((x) => (x === '*' ? 'Ամբողջ համայնքը' : x)).join(', ')) + '</td><td class="small">' + d(p.created) + '</td><td class="small">' + (p.activated ? '<span class="ok">Միացված ' + d(p.activated).slice(0, 10) + '</span>' : 'Չի միացրել') + '</td><td><button class="a danger" data-id="' + p.id + '" data-act="delete_person">Ջնջել</button></td></tr>').join('')
@@ -738,6 +745,11 @@ function drawPeople() {
 }
 function draw() {
   $('app').innerHTML = '<nav><button data-tab="reports" aria-pressed="' + (TAB === 'reports') + '">Ահազանգեր</button><button data-tab="people" aria-pressed="' + (TAB === 'people') + '">Բաժանորդներ</button><button data-tab="reload">Թարմացնել</button></nav>' + (TAB === 'reports' ? drawReports() : drawPeople());
+  // on a phone the rows become cards: each cell shows its column name
+  document.querySelectorAll('#app table').forEach((t) => {
+    const h = [...t.querySelectorAll('thead th')].map((th) => th.textContent);
+    t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => { if (h[i]) td.dataset.l = h[i]; }));
+  });
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-tab]');
