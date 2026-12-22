@@ -3569,7 +3569,8 @@ em.new {
 }
 
 /* Reports sent through this page (data-api on the form): extra fields, the confirmation, the register, subscriptions */
-.rp-form .rp-check {
+.rp-form .rp-check,
+.sub-box .rp-check {
   display: flex;
   gap: 12px;
   align-items: flex-start;
@@ -3580,7 +3581,8 @@ em.new {
   cursor: pointer;
 }
 
-.rp-form .rp-check input {
+.rp-form .rp-check input,
+.sub-box .rp-check input {
   flex: none;
   width: 20px;
   height: 20px;
@@ -3894,4 +3896,30 @@ em.new {
   .rp-num {
     font-size: 28px;
   }
+}
+
+/* Registration for news (sub-reg), then the Telegram button (sub-done) */
+.sub-reg .rp-row {
+  margin-top: 16px;
+}
+
+.sub-reg .rp-row label {
+  margin-top: 0;
+}
+
+.sub-reg .rp-row input {
+  width: 100%;
+  min-width: 0;
+}
+
+.sub-box .rp-check input {
+  min-width: 0;
+}
+
+.sub-done p + p {
+  margin-top: 10px;
+}
+
+.sub-done .rp-step b {
+  background: var(--accent);
 }

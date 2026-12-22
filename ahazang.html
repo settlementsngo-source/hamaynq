@@ -139,20 +139,27 @@
       <div class="wrap">
         <div class="head-row">
           <h2>Ստացեք Ձեր բնակավայրի նորությունները</h2>
-          <p class="intro">Ընտրեք բնակավայրը։ Եթե օրվա ընթացքում նրա մասին նոր որոշում, գնում, աճուրդ կամ ահազանգ լինի, կստանաք կարճ ամփոփում՝ 09:00-ից 21:00-ն։</p>
+          <p class="intro">Գրանցվեք և միացրեք Telegram-ը։ Եթե օրվա ընթացքում Ձեր բնակավայրի մասին նոր որոշում, գնում, աճուրդ կամ ահազանգ լինի, կստանաք կարճ ամփոփում՝ 09:00-ից 21:00-ն։</p>
         </div>
         <div class="sub-box">
-          <label for="sub-place">Բնակավայր</label>
-          <select id="sub-place"><option value="*">Ամբողջ համայնքը</option></select>
-          <div class="sub-actions">
-            <a class="btn btn-dark" id="sub-tg" href="https://t.me/" target="_blank" rel="noopener">Ստանալ Telegram-ով</a>
-          </div>
-          <form class="sub-mail" id="sub-mail" novalidate hidden>
-            <label for="sub-email">Կամ էլ. փոստով</label>
-            <div class="sub-row"><input id="sub-email" type="email" autocomplete="email" placeholder="անուն@օրինակ.am"><button class="btn btn-line" type="submit">Բաժանորդագրվել</button></div>
+          <form class="sub-reg" id="sub-reg" novalidate>
+            <label for="sub-place">Բնակավայր</label>
+            <select id="sub-place"><option value="*">Ամբողջ համայնքը</option></select>
+            <div class="rp-row">
+              <div><label for="sub-first">Անուն</label><input id="sub-first" type="text" maxlength="60" autocomplete="given-name" required></div>
+              <div><label for="sub-last">Ազգանուն</label><input id="sub-last" type="text" maxlength="60" autocomplete="family-name" required></div>
+            </div>
+            <div class="rp-row">
+              <div><label for="sub-phone">Հեռախոս</label><input id="sub-phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+374 ..." required></div>
+              <div><label for="sub-email">Էլ. փոստ</label><input id="sub-email" type="email" maxlength="120" autocomplete="email" required></div>
+            </div>
+            <label class="rp-check"><input type="checkbox" id="sub-consent"><span>Համաձայն եմ, որ «Բնակավայրերի համաչափ զարգացում» ՀԿ-ն պահի իմ անունը, ազգանունը, հեռախոսը և էլ. փոստը՝ ինձ նորություններ ուղարկելու համար։ Տվյալները չեն հրապարակվում և ջնջվում են բաժանորդագրությունը դադարեցնելիս։</span></label>
+            <div class="rp-hp" aria-hidden="true"><label for="sub-website">Կայք</label><input id="sub-website" type="text" tabindex="-1" autocomplete="off"></div>
+            <div class="sub-actions"><button class="btn btn-dark" type="submit" id="sub-submit">Գրանցվել</button></div>
+            <p class="rp-err" id="sub-err" role="alert" hidden></p>
           </form>
-          <p class="sub-msg" id="sub-msg" role="status"></p>
-          <p class="rp-note">Դադարեցնել կարող եք ցանկացած պահի՝ Telegram-ում գրելով /stop։</p>
+          <div class="sub-done" id="sub-done" role="status" tabindex="-1" hidden></div>
+          <p class="rp-note">Դադարեցնել կարող եք ցանկացած պահի՝ Telegram-ում բոտին գրելով /stop։ Դրանով կջնջվեն նաև Ձեր տվյալները։</p>
         </div>
       </div>
     </section>

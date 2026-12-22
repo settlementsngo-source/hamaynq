@@ -731,7 +731,6 @@
         copied.textContent = '';
         out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       };
-      const tgLink = (place) => (info.bot ? `https://t.me/${encodeURIComponent(info.bot)}?start=sub_${place && byName[place] ? byName[place].slug : 'all'}` : '');
       const ERR = {
         place: 'Ընտրեք բնակավայրը։', text: 'Նկարագրեք խնդիրը մի քանի բառով (առնվազն 10 նիշ)։', consent: 'Նշեք համաձայնության վանդակը։',
         too_fast: 'Մի պահ սպասեք և նորից սեղմեք «Ուղարկել»։', limit: 'Այս սարքից վերջին ժամում արդեն մի քանի ահազանգ է ուղարկվել։ Փորձեք ավելի ուշ կամ գրեք settlementsngo@gmail.com հասցեին։',
@@ -756,11 +755,10 @@
           });
           const r = await res.json().catch(() => ({}));
           if (!res.ok || !r.ok) throw new Error(r.error || 'server');
-          const link = tgLink(c.place);
           done.innerHTML = `<p class="rp-step"><b>✓</b>Ահազանգը գրանցված է</p>
             <p class="rp-num">${esc(r.num || '')}</p>
             <p>Պահեք այս համարը։ Մենք ահազանգը կստուգենք և կփոխանցենք համայնքապետարանին, իսկ ընթացքը կերևա <a href="#register">ահազանգերի ցանկում</a>։</p>
-            ${link ? `<p><a class="btn btn-line" href="${esc(link)}" target="_blank" rel="noopener">Ստանալ «${esc(c.place)}» բնակավայրի նորությունները Telegram-ով</a></p>` : ''}
+            ${info.register ? `<p><a class="btn btn-line" href="#subscribe" data-sub-place="${esc(c.place)}">Ստանալ «${esc(c.place)}» բնակավայրի նորությունները Telegram-ով</a></p>` : ''}
             <p><button type="button" class="rp-link" id="rp-again">Ուղարկել ևս մեկ ահազանգ</button></p>`;
           done.hidden = false;
           out.hidden = true;
@@ -782,6 +780,8 @@
       $('rp-alt').addEventListener('click', () => { const c = compose(); if (c) showOfficial(c); });
       done.addEventListener('click', (e) => {
         if (e.target.id === 'rp-again') { done.hidden = true; desc.focus(); }
+        const sp = e.target.closest('[data-sub-place]');
+        if (sp && $('sub-place')) $('sub-place').value = sp.dataset.subPlace;
       });
       $('rp-official').addEventListener('click', async () => {
         try {
@@ -844,40 +844,59 @@
         rg.addEventListener('change', (e) => { if (e.target.id === 'rg-place') { rgPlace = e.target.value; drawRegister(); } });
       }
 
-      /* Subscriptions */
+      /* Subscriptions: register (name, surname, phone, e-mail, settlement), then open Telegram with a one-time code */
       const subPlace = $('sub-place');
-      const subTg = $('sub-tg');
-      const subMail = $('sub-mail');
-      const subMsg = $('sub-msg');
-      const drawSub = () => {
-        const link = tgLink(subPlace.value === '*' ? '' : subPlace.value);
-        subTg.hidden = !link;
-        if (link) subTg.href = link;
+      const subForm = $('sub-reg');
+      const subErr = $('sub-err');
+      const subDone = $('sub-done');
+      const SUB_ERR = {
+        name: 'Գրեք անունը և ազգանունը։', phone: 'Ստուգեք հեռախոսահամարը։', email: 'Ստուգեք էլ. փոստի հասցեն։', place: 'Ընտրեք բնակավայրը։',
+        consent: 'Նշեք համաձայնության վանդակը։', limit: 'Այս սարքից այսօր արդեն մի քանի գրանցում է արվել։ Փորձեք վաղը։', bot_off: 'Բաժանորդագրությունը ժամանակավորապես անհասանելի է։',
       };
-      if (direct && subPlace) {
+      const subFail = (msg, el) => { subErr.hidden = false; subErr.textContent = msg; if (el) el.focus(); };
+      if (direct && subForm) {
         subPlace.innerHTML = '<option value="*">Ամբողջ համայնքը</option>' + S.map((x) => `<option>${esc(x.name)}</option>`).join('');
         if (byName[QP.get('place')]) subPlace.value = QP.get('place');
-        subPlace.addEventListener('change', drawSub);
-        subMail.addEventListener('submit', async (e) => {
+        subForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const email = $('sub-email').value.trim();
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { subMsg.textContent = 'Ստուգեք էլ. փոստի հասցեն։'; return; }
-          subMsg.textContent = 'Ուղարկվում է…';
+          const v = (id) => $(id).value.trim();
+          if (v('sub-first').length < 2) return subFail(SUB_ERR.name, $('sub-first'));
+          if (v('sub-last').length < 2) return subFail(SUB_ERR.name, $('sub-last'));
+          if ((v('sub-phone').match(/\d/g) || []).length < 8) return subFail(SUB_ERR.phone, $('sub-phone'));
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('sub-email'))) return subFail(SUB_ERR.email, $('sub-email'));
+          if (!$('sub-consent').checked) return subFail(SUB_ERR.consent, $('sub-consent'));
+          subErr.hidden = true;
+          const btn = $('sub-submit');
+          btn.disabled = true;
+          btn.textContent = 'Ուղարկվում է…';
           try {
-            const res = await fetch(`${API}/api/subscribe`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, place: subPlace.value }) });
-            if (!res.ok) throw new Error(res.status);
-            subMsg.textContent = 'Ստուգեք Ձեր էլ. փոստը և սեղմեք հաստատման հղումը։';
-            $('sub-email').value = '';
+            const res = await fetch(`${API}/api/register`, {
+              method: 'POST', headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ first_name: v('sub-first'), last_name: v('sub-last'), phone: v('sub-phone'), email: v('sub-email'),
+                places: [subPlace.value], consent: true, website: $('sub-website').value }),
+            });
+            const r = await res.json().catch(() => ({}));
+            if (!res.ok || !r.ok) throw new Error(r.error || 'server');
+            const where = subPlace.value === '*' ? 'ամբողջ համայնքի' : `«${esc(subPlace.value)}» բնակավայրի`;
+            subDone.innerHTML = `<p class="rp-step"><b>✓</b>Գրանցված եք</p>
+              <p>Մնաց վերջին քայլը՝ միացնել Telegram-ը, որ ստանաք ${where} նորությունները։ Սեղմեք կոճակը, Telegram-ում բացված բոտի էջում սեղմեք <b>Start</b> (կամ «Սկսել»)։</p>
+              ${r.link ? `<p><a class="btn btn-dark" href="${esc(r.link)}" target="_blank" rel="noopener">Բացել Telegram-ը</a></p>` : ''}
+              <p class="rp-note">Կոճակը գործում է մեկ անգամ։ Եթե Telegram չունեք, նախ տեղադրեք այն հեռախոսում։</p>`;
+            subDone.hidden = false;
+            subForm.hidden = true;
+            subDone.focus();
           } catch (x) {
-            subMsg.textContent = 'Չհաջողվեց։ Փորձեք մի փոքր ուշ։';
+            subFail(SUB_ERR[String(x && x.message)] || 'Չհաջողվեց։ Ստուգեք ինտերնետը և նորից փորձեք։');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Գրանցվել';
           }
         });
       }
       if (direct) {
         fetch(`${API}/api/info`).then((r) => r.json()).then((i) => {
           info = i || {};
-          if (subPlace) { drawSub(); subMail.hidden = !info.email; }
-          if (!info.bot && !info.email) $('subscribe').hidden = true;
+          if (!info.register) $('subscribe').hidden = true;
           if (info.turnstile) {
             const box = $('rp-turnstile');
             box.className = 'cf-turnstile';
