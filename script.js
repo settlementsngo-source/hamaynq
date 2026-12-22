@@ -27,6 +27,26 @@
     sections.forEach((s) => navObserver.observe(s));
   }
 
+  // Monuments page: show one settlement's monuments (or all); ?place=Name opens one directly
+  const monSel = document.getElementById('mon-place');
+  if (monSel) {
+    const blocks = [...document.querySelectorAll('.mon-block')];
+    const count = document.getElementById('mon-count');
+    const show = (name) => {
+      let n = 0;
+      blocks.forEach((b) => { const on = !name || b.dataset.place === name; b.hidden = !on; if (on) n += b.querySelectorAll('.mon').length; });
+      if (count) count.textContent = name ? (n ? `${name}՝ ${n} հուշարձան` : '') : `Բոլոր բնակավայրերը՝ ${n} հուշարձան`;
+    };
+    let q = '';
+    try { q = new URLSearchParams(location.search).get('place') || ''; } catch (x) { q = ''; }
+    if (q && [...monSel.options].some((o) => o.value === q)) monSel.value = q;
+    show(monSel.value);
+    monSel.addEventListener('change', () => {
+      show(monSel.value);
+      try { const u = new URL(location.href); if (monSel.value) u.searchParams.set('place', monSel.value); else u.searchParams.delete('place'); history.replaceState(null, '', u); } catch (x) { /* address unchanged */ }
+    });
+  }
+
   // Contact form: opens the visitor's own e-mail program with the message ready for the NGO.
   // Nothing is sent or stored by the page itself.
   const NGO_MAIL = (window.SITE && window.SITE.ngo && window.SITE.ngo.email) || 'settlementsngo@gmail.com';
@@ -266,6 +286,7 @@
             <div><dt>Հեռավորությունը Եղեգնաձորից</dt><dd>${dist}</dd></div>
             <div><dt>${name === CENTRE ? 'Համայնքի ղեկավարի և ավագանու նստավայրը' : 'Վարչական ղեկավարի նստավայրը'}</dt><dd><span class="seat">${seatText(s)}</span>${SEATS ? `<a href="${esc(SEATS)}">N 09-Ա որոշում</a>` : ''}</dd></div>
             ${vhHtml}
+            ${window.MONUMENTS ? `<div><dt>Պատմամշակութային հուշարձաններ</dt><dd>${MONUMENTS[name] ? `<a href="hushardzanner.html?place=${encodeURIComponent(name)}#list">${MONUMENTS[name].n} հուշարձան</a>${MONUMENTS[name].rep ? `, որից ${MONUMENTS[name].rep}-ը՝ հանրապետական նշանակության` : ''}` : 'Պետական ցուցակում առանձին գրառում չկա'}</dd></div>` : ''}
           </dl>
           <h4 class="sett-h">Ավագանու որոշումներ <span>${ds.length}</span></h4>
           ${decHtml}

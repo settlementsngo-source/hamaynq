@@ -3374,3 +3374,164 @@ em.new {
     font-size: 14px;
   }
 }
+
+
+/* Monuments page */
+.mon-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mon-cards .mon {
+  padding: 20px;
+  border: 1px solid var(--hair-soft);
+  border-radius: var(--r-sm);
+  background: var(--canvas);
+}
+
+.mon-village {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--graphite);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mon-name {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.mon-meta {
+  margin: 0 0 8px;
+  color: var(--graphite);
+  font-size: 14px;
+}
+
+.mon-sig {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--graphite);
+}
+
+.mon-sig.rep {
+  border-color: currentColor;
+  color: var(--ink);
+}
+
+.mon-parts,
+.mon-note {
+  max-width: 72ch;
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mon-note {
+  color: var(--graphite);
+}
+
+.mon-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 24px 0 8px;
+}
+
+.mon-filter select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-sm);
+  background: #fff;
+  font: inherit;
+}
+
+.mon-count {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 14px;
+}
+
+.mon-block {
+  padding: 24px 0;
+  border-top: 1px solid var(--hair);
+}
+
+.mon-block[hidden] {
+  display: none;
+}
+
+.mon-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.mon-head h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.mon-head p {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 14px;
+}
+
+.mon-head a {
+  margin-left: auto;
+  font-size: 14px;
+}
+
+.mon-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0 28px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mon-list .mon {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hair-soft, #eee);
+}
+
+.mon-list .mon-name {
+  font-size: 16px;
+}
+
+#list .fine {
+  color: var(--graphite);
+}
+
+/* Header at mid widths: the monuments link goes (it stays in the footer and on the home page) */
+@media (min-width: 1061px) and (max-width: 1180px) {
+  .menu a[href$="hushardzanner.html"] {
+    display: none;
+  }
+}
+
+#list .fine a {
+  color: var(--ink);
+}
+
+.mon-name {
+  text-wrap: balance;
+}
+
+.mon p {
+  text-wrap: pretty;
+}
