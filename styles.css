@@ -283,8 +283,10 @@ h3 {
   .brand-logo {
     height: 38px;
   }
+}
 
-  /* «Մեր մասին» stays in the footer; here it would crowd the logo */
+/* «Մեր մասին» stays in the footer; on narrow desktops it would crowd the logo */
+@media (min-width: 1061px) and (max-width: 1160px) {
   .menu a[href="mer-masin.html"] {
     display: none;
   }
@@ -3517,13 +3519,6 @@ em.new {
   color: var(--graphite);
 }
 
-/* Header at mid widths: the monuments link goes (it stays in the footer and on the home page) */
-@media (min-width: 1061px) and (max-width: 1180px) {
-  .menu a[href$="hushardzanner.html"] {
-    display: none;
-  }
-}
-
 #list .fine a {
   color: var(--ink);
 }
@@ -3947,4 +3942,211 @@ em.new {
 .rp-form .rp-err,
 .sub-box .rp-err {
   margin-top: 6px;
+}
+
+/* Header «Մարզ» menu: a marz, then its communities beside it (in the phone menu: one under the other) */
+.region {
+  position: relative;
+}
+
+.region-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 10px) / 0 1px no-repeat;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-size .2s ease;
+}
+
+.region-btn:hover,
+.region-btn[data-current="true"],
+.region-btn[aria-expanded="true"] {
+  background-size: calc(100% - 16px) 1px;
+}
+
+.region-btn .caret {
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+}
+
+.region-btn[aria-expanded="true"] .caret {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+.region-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -18px;
+  z-index: 40;
+  display: flex;
+  min-width: 260px;
+  padding: 8px;
+  border: 1px solid var(--hair-soft);
+  border-radius: var(--r);
+  background: var(--canvas);
+  box-shadow: 0 12px 32px rgba(30, 33, 36, .12);
+}
+
+.region-panel[hidden] {
+  display: none;
+}
+
+.region-marzes,
+.region-comms {
+  min-width: 200px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.region-comms {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--hair-soft);
+}
+
+.region-marz,
+.region-comms a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.region-marz:hover,
+.region-marz[aria-expanded="true"],
+.region-comms a:hover {
+  background: var(--soft);
+}
+
+.region-marz[aria-expanded="true"] {
+  font-weight: 600;
+}
+
+.region-comms a {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+}
+
+.region-comms a[aria-current="page"] {
+  font-weight: 600;
+}
+
+.region-comms small {
+  color: var(--graphite);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+@media (max-width: 1060px) {
+  .region {
+    border-bottom: 1px solid var(--hair-soft);
+  }
+
+  .region-btn {
+    justify-content: space-between;
+    width: 100%;
+    min-height: 60px;
+    background: none;
+  }
+
+  .region-btn[data-current="true"] {
+    font-weight: 600;
+  }
+
+  .region-panel {
+    position: static;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    font-size: 18px;
+  }
+
+  .region-comms {
+    margin: 0 0 0 16px;
+    padding-left: 12px;
+  }
+}
+
+/* Settlement card: its monuments, the first few with a button for the rest */
+.sett-mon li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--dark-line);
+}
+
+.sett-mon li[hidden] {
+  display: none;
+}
+
+.sett-mon b {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.sett-mon small {
+  grid-column: 1;
+  color: var(--on-dark-3);
+  font-size: 13px;
+}
+
+.sett-mon .rep {
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--accent-on-dark);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sett-mon-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--on-dark);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Body text: no single word left alone on a last line */
+main p {
+  text-wrap: pretty;
 }

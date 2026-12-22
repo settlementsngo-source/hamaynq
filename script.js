@@ -14,6 +14,31 @@
   if (menu) menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
+  // «Մարզ» menu: the button opens the marz list; a marz opens its communities beside it (below it in the phone menu)
+  const region = document.querySelector('.region');
+  if (region) {
+    const rBtn = region.querySelector('.region-btn');
+    const rPanel = region.querySelector('.region-panel');
+    const marzes = [...region.querySelectorAll('.region-marz')];
+    const lists = [...region.querySelectorAll('.region-comms')];
+    const openMarz = (m) => {
+      marzes.forEach((x) => x.setAttribute('aria-expanded', String(x === m)));
+      lists.forEach((l) => { l.hidden = !m || l.dataset.for !== m.dataset.marz; });
+    };
+    const setRegion = (open) => {
+      rBtn.setAttribute('aria-expanded', String(open));
+      rPanel.hidden = !open;
+      if (!open) openMarz(null);
+    };
+    rBtn.addEventListener('click', () => setRegion(rPanel.hidden));
+    marzes.forEach((m) => {
+      m.addEventListener('click', () => openMarz(m.getAttribute('aria-expanded') === 'true' && window.innerWidth <= 1060 ? null : m));
+      m.addEventListener('mouseenter', () => { if (window.innerWidth > 1060) openMarz(m); });
+    });
+    document.addEventListener('click', (e) => { if (!region.contains(e.target)) setRegion(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !rPanel.hidden) { setRegion(false); rBtn.focus(); } });
+  }
+
   // Current section in the menu
   const links = menu ? [...menu.querySelectorAll('a[href^="#"]:not(.btn)')] : [];
   const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
@@ -279,6 +304,15 @@
           + '<ul class="sett-list sett-proc">' + as.slice(0, 3).map((a) => `<li><a href="${esc(a.url)}"><span>${nw(a.url)}${esc(lotText(a))}</span><time datetime="${a.start.slice(0, 10)}">${dm(a.start.slice(0, 10))}</time><small>${esc(lotStatus(a))}</small></a></li>`).join('') + '</ul>'
           + (as.length > 3 ? `<p class="sett-more"><a href="gnumner.html?auc=${encodeURIComponent(name)}#auc" data-auc-filter="${esc(name)}">Բոլոր ${as.length} լոտերը</a></p>` : '')
         : '<p class="sett-empty">Այս բնակավայրում համայնքային գույքի աճուրդ չի գտնվել։</p>';
+      // monuments of the state list: the first five, the rest behind a button, the page with photos for more
+      const mon = window.MONUMENTS ? MONUMENTS[name] : null;
+      const monHtml = !window.MONUMENTS ? '' : `<h4 class="sett-h">Պատմամշակութային հուշարձաններ <span>${mon ? mon.n : 0}</span></h4>`
+        + (mon && mon.items
+          ? `<p class="sett-empty">${mon.rep ? `Որից ${mon.rep}-ը՝ հանրապետական նշանակության։` : 'Բոլորը՝ տեղական նշանակության։'}</p>`
+            + '<ul class="sett-list sett-mon">' + mon.items.map((i, k) => `<li${k >= 5 ? ' hidden' : ''}><b>${esc(i.t)}</b>${i.s ? '<span class="rep">Հանրապետական</span>' : ''}<small>${esc([i.d, i.w, i.p ? `${i.p} միավոր` : ''].filter(Boolean).join(' · '))}</small></li>`).join('') + '</ul>'
+            + (mon.items.length > 5 ? `<button type="button" class="sett-mon-more" data-mon-more aria-expanded="false">Ցույց տալ բոլոր ${mon.items.length}-ը</button>` : '')
+            + `<p class="sett-more"><a href="hushardzanner.html?place=${encodeURIComponent(name)}#list">Լուսանկարներ և մանրամասներ</a></p>`
+          : '<p class="sett-empty">Պետական ցուցակում այս բնակավայրի համար առանձին գրառում չկա։</p>');
       sett.innerHTML = `<div class="app-bar"><span>Բնակավայրի քարտ</span><span>${key(s.group)}${GROUPS[s.group]}</span></div>
         <div class="sett-body">
           <h3 class="sett-name">${esc(name)}</h3>
@@ -296,8 +330,8 @@
             <div><dt>Հեռավորությունը Եղեգնաձորից</dt><dd>${dist}</dd></div>
             <div><dt>${name === CENTRE ? 'Համայնքի ղեկավարի և ավագանու նստավայրը' : 'Վարչական ղեկավարի նստավայրը'}</dt><dd><span class="seat">${seatText(s)}</span>${SEATS ? `<a href="${esc(SEATS)}">N 09-Ա որոշում</a>` : ''}</dd></div>
             ${vhHtml}
-            ${window.MONUMENTS ? `<div><dt>Պատմամշակութային հուշարձաններ</dt><dd>${MONUMENTS[name] ? `<a href="hushardzanner.html?place=${encodeURIComponent(name)}#list">${MONUMENTS[name].n} հուշարձան</a>${MONUMENTS[name].rep ? `, որից ${MONUMENTS[name].rep}-ը՝ հանրապետական նշանակության` : ''}` : 'Պետական ցուցակում առանձին գրառում չկա'}</dd></div>` : ''}
           </dl>
+          ${monHtml}
           <h4 class="sett-h">Ավագանու որոշումներ <span>${ds.length}</span></h4>
           ${decHtml}
           <h4 class="sett-h">Համայնքի ղեկավարի որոշումներ <span>${hs.length}</span></h4>
@@ -333,6 +367,14 @@
     };
 
     if (sett) sett.addEventListener('click', async (e) => {
+      const more = e.target.closest('[data-mon-more]');
+      if (more) {
+        const open = more.getAttribute('aria-expanded') !== 'true';
+        sett.querySelectorAll('.sett-mon li').forEach((li, k) => { if (k >= 5) li.hidden = !open; });
+        more.setAttribute('aria-expanded', String(open));
+        more.textContent = open ? 'Ցույց տալ ավելի քիչ' : `Ցույց տալ բոլոր ${sett.querySelectorAll('.sett-mon li').length}-ը`;
+        return;
+      }
       const status = $('sett-status');
       const url = linkOf(current);
       if (e.target.closest('[data-share]')) {
