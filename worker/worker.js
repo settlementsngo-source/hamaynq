@@ -382,13 +382,19 @@ async function onTelegram(req, env) {
     return new Response('ok');
   }
 
+  if (text === '/logout' && isAdmin(env, chat)) {
+    await kvSet(env, 'session_ver', String(Number(await sessionVer(env)) + 1));
+    await reply('Բոլոր բաց ադմինի էջերը փակված են։ Նոր մուտքի համար գրեք /admin։');
+    return new Response('ok');
+  }
+
   // the NGO's admin page: a one-time sign-in link, valid 10 minutes, only in the NGO's chat
   if (text === '/admin') {
     if (!isAdmin(env, chat)) { await reply(HELP); return new Response('ok'); }
     const t = randomToken();
     await kvSet(env, 'login:' + t, String(Date.now() + 10 * 60e3));
     const origin = (await kvGet(env, 'origin')) || '';
-    await reply(`Ադմինի էջ մուտքի հղումը (գործում է 10 րոպե, մեկ անգամ)՝\n${origin}/admin/login?t=${t}\n\nՀղումը որևէ մեկին մի ուղարկեք։`);
+    await reply(`Ադմինի էջ մուտքի հղումը (գործում է 10 րոպե, մեկ անգամ)՝\n${origin}/admin/login?t=${t}\n\nԲացեք և սեղմեք «Մուտք գործել»։ Հղումը որևէ մեկին մի ուղարկեք։\n/logout՝ փակել բոլոր բաց ադմինի էջերը`, { link_preview_options: { is_disabled: true } });
     return new Response('ok');
   }
 
@@ -581,21 +587,40 @@ async function register(req, env, ip) {
 
 /* ---------- admin sessions: a signed cookie set by the one-time link from the bot ---------- */
 const SESSION_H = 12;
+const sessionVer = async (env) => (await kvGet(env, 'session_ver')) || '1';
 async function sessionOk(req, env) {
   const m = /(?:^|;\s*)hs=(\d+)\.([0-9a-f]{64})/.exec(req.headers.get('cookie') || '');
   if (!m || Number(m[1]) < Date.now()) return false;
-  return m[2] === await hmac(secretKey(env), 'admin:' + m[1]);
+  return m[2] === await hmac(secretKey(env), `admin:${m[1]}:${await sessionVer(env)}`);
 }
-async function adminLogin(url, env) {
-  const t = url.searchParams.get('t') || '';
-  const exp = /^[0-9a-f]{36}$/.test(t) ? await kvGet(env, 'login:' + t) : null;
-  if (t) await env.DB.prepare('DELETE FROM kv WHERE k = ?').bind('login:' + t).run();   // one use only
-  if (!exp || Number(exp) < Date.now()) {
-    return new Response(adminShell('<p class="msg">Հղումը սխալ է կամ ժամկետանց։ Telegram-ում @' + escHtml(env.BOT_USERNAME || 'բոտին') + ' գրեք <b>/admin</b> և բացեք նոր հղումը։</p>'), { status: 403, headers: { 'content-type': 'text/html; charset=utf-8' } });
+// GET shows a button; only the POST from that button uses the one-time code. Link previews and browser
+// prefetching only ever make GET requests, so they can no longer use the code up before the person does.
+async function adminLogin(req, url, env) {
+  const html = (body, status = 200, headers = {}) => new Response(adminShell(body), { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'same-origin', 'x-frame-options': 'DENY', ...headers } });
+  const bad = () => html('<p class="msg">Հղումը սխալ է կամ ժամկետանց։ Telegram-ում բոտին գրեք <b>/admin</b> և բացեք նոր հղումը։</p>', 403);
+  let t = '';
+  if (req.method === 'POST') {
+    if (!sameOrigin(req)) return bad();
+    t = String(new URLSearchParams(await req.text()).get('t') || '');
+  } else {
+    t = url.searchParams.get('t') || '';
   }
+  if (!/^[0-9a-f]{36}$/.test(t)) return bad();
+  const exp = await kvGet(env, 'login:' + t);
+  if (!exp || Number(exp) < Date.now()) return bad();
+  if (req.method !== 'POST') {
+    return html(`<form class="msg" method="post" action="/admin/login"><input type="hidden" name="t" value="${t}"><p>Մուտք ադմինի էջ։</p><p><button class="go" type="submit">Մուտք գործել</button></p></form>`);
+  }
+  await env.DB.prepare('DELETE FROM kv WHERE k = ?').bind('login:' + t).run();   // one use only
   const until = Date.now() + SESSION_H * 3600e3;
-  const sig = await hmac(secretKey(env), 'admin:' + until);
-  return new Response(null, { status: 302, headers: { location: '/admin', 'set-cookie': `hs=${until}.${sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_H * 3600}` } });
+  const sig = await hmac(secretKey(env), `admin:${until}:${await sessionVer(env)}`);
+  const ua = (req.headers.get('user-agent') || '').replace(/\s+/g, ' ').slice(0, 120);
+  const where = [req.cf?.city, req.cf?.country].filter(Boolean).join(', ');
+  for (const chat of admins(env)) {
+    await tg(env, 'sendMessage', { chat_id: chat, text: `Մուտք ադմինի էջ՝ ${local(now()).toISOString().slice(0, 16).replace('T', ' ')}${where ? ', ' + where : ''}\n${ua}\n\nԵթե Դուք չէիք, գրեք /logout։`, disable_web_page_preview: true });
+  }
+  return html('<p class="msg">Մուտքը հաջողվեց։ <a href="/admin">Բացել ադմինի էջը</a></p><script>location.replace("/admin")</script>', 200,
+    { 'set-cookie': `hs=${until}.${sig}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_H * 3600}` });
 }
 const sameOrigin = (req) => { const o = req.headers.get('origin'); return !o || o === new URL(req.url).origin; };
 
@@ -656,7 +681,7 @@ function adminShell(body) {
 }
 const ADMIN_CSS = `*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Noto Sans Armenian",system-ui,"Segoe UI",sans-serif;color:#1e2124;background:#f7f7f7}
 header{display:flex;gap:14px;align-items:baseline;padding:14px 24px;background:#1e2124;color:#fff}header span{color:#c4c7ca}
-main{max-width:1240px;margin:0 auto;padding:24px}.msg{max-width:40em;margin:12vh auto;font-size:18px}
+main{max-width:1240px;margin:0 auto;padding:24px}.msg{max-width:40em;margin:12vh auto;font-size:18px}button.go{padding:12px 22px;border:0;border-radius:4px;background:#1e2124;color:#fff;font:inherit;cursor:pointer}
 nav{display:flex;gap:8px;margin-bottom:20px}nav button{padding:9px 16px;border:1px solid #aaa;border-radius:4px;background:#fff;font:inherit;cursor:pointer}nav button[aria-pressed=true]{background:#1e2124;border-color:#1e2124;color:#fff}
 .kpis{display:flex;flex-wrap:wrap;gap:12px 36px;margin-bottom:18px}.kpis b{display:block;font-size:28px;line-height:1.1}.kpis span{color:#4a4e53;font-size:13px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}select,input,textarea{font:inherit;padding:7px 10px;border:1px solid #aaa;border-radius:4px;background:#fff}
@@ -765,12 +790,12 @@ export default {
       if (url.pathname === '/tg' && req.method === 'POST') return onTelegram(req, env);
       if (url.pathname === '/setup' && req.method === 'GET') return setup(req, env);
       if (url.pathname === '/api/register' && req.method === 'POST') return withCors(await register(req, env, ip));
-      if (url.pathname === '/admin/login') return adminLogin(url, env);
+      if (url.pathname === '/admin/login') return adminLogin(req, url, env);
       if (url.pathname === '/admin') {
         const page = (await sessionOk(req, env))
           ? adminShell('<div id="app">Բեռնվում է…</div><div id="toast" role="status"></div><script>' + ADMIN_JS + '</script>')
-          : adminShell('<p class="msg">Մուտք գործելու համար Telegram-ում @' + escHtml(env.BOT_USERNAME || 'բոտին') + ' գրեք <b>/admin</b> և բացեք ստացված հղումը։</p>');
-        return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer' } });
+          : adminShell('<p class="msg">Այս էջը միայն ՀԿ-ի համար է։</p>');
+        return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin' } });
       }
       if (url.pathname.startsWith('/api/admin/')) {
         if (!(await sessionOk(req, env)) || !sameOrigin(req)) return json({ error: 'auth' }, 401);
