@@ -16,7 +16,7 @@
     const GROUPS = { y: 'Նախկին Եղեգնաձոր համայնք', a: 'Նախկին Արենի համայնք', e: 'Նախկին Եղեգիս համայնք' };
     const CENTRE = 'Եղեգնաձոր';
     const MERGER = '2026-11-11';
-    const updated = D.updated || MERGER;
+    const updated = (D.updated || MERGER).slice(0, 10);   // the day only: it is compared with dates below
     const has = (list, name) => (list || []).includes(name);
     const council = (name) => (D.decisions || []).filter((d) => has(d.settlements, name));
     const head = (name) => (D.head || []).filter((d) => has(d.settlements, name));

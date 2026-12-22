@@ -77,7 +77,9 @@
     const NB = ' ';
     const int = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
     const km = (x) => x.toFixed(1).replace('.', ',') + NB + 'կմ';
-    const day = (iso) => iso.split('-').reverse().join('.');
+    const day = (iso) => String(iso).slice(0, 10).split('-').reverse().join('.');
+    // a check time: "22.12.2026, 08:31" (Yerevan time, as the updater writes it), or just the day for older values
+    const stamp = (iso) => (iso ? (String(iso).length > 10 ? `${day(iso)}, ${String(iso).slice(11, 16)}` : day(iso)) : '');
     const dm = (iso) => iso.slice(8, 10) + '.' + iso.slice(5, 7);
     const MONTHS = ['հունվար', 'փետրվար', 'մարտ', 'ապրիլ', 'մայիս', 'հունիս', 'հուլիս', 'օգոստոս', 'սեպտեմբեր', 'հոկտեմբեր', 'նոյեմբեր', 'դեկտեմբեր'];
     const monthName = (ym) => { const m = MONTHS[+ym.slice(5, 7) - 1]; return m[0].toUpperCase() + m.slice(1) + ' ' + ym.slice(0, 4); };
@@ -168,7 +170,15 @@
     const ranked = S.filter((s) => s.name !== CENTRE).sort((a, b) => b.km - a.km);
     const key = (g) => `<i class="key key-${g}" aria-hidden="true"></i>`;
 
-    document.querySelectorAll('[data-updated]').forEach((el) => { if (D.updated) el.textContent = day(D.updated); });
+    document.querySelectorAll('[data-updated]').forEach((el) => { if (D.updated) el.textContent = stamp(D.updated); });
+    // every page: when the data were last updated, in the footer
+    const foot = document.querySelector('.foot-meta');
+    if (foot && D.updated && !foot.querySelector('.foot-updated')) {
+      const line = document.createElement('span');
+      line.className = 'foot-updated';
+      line.textContent = `Տվյալները թարմացվել են՝ ${stamp(D.updated)}`;
+      foot.prepend(line);
+    }
 
     /* Map layers: which settlements are marked */
     const LAYERS = {
@@ -469,7 +479,7 @@
       const b = D.budget2027 || {};
       const amend = decisions.find((d) => d.no === '17-Ն');
       const plans = procurement.filter((p) => p.buyer === 'community' && /համայնքի կարիքների համար 2026թ\. կատարվող գնումների պլան/i.test(p.title) && /փոփոխված/i.test(p.title));
-      budget.innerHTML = `<div class="app-bar"><span>Բյուջե <b>/ 2027</b></span><span>Ստուգվել է՝ ${b.checked ? day(b.checked) : ''}</span></div>
+      budget.innerHTML = `<div class="app-bar"><span>Բյուջե <b>/ 2027</b></span><span>Ստուգվել է՝ ${stamp(b.checked)}</span></div>
         <div class="app-body">
           <p class="wait-line"><i aria-hidden="true"></i>Սպասվում է</p>
           <p>Միավորված համայնքի 2027 թ. բյուջեի նախագիծը yeghegnadzor.am-ի որոշումների նախագծերում դեռ չկա։</p>
@@ -543,7 +553,7 @@
         const shown = aall ? list : list.slice(0, 10);
         auc.innerHTML = `<div class="auc-head">
             <h3>Համայնքային գույքի աճուրդներ</h3>
-            <p>${since.length ? `Միավորումից հետո հայտարարվել է ${since.length} լոտ։` : `Միավորումից հետո (${day(MERGER)}) համայնքը e-auctions.am-ում դեռ աճուրդ չի հայտարարել։ Ստորև նախկին Եղեգնաձոր և Արենի համայնքների 2026 թ. աճուրդներն են։`} Ստուգվել է՝ ${D.auctions_checked ? day(D.auctions_checked) : ''}։</p>
+            <p>${since.length ? `Միավորումից հետո հայտարարվել է ${since.length} լոտ։` : `Միավորումից հետո (${day(MERGER)}) համայնքը e-auctions.am-ում դեռ աճուրդ չի հայտարարել։ Ստորև նախկին Եղեգնաձոր և Արենի համայնքների 2026 թ. աճուրդներն են։`} Ստուգվել է՝ ${stamp(D.auctions_checked)}։</p>
           </div>
           <div class="auc-grid">
             <div class="auc-sum">
@@ -602,7 +612,7 @@
       const drawLd = () => {
         const list = head.filter((d) => (!cat || d.cat === cat) && (!place || (d.settlements || []).includes(place)));
         const opts = ['<option value="">Բոլոր բնակավայրերը</option>'].concat(S.filter((x) => named.has(x.name)).map((x) => `<option${x.name === place ? ' selected' : ''}>${esc(x.name)}</option>`)).join('');
-        ld.innerHTML = `<div class="app-bar"><span>Ղեկավարի որոշումներ <b>/ ըստ բնակավայրի</b></span><span>Ստուգվել է՝ ${D.head_checked ? day(D.head_checked) : day(D.updated)}</span></div>
+        ld.innerHTML = `<div class="app-bar"><span>Ղեկավարի որոշումներ <b>/ ըստ բնակավայրի</b></span><span>Ստուգվել է՝ ${stamp(D.head_checked || D.updated)}</span></div>
           <div class="proc-kpis ld-kpis">
             <div><b>${head.length}</b><span>որոշում ${day(first)}-ից</span></div>
             <div><b>${head.filter((d) => (d.settlements || []).length).length}</b><span>կոնկրետ բնակավայրի համար</span></div>
@@ -673,7 +683,7 @@
       const open = problems.filter((x) => !x.closed).sort((a, b) => a.date.localeCompare(b.date));
       const oldest = open[0];
       const closed = problems.filter((x) => x.closed);
-      rp.innerHTML = `<div class="app-bar"><span>Գրանցված խնդիրներ <b>/ yeghegnadzor.am</b></span><span>Ստուգվել է՝ ${D.problems_checked ? day(D.problems_checked) : day(D.updated)}</span></div>
+      rp.innerHTML = `<div class="app-bar"><span>Գրանցված խնդիրներ <b>/ yeghegnadzor.am</b></span><span>Ստուգվել է՝ ${stamp(D.problems_checked || D.updated)}</span></div>
         <div class="proc-kpis rp-kpis">
           <div><b>${since.length}</b><span>նոր ահազանգ միավորումից հետո</span></div>
           <div><b>${open.length}</b><span>բաց՝ սպասում է լուծման</span></div>
@@ -935,7 +945,7 @@
     if (latest) {
       const all = decisions.map((d) => ({ ...d, who: 'Ավագանի' })).concat((D.head || []).map((d) => ({ ...d, who: 'Ղեկավար' })))
         .sort((a, b) => b.date.localeCompare(a.date) || b.no.localeCompare(a.no, 'hy', { numeric: true }));
-      latest.innerHTML = `<div class="app-bar"><span>Վերջին որոշումները <b>/ ավագանի և ղեկավար</b></span><span>Թարմացվել է՝ ${day(D.updated || todayIso)}</span></div>`
+      latest.innerHTML = `<div class="app-bar"><span>Վերջին որոշումները <b>/ ավագանի և ղեկավար</b></span><span>Թարմացվել է՝ ${stamp(D.updated || todayIso)}</span></div>`
         + '<ul class="rows">' + all.slice(0, 6).map((d) => `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code>`
           + `<span><b>${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>${esc(d.plain || d.title)}</span>`
           + `<time datetime="${d.date}">${dm(d.date)}</time></a></li>`).join('') + '</ul>'
