@@ -3535,3 +3535,35 @@ em.new {
 .mon p {
   text-wrap: pretty;
 }
+
+/* Monuments: photos from Wikimedia Commons on the main cards, with the author and licence under each */
+.mon-cards .mon.has-photo {
+  padding-top: 0;
+  overflow: hidden;
+}
+
+.mon-photo {
+  margin: 0 -20px 16px;
+}
+
+.mon-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--hair-soft);
+}
+
+.mon-photo figcaption {
+  padding: 6px 20px 0;
+  color: var(--graphite);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.mon-photo figcaption a {
+  color: var(--graphite);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
