@@ -23,7 +23,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,6 +46,18 @@ class CacheMiss(Exception):
 
 CACHE_MAX_AGE_DAYS = 3
 _cache = None
+_cache_when = None                      # when the browser collection was made (yeghegnadzor.am pages)
+YEREVAN = timezone(timedelta(hours=4))  # Armenia keeps UTC+4 all year
+
+
+def stamp(when=None):
+    """Date and time in Yerevan, to the minute: 2026-12-22T08:31+04:00."""
+    return (when or datetime.now(timezone.utc)).astimezone(YEREVAN).isoformat(timespec="minutes")
+
+
+def yeg_stamp():
+    """When the yeghegnadzor.am pages were read: the collection's time, or now when they were fetched directly."""
+    return stamp(_cache_when) if load_cache() is not None and _cache_when else stamp()
 
 
 def page_key(url):
@@ -57,7 +69,7 @@ def page_key(url):
 
 def load_cache():
     """{page key: html} from PAGE_CACHE, or None when it is not set, missing or too old."""
-    global _cache
+    global _cache, _cache_when
     if _cache is not None:
         return _cache or None
     _cache = {}
@@ -72,6 +84,7 @@ def load_cache():
             print(f"page cache is {age} days old; not used", file=sys.stderr)
             return None
         _cache = {page_key(k): v for k, v in bundle["pages"].items()}
+        _cache_when = when
         print(f"page cache: {len(_cache)} pages collected {bundle['collected']}", file=sys.stderr)
     except Exception as e:
         print(f"page cache unreadable: {e}", file=sys.stderr)
@@ -893,7 +906,7 @@ def build_news(new_dec, new_head, new_proc, new_ann, new_lots, changed_lots, old
 
 
 def write(data):
-    data["updated"] = date.today().isoformat()
+    data["updated"] = stamp()
     DATA.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     JS.write_text("window.SITE = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
     write_ics(data)
@@ -908,6 +921,7 @@ def main():
     try:
         new_dec = fetch_decisions(names, known)
         new_ses = fetch_sessions({s["date"] for s in data["sessions"]})
+        data["decisions_checked"] = yeg_stamp()
     except Exception as e:
         print(f"yeghegnadzor.am not reachable: {e}", file=sys.stderr)
     new_ann = []
@@ -917,11 +931,13 @@ def main():
         print(f"announcements not reachable: {e}", file=sys.stderr)
     try:
         new_proc = fetch_procurement(names, {p["id"] for p in data.get("procurement", [])})
+        data["procurement_checked"] = stamp()
     except Exception as e:
         print(f"gnumner.minfin.am not reachable: {e}", file=sys.stderr)
     new_head, problems = [], None
     try:
         new_head = fetch_head_decisions(names, {d["no"] for d in data.get("head", [])})
+        data["head_checked"] = yeg_stamp()
     except Exception as e:
         print(f"head decisions not reachable: {e}", file=sys.stderr)
     try:
@@ -931,6 +947,7 @@ def main():
     new_lots, changed_lots = [], []
     try:
         new_lots, changed_lots = fetch_eauctions(names, {l["id"]: l for l in data.get("auctions", [])})
+        data["auctions_checked"] = stamp()
     except Exception as e:
         print(f"e-auctions.am not reachable: {e}", file=sys.stderr)
     # announcements: a session notice with a date becomes an upcoming session
@@ -969,7 +986,7 @@ def main():
     news = build_news(new_dec, new_head, new_proc, new_ann, new_lots, changed_lots, data.get("problems"), problems)
     if problems is not None:
         data["problems"] = problems
-        data["problems_checked"] = date.today().isoformat()
+        data["problems_checked"] = yeg_stamp()
     write(data)
     NEWS.write_text(json.dumps(news, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"new decisions: {len(new_dec)}, new sessions: {len(new_ses)}, new notices: {len(new_proc)}, "
