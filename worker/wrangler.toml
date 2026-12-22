@@ -16,8 +16,8 @@ crons = ["*/15 * * * *"]
 [vars]
 SITE = "https://hamaynq.am"
 MEMO_SIGNED = "no"               # "yes" after the memorandum is signed: deadlines and "overdue" are shown
-ADMIN_CHAT_IDS = ""              # the NGO's Telegram chat id(s); send /id to the bot to see it
-BOT_USERNAME = ""                # the bot's username without @, for subscription links
+ADMIN_CHAT_IDS = "883999829"              # the NGO's Telegram chat id(s); send /id to the bot to see it
+BOT_USERNAME = "hamaynqam_bot"                # the bot's username without @, for subscription links
 NGO_EMAIL = "settlementsngo@gmail.com"
 MAIL_FROM = ""                   # e.g. "hamaynq.am <ahazang@hamaynq.am>", once hamaynq.am is verified at resend.com
 HOLIDAYS = ""                    # non-working days besides weekends: "MM-DD" or "YYYY-MM-DD", comma separated
