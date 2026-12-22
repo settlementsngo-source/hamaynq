@@ -23,7 +23,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -460,9 +460,10 @@ def fetch_eauctions(names, known):
                     lid = m.group(1)
                     title = text((re.search(r"<h6[^>]*>(.*?)</h6>", card, re.S) or [None, ""])[1])
                     f = lambda lbl: text((re.search(lbl + r".*?<span>(.*?)</span>", card, re.S) or [None, ""])[1])
-                    status = {"Վաճառված": "sold", "Չվաճառված": "unsold"}.get(f("Կարգավիճակ"), "open" if kind == "lot" else "")
+                    # a finished lot's card may carry no status word: then the lot page decides (sold price or not)
+                    status = {"Վաճառված": "sold", "Չվաճառված": "unsold"}.get(f("Կարգավիճակ"), "open" if kind == "lot" else "finished")
                     old = known.get(lid)
-                    if old and old.get("status") == status:
+                    if old and (old.get("status") == status or (status == "finished" and old.get("status") in ("sold", "unsold"))):
                         continue
                     fresh += 1
                     try:
@@ -470,9 +471,11 @@ def fetch_eauctions(names, known):
                     except Exception as e:
                         print(f"lot {lid}: {e}", file=sys.stderr)
                         detail = {}
+                    if status == "finished":
+                        status = "sold" if detail.get("sold_price") else "unsold"
                     low = title.lower()
                     lot = {"id": lid, "community": cname, "published": f("Հրապարակման"),
-                           "start": f("մեկնարկ")[:16], "status": status or "open",
+                           "start": f("մեկնարկ")[:16], "status": status,
                            "kind": "land" if "հողամաս" in low else ("vehicle" if re.search("ավտոմեքենա|տրակտոր", low) else "other"),
                            "item": None if "հողամաս" in low else display_title(title, names),
                            "settlements": lot_settlements(title, names), "url": f"{EAUCTIONS}/lot-inner/{lid}", **detail}
@@ -871,8 +874,10 @@ def build_news(new_dec, new_head, new_proc, new_ann, new_lots, changed_lots, old
     for l in new_lots:
         add("auction", "Նոր աճուրդ", (l.get("start") or "")[:10], f"{lot_title(l)}, մեկնարկային գինը՝ {l.get('start_price', 0):,} ֏".replace(",", " "),
             l["url"], l.get("settlements"))
+    recent = (date.today() - timedelta(days=30)).isoformat()
     for l in changed_lots:
-        if l.get("status") == "sold":
+        # only fresh sales are news (older lots whose status is only now read correctly are not)
+        if l.get("status") == "sold" and (l.get("start") or "")[:10] >= recent:
             add("auction", "Աճուրդի լոտը վաճառվել է", (l.get("start") or "")[:10],
                 f"{lot_title(l)}, {(l.get('sold_price') or l.get('start_price') or 0):,} ֏".replace(",", " "), l["url"], l.get("settlements"))
     if problems is not None:
