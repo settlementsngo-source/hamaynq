@@ -1,4 +1,89 @@
 {
  "date": "2026-12-22",
- "items": []
+ "items": [
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0206-Ա",
+   "date": "2026-12-22",
+   "title": "Թույլատրվել է վաճառել ալկոհոլ և (կամ) ծխախոտ։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=599a87c9-fa81-4a19-9e3e-a9d1151b3f17",
+   "settlements": [
+    "Գետափ"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0205-Ա",
+   "date": "2026-12-22",
+   "title": "Թույլատրվել է վաճառել ալկոհոլ և (կամ) ծխախոտ։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=7d0f45dd-7377-4f7c-bddd-b4cb5dfcf80c",
+   "settlements": [
+    "Մալիշկա"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0204-Ա",
+   "date": "2026-12-22",
+   "title": "Գույքի հասցեն փոխվել կամ ճշտվել է։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=7d02cd69-7e65-4b15-af38-9be2a93f1aa9",
+   "settlements": [
+    "Աղավնաձոր"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0203-Ա",
+   "date": "2026-12-22",
+   "title": "Քաղաքացու օգտագործած լրացուցիչ հողի նկատմամբ ճանաչվել է նրա սեփականության իրավունքը։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=f59c12b0-ff33-4959-aeef-010b2bbdecd7",
+   "settlements": [
+    "Չիվա"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0202-Ա",
+   "date": "2026-12-22",
+   "title": "Տան կամ այլ շինության նկատմամբ ճանաչվել է քաղաքացու սեփականության իրավունքը։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=74118fbe-df14-4fbb-9c2f-13d8e711f68c",
+   "settlements": [
+    "Թառաթումբ"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0201-Ն",
+   "date": "2026-12-22",
+   "title": "Արենի համայնքի ավագանու 2026 թվականի հունվարի 16-ի N 002-Ն որոշմամբ հաստատված բյուջեում վերաբաշխում կատարելու մասին",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=08158028-a3fa-47c7-8a32-7374e0f061ea",
+   "settlements": []
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0200-Ն",
+   "date": "2026-12-22",
+   "title": "Եղեգնաձոր համայնքի 2026 թվականի տարեկան բյուջեում վերաբաշխում կատարելու մասին",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=9e752d3c-b4a7-45f6-882f-5f93f7bd6ad0",
+   "settlements": []
+  },
+  {
+   "kind": "proc",
+   "label": "Հայտարարություն",
+   "date": "2026-12-22",
+   "title": "Եղեգնաձորի համայնքապետարան ի կարիքների համար Եղեգնաձոր համայնքի սանմաքրման ծառայությունների ձեռքբերման նպատակով հայտարարված գնանշման հարցում",
+   "url": "https://armeps.am/epps/cft/listContractDocuments.do?resourceId=12712866",
+   "settlements": []
+  },
+  {
+   "kind": "proc",
+   "label": "ՀՈԱԿ/ՊՈԱԿ գնում",
+   "date": "2026-12-22",
+   "title": "ՀՀ Վայոց ձորի մարզի Հերմոնի հիմնական դպրոց ՊՈԱԿ-ի 2026թ փոփոխված գնումների պլան",
+   "url": "https://gnumner.minfin.am/website/images/original/6b0486df.pdf",
+   "settlements": [
+    "Հերմոն"
+   ]
+  }
+ ]
 }
