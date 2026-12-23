@@ -1,0 +1,50 @@
+# Joins videos that were uploaded in parts (the upload tool takes at most ~3.8 MB per file):
+# assets/video/parts/<name>.part-00, -01, … and <name>.sha256 (the expected SHA-256 of the whole file).
+# Writes assets/video/<name> after checking the checksum, then removes the parts.
+name: Join video parts
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["assets/video/parts/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Join and check
+        run: |
+          set -euo pipefail
+          cd assets/video/parts
+          shopt -s nullglob
+          for sum in *.sha256; do
+            name="${sum%.sha256}"
+            parts=( "$name".part-* )
+            if [ ${#parts[@]} -eq 0 ]; then echo "No parts for $name"; continue; fi
+            cat $(printf '%s\n' "${parts[@]}" | sort) > "/tmp/$name"
+            echo "$(tr -d ' \n' < "$sum")  /tmp/$name" | sha256sum -c -
+            mv "/tmp/$name" "../$name"
+            git rm -q -- "${parts[@]}" "$sum"
+            echo "Joined $name"
+          done
+
+      - name: Commit if anything changed
+        run: |
+          git add -A assets/video
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git commit -m "Տեսանյութ՝ մասերը միացված են"
+          git pull --rebase origin main
+          git push
