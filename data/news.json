@@ -1,4 +1,101 @@
 {
  "date": "2026-12-23",
- "items": []
+ "items": [
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0213-Ա",
+   "date": "2026-12-23",
+   "title": "Աղավնաձորում վերանշանակվել է վարչական ղեկավար՝ Արա Մաթեվոսյան։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=a59db800-983c-499e-857f-cb24e15d7900",
+   "settlements": [
+    "Աղավնաձոր"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0212-Ա",
+   "date": "2026-12-23",
+   "title": "Գնիշիկում վերանշանակվել է վարչական ղեկավար՝ Եղիսաբեթ Խաչատրյան։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=bc88a7c8-348c-489d-936b-459dff07d69e",
+   "settlements": [
+    "Գնիշիկ"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0211-Ա",
+   "date": "2026-12-23",
+   "title": "Հողի կամ շինության օգտագործման նպատակը փոխվել է։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=26df19b6-02ea-49fa-9bdd-53cf450ef121",
+   "settlements": [
+    "Եղեգիս"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0210-Ա",
+   "date": "2026-12-22",
+   "title": "Թույլատրվել է վաճառել ալկոհոլ և (կամ) ծխախոտ։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=0171ae55-551e-42d8-ac59-1af0c169bf45",
+   "settlements": [
+    "Եղեգնաձոր"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0209-Ա",
+   "date": "2026-12-22",
+   "title": "Թույլատրվել է վաճառել ալկոհոլ և (կամ) ծխախոտ։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=9c545c6a-ff6c-4457-adad-b2f5c142eebd",
+   "settlements": [
+    "Մալիշկա"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0208-Ա",
+   "date": "2026-12-22",
+   "title": "Թույլատրվել է վաճառել ալկոհոլ և (կամ) ծխախոտ։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=ec0d27fb-8965-4781-9b4e-59f1fa741110",
+   "settlements": [
+    "Գետափ"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0207-Ա",
+   "date": "2026-12-22",
+   "title": "Թույլատրվել է վաճառել ալկոհոլ և (կամ) ծխախոտ։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=83001a05-8efb-44c9-ac71-dec743913904",
+   "settlements": [
+    "Գետափ"
+   ]
+  },
+  {
+   "kind": "proc",
+   "label": "Կնքված պայմանագիր",
+   "date": "2026-12-23",
+   "title": "Եղեգնաձորի համայնքապետարան –ի կարիքների համար` վառելիքի ձեռքբերման նպատակով հայտարարված « ՎՁՄ-ԵՀ-ԳՀԱՊՁԲ-26/Վ » ծածկագրով կնքված պայմանագրի մասին տեղեկատվություն",
+   "url": "https://gnumner.minfin.am/website/images/original/4a209749.pdf",
+   "settlements": []
+  },
+  {
+   "kind": "proc",
+   "label": "Կնքված պայմանագիր",
+   "date": "2026-12-23",
+   "title": "ՀՀ Վայոց ձորի մարզի Եղեգնաձորի Հ.Հովհաննիսյանի անվան հիմնական դպրոց ՊՈԱԿ-ի կարիքների համար ՎՁՄ-Ե2ՀԴ-ԳՀԱՊՁԲ/Տ-Սնունդ-2027 ծածկագրով կազմակերպված ընթացակարգի արդյունքում կնքված պայամանգրի մասին հայտարարություն",
+   "url": "https://gnumner.minfin.am/website/images/original/0a7b67b2615a142e7b729eb11ec2e63491b9b98eef2adba6675efd883d7b2986.doc",
+   "settlements": []
+  },
+  {
+   "kind": "proc",
+   "label": "ՀՈԱԿ/ՊՈԱԿ գնում",
+   "date": "2026-12-23",
+   "title": "ՀՀ Վայոց ձորի մարզի Ելփինի միջնակարգ դպրոց ՊՈԱԿ-ի 2026թ փոփոխված գնումների պլան",
+   "url": "https://gnumner.minfin.am/website/images/original/5a4270c04292fb43a1058235a7a7d644dfde73eb104a911637422f32635158f5.pdf",
+   "settlements": [
+    "Ելփին"
+   ]
+  }
+ ]
 }
