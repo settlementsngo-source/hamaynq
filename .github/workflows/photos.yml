@@ -1,6 +1,6 @@
 # Downloads the monument photos listed in data/photos-src.json from Wikimedia Commons
 # (free licences only: CC BY, CC BY-SA, CC0, public domain) and commits
-# assets/mon/*.jpg and data/photos.json (author and licence for the credit lines).
+# assets/mon/*.jpg, assets/hero/*.jpg (wide copies) and data/photos.json (author and licence for the credit lines).
 name: Monument photos
 
 on:
@@ -33,7 +33,7 @@ jobs:
 
       - name: Commit if anything changed
         run: |
-          git add assets/mon data/photos.json
+          git add -A assets/mon assets/hero data/photos.json
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
