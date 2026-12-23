@@ -3,19 +3,22 @@
   "key": "noravank",
   "place": "Ամաղու",
   "monument": "ՎԱՆԱԿԱՆ ՀԱՄԱԼԻՐ «ՆՈՐԱՎԱՆՔ»",
-  "file": "2014 Prowincja Wajoc Dzor, Wąwóz Gnishik (Wąwóz Norawank), Widok na klasztor Norawank (06).jpg"
+  "file": "2014 Prowincja Wajoc Dzor, Wąwóz Gnishik (Wąwóz Norawank), Widok na klasztor Norawank (06).jpg",
+  "wide": true
  },
  {
   "key": "tanahat",
   "place": "Վերնաշեն",
   "monument": "ՎԱՆԱԿԱՆ ՀԱՄԱԼԻՐ. ԹԱՆԱՀԱՏԻ ՎԱՆՔԸ",
-  "file": "Tanahat monastery (35702291160).jpg"
+  "file": "Tanahat monastery (35702291160).jpg",
+  "wide": true
  },
  {
   "key": "spitakavor",
   "place": "Գլաձոր",
   "monument": "ՎԱՆԱԿԱՆ ՀԱՄԱԼԻՐ ՍՊԻՏԱԿԱՎՈՐ",
-  "file": "Monastère de Spitakavor (2).jpg"
+  "file": "Monastère de Spitakavor (2).jpg",
+  "wide": true
  },
  {
   "key": "tsaghatskar",
@@ -27,13 +30,15 @@
   "key": "smbataberd",
   "place": "Արտաբույնք",
   "monument": "ԱՄՐՈՑ ՍՄԲԱՏԱԲԵՐԴ",
-  "file": "Smbataberd 23.jpg"
+  "file": "Smbataberd 23.jpg",
+  "wide": true
  },
  {
   "key": "shativank",
   "place": "Շատին",
   "monument": "ՎԱՆԱԿԱՆ ՀԱՄԱԼԻՐ ՇԱՏԻՎԱՆՔ",
-  "file": "Shativank 5.JPG"
+  "file": "Shativank 5.JPG",
+  "wide": true
  },
  {
   "key": "hermon",
