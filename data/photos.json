@@ -9,7 +9,13 @@
   "author": "Marcin Konsek",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2014_Prowincja_Wajoc_Dzor,_W%C4%85w%C3%B3z_Gnishik_(W%C4%85w%C3%B3z_Norawank),_Widok_na_klasztor_Norawank_(06).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:2014_Prowincja_Wajoc_Dzor,_W%C4%85w%C3%B3z_Gnishik_(W%C4%85w%C3%B3z_Norawank),_Widok_na_klasztor_Norawank_(06).jpg",
+  "wide": {
+   "src": "assets/hero/noravank.jpg",
+   "src_sm": "assets/hero/noravank-960.jpg",
+   "w": 1920,
+   "h": 1282
+  }
  },
  "tanahat": {
   "place": "Վերնաշեն",
@@ -21,7 +27,13 @@
   "author": "Arian Zwegers from Brussels, Belgium",
   "license": "CC BY 2.0",
   "license_url": "https://creativecommons.org/licenses/by/2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Tanahat_monastery_(35702291160).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Tanahat_monastery_(35702291160).jpg",
+  "wide": {
+   "src": "assets/hero/tanahat.jpg",
+   "src_sm": "assets/hero/tanahat-960.jpg",
+   "w": 1920,
+   "h": 1280
+  }
  },
  "spitakavor": {
   "place": "Գլաձոր",
@@ -33,7 +45,13 @@
   "author": "Ji-Elle",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Monast%C3%A8re_de_Spitakavor_(2).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Monast%C3%A8re_de_Spitakavor_(2).jpg",
+  "wide": {
+   "src": "assets/hero/spitakavor.jpg",
+   "src_sm": "assets/hero/spitakavor-960.jpg",
+   "w": 1920,
+   "h": 1440
+  }
  },
  "tsaghatskar": {
   "place": "Արտաբույնք",
@@ -57,7 +75,13 @@
   "author": "Well-read MountainMan",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Smbataberd_23.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Smbataberd_23.jpg",
+  "wide": {
+   "src": "assets/hero/smbataberd.jpg",
+   "src_sm": "assets/hero/smbataberd-960.jpg",
+   "w": 1920,
+   "h": 1440
+  }
  },
  "shativank": {
   "place": "Շատին",
@@ -69,7 +93,13 @@
   "author": "Soghomon Matevosyan",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Shativank_5.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Shativank_5.JPG",
+  "wide": {
+   "src": "assets/hero/shativank.jpg",
+   "src_sm": "assets/hero/shativank-960.jpg",
+   "w": 1920,
+   "h": 1440
+  }
  },
  "hermon": {
   "place": "Եղեգիս",
