@@ -64,10 +64,13 @@ the data and the rules, and changes the surface:
 
 - **Background video** (home only): the NGO's own footage of Shativank, silent, 7.7 s, cut so the end flows
   into the start; the slow stretches of the montage play at double speed so the motion stays even:
-  `assets/video/shatin-loop.mp4` (1600×900, ~3.6 MB) and `shatin-loop-480.mp4` for phones (960×540, ~1.1 MB). script.js adds it after the page has loaded; there are no controls and no pause button (the
+  computers get `assets/video/shatin-loop-av1.mp4` (AV1, 1920×1080, ~5.3 MB) where the browser plays AV1,
+  otherwise `shatin-loop-1080.mp4` (H.264, 1920×1080, ~6.8 MB); phones get `shatin-loop-480.mp4` (960×540, ~1.1 MB).
+  Files over ~3.8 MB are uploaded in parts to `assets/video/parts/` with a `.sha256`; the "Join video parts"
+  workflow checks and joins them. script.js adds it after the page has loaded; there are no controls and no pause button (the
   NGO's choice). "Reduce motion" keeps the still photo; data saver or 2G keeps the photo with a slow zoom.
 - **Depth** (home hero): the picture is a layer that moves slower than the page on scroll and leans up to
-  ~3° toward the pointer on computers; the heading shifts a few pixels the other way.
+  ~2.4° toward the pointer on computers; the heading shifts a few pixels the other way.
 
 Build order after regenerating pages: `build_monuments.py` → `nav_region.py` → `page_banner.py`
 → `home.py`. A second community gets its own entry in `home.py` (name, region, hero photo, four

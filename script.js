@@ -1148,7 +1148,7 @@
 }
 
 /* Home: the picture behind the heading. After the page has loaded, a silent looping video replaces the
-   photo (a 1.1 MB version on phones). It has no sound, no controls and cannot be paused from the page.
+   photo (AV1 1920×1080 on computers that play it, H.264 otherwise; a 1.1 MB version on phones). It has no sound, no controls and cannot be paused from the page.
    With "reduce motion" the still photo stays; with data saver or a 2G connection the photo stays with a
    slow zoom. Depth: the picture moves slower than the page when scrolling and leans toward the pointer. */
 (() => {
@@ -1160,7 +1160,7 @@
   const light = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
   const phone = window.matchMedia('(max-width: 640px)').matches;
   const fine = window.matchMedia('(pointer: fine)').matches;
-  const base = phone ? 1.06 : 1.1;
+  const base = phone ? 1.06 : 1.04;
   if (light) hh.classList.add('still');
   const addVideo = () => {
     if (light || layer.querySelector('video')) return;
@@ -1169,11 +1169,16 @@
     v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
     ['muted', 'loop', 'autoplay', 'playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach((a) => v.setAttribute(a, ''));
     v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-    v.src = phone && hh.dataset.videoSm ? hh.dataset.videoSm : hh.dataset.video;
-    v.addEventListener('loadeddata', () => v.classList.add('on'), { once: true });
-    v.addEventListener('error', () => { v.remove(); hh.classList.add('still'); }, { once: true });
-    layer.appendChild(v);
     const go = () => { const p = v.play(); if (p) p.catch(() => {}); };
+    /* computers: AV1 (sharper for its size) where the browser plays it, otherwise H.264; phones: the light H.264 */
+    const av1 = !phone && hh.dataset.videoAv1 && v.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably';
+    v.src = phone && hh.dataset.videoSm ? hh.dataset.videoSm : av1 ? hh.dataset.videoAv1 : hh.dataset.video;
+    v.addEventListener('loadeddata', () => v.classList.add('on'), { once: true });
+    v.addEventListener('error', () => {
+      if (v.src.endsWith(hh.dataset.videoAv1 || '\u0000')) { v.src = hh.dataset.video; v.load(); go(); return; }
+      v.remove(); hh.classList.add('still');
+    });
+    layer.appendChild(v);
     go();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
   };
@@ -1186,7 +1191,7 @@
     const r = hh.getBoundingClientRect();
     if (r.bottom > 0) {
       const py = Math.max(0, -r.top) * (phone ? 0.25 : 0.35);
-      layer.style.transform = `translate3d(0, ${py.toFixed(1)}px, 0) rotateX(${(cy * -2.4).toFixed(2)}deg) rotateY(${(cx * 3.2).toFixed(2)}deg) scale(${base})`;
+      layer.style.transform = `translate3d(0, ${py.toFixed(1)}px, 0) rotateX(${(cy * -1.8).toFixed(2)}deg) rotateY(${(cx * 2.4).toFixed(2)}deg) scale(${base})`;
       if (fine) { hh.style.setProperty('--tx', `${(cx * -10).toFixed(1)}px`); hh.style.setProperty('--ty', `${(cy * -6).toFixed(1)}px`); }
     }
     if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) raf = requestAnimationFrame(draw);
