@@ -4508,3 +4508,32 @@ main p {
   .hh::before { background: linear-gradient(90deg, var(--navy) 0%, var(--navy) 34%, rgba(12, 34, 51, .82) 50%, rgba(12, 34, 51, .3) 80%); }
 }
 @media (max-width: 640px) { .hh-tag { background: rgba(12, 34, 51, .78); border-color: rgba(255, 255, 255, .2); } }
+
+/* Home: the picture as a layer with depth. The photo shows first; script.js adds the silent video
+   (a light one on phones), moves the layer slower than the page on scroll and leans it toward the pointer.
+   "Reduce motion" keeps the still photo; data saver keeps the photo with a slow zoom. */
+.hh-media { position: absolute; inset: 0; z-index: -2; overflow: hidden; perspective: 1200px; }
+.hh-layer { position: absolute; inset: 0; transform: scale(1.1); transform-origin: 50% 50%; will-change: transform; }
+.hh-media .hh-img, .hh-video { position: absolute; inset: 0; left: 0; z-index: auto; width: 100%; height: 100%; object-fit: cover; }
+.hh-media .hh-img { object-position: 62% 45%; }
+.hh-video { opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+.hh-video.on { opacity: 1; }
+.hh-in > .hh-tag, .hh-in > h1, .hh-in > .hh-lead { transform: translate3d(var(--tx, 0), var(--ty, 0), 0); }
+.hh.still .hh-img { animation: hh-zoom 24s ease-in-out infinite alternate; }
+@keyframes hh-zoom { from { transform: scale(1); } to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
+@media (min-width: 641px) {
+  .hh::before { background: linear-gradient(90deg, rgba(9, 25, 38, .9) 0%, rgba(9, 25, 38, .74) 36%, rgba(9, 25, 38, .2) 68%, rgba(9, 25, 38, .06) 100%); }
+}
+@media (min-width: 641px) and (max-width: 1060px) {
+  .hh::before { background: linear-gradient(90deg, rgba(9, 25, 38, .92) 0%, rgba(9, 25, 38, .8) 45%, rgba(9, 25, 38, .3) 85%); }
+}
+@media (max-width: 640px) {
+  .hh-media { position: relative; inset: auto; height: 220px; }
+  .hh-media .hh-img { object-position: 60% 40%; }
+  .hh-layer { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hh-layer { transform: none; }
+  .hh.still .hh-img { animation: none; }
+  .hh-video { transition: none; }
+}

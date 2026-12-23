@@ -41,7 +41,7 @@ Radius 4px (2px for small parts). No shadows and no glows: depth comes from the 
 ## Rules
 - Every number on the page has a public source and the source is linked on the page.
 - Polite address «Ձեր», «Ձեզ» is capitalised.
-- No scroll-triggered reveals, no tilt; the hero enters once on load; reduced motion turns it off.
+- No scroll-triggered reveals; the only tilt and parallax are in the home hero picture; reduced motion turns them off.
 
 ## Refresh, December 2026: photos, colour, cards
 The first version above read as a document, not a site, to residents. The refresh keeps the type,
@@ -61,6 +61,13 @@ the data and the rules, and changes the surface:
 - **Home** (`build/home.py`): photo hero with the village drop-down, four figures computed from the
   data with their start dates and sources, section cards, the six latest decisions as cards, four
   monument photos, a blue invitation. Long content moved to its own page («Գրեք մեզ» → Մեր մասին).
+
+- **Background video** (home only): the NGO's own footage of Shativank, silent, 7.7 s, cut so the end flows
+  into the start; the slow stretches of the montage play at double speed so the motion stays even:
+  `assets/video/shatin-loop.mp4` (1600×900, ~3.6 MB) and `shatin-loop-480.mp4` for phones (960×540, ~1.1 MB). script.js adds it after the page has loaded; there are no controls and no pause button (the
+  NGO's choice). "Reduce motion" keeps the still photo; data saver or 2G keeps the photo with a slow zoom.
+- **Depth** (home hero): the picture is a layer that moves slower than the page on scroll and leans up to
+  ~3° toward the pointer on computers; the heading shifts a few pixels the other way.
 
 Build order after regenerating pages: `build_monuments.py` → `nav_region.py` → `page_banner.py`
 → `home.py`. A second community gets its own entry in `home.py` (name, region, hero photo, four
