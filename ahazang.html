@@ -19,7 +19,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/noto-sans-armenian-armenian-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261222m">
+  <link rel="stylesheet" href="styles.css?v=20261223a">
 </head>
 <body class="page">
   <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -48,12 +48,17 @@
   <main id="main">
     <!-- /0.55 Residents' reports. With data-api on the form they are sent to the NGO's service (worker/), get a number and show in the register below;
          without it the form only composes text for the municipality's own register, which is followed on the right -->
-    <section class="band band-soft" id="report">
-      <div class="wrap">
-        <div class="head-row">
-          <h1>Հայտնեք խնդրի մասին համայնքապետարանին</h1>
+    <section class="ph" aria-labelledby="ph-title">
+      <img class="ph-img" src="assets/hero/shativank.jpg" srcset="assets/hero/shativank-960.jpg 960w, assets/hero/shativank.jpg 1920w" sizes="100vw" width="1920" height="1440" alt="" decoding="async">
+      <div class="wrap ph-in">
+          <h1 id="ph-title">Հայտնեք խնդրի մասին համայնքապետարանին</h1>
           <p class="intro"><span data-mode="official">Խնդիրը գրանցեք համայնքապետարանի պաշտոնական համակարգում։ Այնտեղ գրանցված խնդիրը երևում է հրապարակային ցանկում, և այս էջը ամեն օր ստուգում է, թե երբ է այն լուծվում։</span><span data-mode="direct" hidden>Գրեք խնդիրը այստեղ։ Ահազանգը կստանա համար, մենք այն կփոխանցենք համայնքապետարանին, իսկ ընթացքը կերևա <a href="#register">ահազանգերի ցանկում</a>։</span></p>
         </div>
+      <p class="ph-credit">Լուս.՝ Շատիվանք (Շատին), <a href="https://commons.wikimedia.org/wiki/File:Shativank_Monastic_Complex_04.jpg">Ավետիսյան91</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></p>
+    </section>
+
+    <section class="band band-soft" id="report">
+      <div class="wrap">
         <div class="rp-grid">
           <form class="rp-form" id="rp-form" data-ui data-api="https://hamaynq-ahazang.settlementsngo.workers.dev" novalidate>
             <p class="rp-step"><b>1</b>Կազմեք ահազանգը</p>
@@ -185,6 +190,6 @@
     </div>
   </footer>
   <script src="data/site.js"></script>
-  <script src="script.js?v=20261222m"></script>
+  <script src="script.js?v=20261223a"></script>
 </body>
 </html>

@@ -987,21 +987,36 @@
     if (latest) {
       const all = decisions.map((d) => ({ ...d, who: 'Ավագանի' })).concat((D.head || []).map((d) => ({ ...d, who: 'Ղեկավար' })))
         .sort((a, b) => b.date.localeCompare(a.date) || b.no.localeCompare(a.no, 'hy', { numeric: true }));
-      latest.innerHTML = `<div class="app-bar"><span>Վերջին որոշումները <b>/ ավագանի և ղեկավար</b></span><span>Թարմացվել է՝ ${stamp(D.updated || todayIso)}</span></div>`
-        + '<ul class="rows">' + all.slice(0, 6).map((d) => `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code>`
-          + `<span><b>${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>${esc(d.plain || d.title)}</span>`
-          + `<time datetime="${d.date}">${dm(d.date)}</time></a></li>`).join('') + '</ul>'
-        + '<p class="latest-more"><a href="avagani.html">Ավագանու բոլոր որոշումները</a><a href="ghekavar.html">Ղեկավարի բոլոր որոշումները</a></p>';
+      if (latest.dataset.mode === 'cards') {
+        /* home page: cards, the update time beside the heading */
+        if ($('latest-stamp')) $('latest-stamp').textContent = `Թարմացվել է՝ ${stamp(D.updated || todayIso)}`;
+        latest.innerHTML = all.slice(0, 6).map((d) => `<li><a class="dec" href="${esc(d.url)}">`
+          + `<span class="dec-top"><span class="pill ${d.who === 'Ավագանի' ? 'pill-council' : 'pill-head'}">${d.who}</span><time datetime="${d.date}">${day(d.date)}</time></span>`
+          + `<b class="dec-place">${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>`
+          + `<span class="dec-text">${esc(d.plain || d.title)}</span><span class="dec-no">Որոշում № ${esc(d.no)}</span></a></li>`).join('');
+      } else {
+        latest.innerHTML = `<div class="app-bar"><span>Վերջին որոշումները <b>/ ավագանի և ղեկավար</b></span><span>Թարմացվել է՝ ${stamp(D.updated || todayIso)}</span></div>`
+          + '<ul class="rows">' + all.slice(0, 6).map((d) => `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code>`
+            + `<span><b>${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>${esc(d.plain || d.title)}</span>`
+            + `<time datetime="${d.date}">${dm(d.date)}</time></a></li>`).join('') + '</ul>'
+          + '<p class="latest-more"><a href="avagani.html">Ավագանու բոլոր որոշումները</a><a href="ghekavar.html">Ղեկավարի բոլոր որոշումները</a></p>';
+      }
     }
 
     /* Hero summary */
     const named = new Set(decisions.flatMap((d) => d.settlements || []));
+    const from = (list) => { const ds = list.map((x) => x.date).filter(Boolean).sort(); return ds.length ? day(ds[0]) + '-ից' : ''; };
     const first = (D.sessions || []).map((x) => x.date).concat(decisions.map((d) => d.date)).sort();
     const vals = {
       dec: decisions.length,
       ses: (D.sessions || []).length,
       named: named.size,
       proc: procurement.filter((p) => p.buyer === 'community').length,
+      head: (D.head || []).length,
+      sett: S.length,
+      decFrom: from(decisions),
+      headFrom: from(D.head || []),
+      procFrom: from(procurement.filter((p) => p.buyer === 'community')),
       range: first.length ? `${dm(first[0])}–${day(first[first.length - 1])}` : ''
     };
     document.querySelectorAll('[data-k]').forEach((el) => {
@@ -1063,6 +1078,17 @@
       if (!picker) return;
       const my = myVillage();
       const fresh = my ? newSet(my).size : 0;
+      if (picker.dataset.mode === 'select') {
+        /* home page: one drop-down list grouped by the former communities */
+        picker.innerHTML = (my ? `<p class="hh-my">Ձեր գյուղը՝ <b>${esc(my)}</b>${fresh ? ` <em class="new">${fresh} նոր</em>` : ''} <button type="button" class="linkish" data-pick="${esc(my)}">Բացել քարտը</button></p>` : '')
+          + '<label class="hh-pick-label" for="pk-select">Ընտրեք Ձեր գյուղը</label><div class="hh-pick-row">'
+          + '<select id="pk-select" name="village"><option value="">32 բնակավայրից մեկը…</option>'
+          + GORDER.map((g) => `<optgroup label="${GROUPS[g]} համայնք">${S.filter((x) => x.group === g).sort(pinFirst)
+            .map((x) => `<option value="${esc(x.name)}"${x.name === my ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')
+          + '</select><button class="btn btn-dark" type="submit">Բացել</button></div>'
+          + '<p class="hh-pick-note">Ընտրությունը պահվում է միայն այս սարքում։ Հաջորդ անգամ նոր որոշումները կնշվեն «Նոր»։</p>';
+        return;
+      }
       picker.innerHTML = (my ? `<div class="pk-my"><p>Ձեր գյուղը՝ <b>${esc(my)}</b>${fresh ? ` <em class="new">${fresh} նոր</em>` : ''}</p><button type="button" class="btn btn-line-dark btn-sm" data-pick="${esc(my)}">Բացել քարտը</button></div>` : '')
         + GORDER.map((g) => `<div class="pk-group"><p class="app-label">${GROUPS[g]} համայնք</p><div class="pk-btns">${S.filter((x) => x.group === g).sort(pinFirst)
           .map((x) => `<button type="button" class="pk-btn${x.name === my ? ' is-my' : ''}" data-pick="${esc(x.name)}"${x.name === my ? ' aria-current="true"' : ''}>${esc(x.name)}</button>`).join('')}</div></div>`).join('')
@@ -1074,6 +1100,13 @@
       setMy(b.dataset.pick);
       pick(b.dataset.pick, { scroll: true, hash: true, user: true });
       drawPicker();
+    });
+    if (picker && picker.tagName === 'FORM') picker.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sel = picker.querySelector('select');
+      if (!sel || !sel.value) { if (sel) sel.focus(); return; }
+      setMy(sel.value);
+      pick(sel.value, { user: true });
     });
 
     const fromHash = (first) => {

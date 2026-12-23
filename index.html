@@ -7,6 +7,7 @@
   <meta name="description" content="Անկախ դիտարկում. ինչ է որոշում և անում համայնքապետարանը համայնքի յուրաքանչյուր բնակավայրի համար։ Առաջին փորձնական համայնքը՝ Եղեգնաձոր, 32 բնակավայր։">
   <link rel="canonical" href="https://hamaynq.am/">
   <meta name="theme-color" content="#ffffff">
+  <link rel="preload" as="image" href="assets/photos/shativank-hero.jpg" imagesrcset="assets/photos/shativank-hero-800.jpg 800w, assets/photos/shativank-hero.jpg 1179w" imagesizes="(min-width: 641px) 74vw, 100vw">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="hy_AM">
   <meta property="og:site_name" content="«Բնակավայրերի համաչափ զարգացում» ՀԿ">
@@ -19,7 +20,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/noto-sans-armenian-armenian-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261222m">
+  <link rel="stylesheet" href="styles.css?v=20261223a">
   <script>/* a settlement address such as hamaynq.am/#getap (printed QR codes) opens its card */(function(){var m={"yeghegnadzor":"yeghegnadzor","Եղեգնաձոր":"yeghegnadzor","malishka":"malishka","Մալիշկա":"malishka","gladzor":"gladzor","Գլաձոր":"gladzor","getap":"getap","Գետափ":"getap","vernashen":"vernashen","Վերնաշեն":"vernashen","areni":"areni","Արենի":"areni","agarakadzor":"agarakadzor","Ագարակաձոր":"agarakadzor","aghavnadzor":"aghavnadzor","Աղավնաձոր":"aghavnadzor","arpi":"arpi","Արփի":"arpi","gnishik":"gnishik","Գնիշիկ":"gnishik","yelpin":"yelpin","Ելփին":"yelpin","khachik":"khachik","Խաչիկ":"khachik","chiva":"chiva","Չիվա":"chiva","rind":"rind","Ռինդ":"rind","mozrov":"mozrov","Մոզրով":"mozrov","amaghu":"amaghu","Ամաղու":"amaghu","shatin":"shatin","Շատին":"shatin","artabuynk":"artabuynk","Արտաբույնք":"artabuynk","horbategh":"horbategh","Հորբատեղ":"horbategh","yeghegis":"yeghegis","Եղեգիս":"yeghegis","hermon":"hermon","Հերմոն":"hermon","goghtanik":"goghtanik","Գողթանիկ":"goghtanik","vardahovit":"vardahovit","Վարդահովիտ":"vardahovit","hors":"hors","Հորս":"hors","salli":"salli","Սալլի":"salli","karaglukh":"karaglukh","Քարագլուխ":"karaglukh","taratumb":"taratumb","Թառաթումբ":"taratumb","aghnjadzor":"aghnjadzor","Աղնջաձոր":"aghnjadzor","arates":"arates","Արատես":"arates","getikvank":"getikvank","Գետիկվանք":"getikvank","kalasar":"kalasar","Կալասար":"kalasar","sevazhayr":"sevazhayr","Սևաժայռ":"sevazhayr"},h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var s=m[h]||m[h.toLowerCase()];if(s)location.replace("bnakavayrer.html#"+s);})();</script>
 </head>
 <body>
@@ -46,76 +47,84 @@
     </div>
   </header>
 
-  <main id="main">
-    <!-- /0.0 Hero: the claim, one hard fact, the platform's own screen -->
-    <section class="hero" data-enter>
-      <div class="wrap hero-grid">
-        <div class="hero-copy hero-text">
-          <p class="marker">Փորձնական համայնք՝ Եղեգնաձոր</p>
-          <h1>Համայնքապետարանի աշխատանքը՝ բնակավայր առ բնակավայր</h1>
-          <p class="lead">Մենք անկախ հետևում ենք, թե համայնքապետարանն ինչ է որոշում և ինչ է անում համայնքի յուրաքանչյուր բնակավայրի համար։ Եղեգնաձորի նոր ավագանին <span data-k="dec">25</span> որոշում է ընդունել. դրանց վերնագրերում նշված է 32 բնակավայրից <span data-k="named">6</span>‑ը։</p>
-          <div class="actions">
-            <a class="btn btn-dark" href="ahazang.html">Հայտնել խնդրի մասին</a>
-            <a class="btn btn-line" href="bnakavayrer.html">Համայնքի քարտեզը</a>
-          </div>
-        </div>
-
-        <figure data-ui class="app hero-app pk" aria-labelledby="pk-title">
-          <div class="app-bar"><span id="pk-title">Ընտրեք Ձեր գյուղը <b>/ 32 բնակավայր</b></span><span>Եղեգնաձոր համայնք</span></div>
-          <div class="app-body" id="picker"><div class="pk-group"><p class="app-label">Նախկին Եղեգիս համայնք</p><div class="pk-btns"><button type="button" class="pk-btn" data-pick="Շատին">Շատին</button><button type="button" class="pk-btn" data-pick="Աղնջաձոր">Աղնջաձոր</button><button type="button" class="pk-btn" data-pick="Արատես">Արատես</button><button type="button" class="pk-btn" data-pick="Արտաբույնք">Արտաբույնք</button><button type="button" class="pk-btn" data-pick="Գետիկվանք">Գետիկվանք</button><button type="button" class="pk-btn" data-pick="Գողթանիկ">Գողթանիկ</button><button type="button" class="pk-btn" data-pick="Եղեգիս">Եղեգիս</button><button type="button" class="pk-btn" data-pick="Թառաթումբ">Թառաթումբ</button><button type="button" class="pk-btn" data-pick="Կալասար">Կալասար</button><button type="button" class="pk-btn" data-pick="Հերմոն">Հերմոն</button><button type="button" class="pk-btn" data-pick="Հորբատեղ">Հորբատեղ</button><button type="button" class="pk-btn" data-pick="Հորս">Հորս</button><button type="button" class="pk-btn" data-pick="Սալլի">Սալլի</button><button type="button" class="pk-btn" data-pick="Սևաժայռ">Սևաժայռ</button><button type="button" class="pk-btn" data-pick="Վարդահովիտ">Վարդահովիտ</button><button type="button" class="pk-btn" data-pick="Քարագլուխ">Քարագլուխ</button></div></div><div class="pk-group"><p class="app-label">Նախկին Եղեգնաձոր համայնք</p><div class="pk-btns"><button type="button" class="pk-btn" data-pick="Գետափ">Գետափ</button><button type="button" class="pk-btn" data-pick="Գլաձոր">Գլաձոր</button><button type="button" class="pk-btn" data-pick="Եղեգնաձոր">Եղեգնաձոր</button><button type="button" class="pk-btn" data-pick="Մալիշկա">Մալիշկա</button><button type="button" class="pk-btn" data-pick="Վերնաշեն">Վերնաշեն</button></div></div><div class="pk-group"><p class="app-label">Նախկին Արենի համայնք</p><div class="pk-btns"><button type="button" class="pk-btn" data-pick="Ագարակաձոր">Ագարակաձոր</button><button type="button" class="pk-btn" data-pick="Աղավնաձոր">Աղավնաձոր</button><button type="button" class="pk-btn" data-pick="Ամաղու">Ամաղու</button><button type="button" class="pk-btn" data-pick="Արենի">Արենի</button><button type="button" class="pk-btn" data-pick="Արփի">Արփի</button><button type="button" class="pk-btn" data-pick="Գնիշիկ">Գնիշիկ</button><button type="button" class="pk-btn" data-pick="Ելփին">Ելփին</button><button type="button" class="pk-btn" data-pick="Խաչիկ">Խաչիկ</button><button type="button" class="pk-btn" data-pick="Մոզրով">Մոզրով</button><button type="button" class="pk-btn" data-pick="Չիվա">Չիվա</button><button type="button" class="pk-btn" data-pick="Ռինդ">Ռինդ</button></div></div><p class="pk-note">Ձեր ընտրությունը պահվում է միայն այս սարքում։ Հաջորդ անգամ կայքը կբացվի Ձեր գյուղով, և նոր որոշումները կնշվեն «Նոր»։</p><!--/picker--></div>
-        </figure>
-      </div>
-    </section>
-
-    <!-- /0.1 What the site holds: one page per part, with the latest decisions beside it -->
-    <section class="band band-soft" id="platform">
-      <div class="wrap split">
-        <div>
-          <h2>Ինչ կգտնեք կայքում</h2>
-          <p class="intro">Ամեն փաստաթուղթ կապվում է կոնկրետ բնակավայրի հետ։ Յուրաքանչյուր բաժին առանձին էջ է, և կողքին նշված է, թե որն արդեն գործում է։</p>
-          <ol class="index index-links">
-            <li><div><h3><a href="bnakavayrer.html">Բնակավայրեր</a></h3><p>Համայնքի քարտեզը և 32 բնակավայրերի քարտերը՝ որոշումներով, գնումներով, ահազանգերով և հեռավորությամբ կենտրոնից։</p></div><span class="state live">Գործում է</span><span class="num">/0.1</span></li>
-            <li><div><h3><a href="avagani.html">Ավագանի</a></h3><p>Նիստերը և որոշումները ամիս առ ամիս, հաջորդ նիստի օրը և բաց հայտարարությունները։</p></div><span class="state live">Գործում է</span><span class="num">/0.2</span></li>
-            <li><div><h3><a href="ghekavar.html">Համայնքի ղեկավար</a></h3><p>Ղեկավարի ամենօրյա որոշումները՝ ըստ բնակավայրերի և ոլորտների, և բնակավայրերի վարչական ղեկավարները։</p></div><span class="state live">Գործում է</span><span class="num">/0.3</span></li>
-            <li><div><h3><a href="gnumner.html">Գնումներ և բյուջե</a></h3><p>Գնումների հայտարարությունները և համայնքային գույքի աճուրդները։ Բյուջեն՝ 2027 թ. բյուջեի հրապարակումից հետո։</p></div><span class="state part">Մասամբ գործում է</span><span class="num">/0.4</span></li>
-            <li><div><h3><a href="ahazang.html">Ահազանգ</a></h3><p>Հայտնեք խնդրի մասին համայնքապետարանին պաշտոնական ուղիով և հետևեք, թե որքան արագ է այն լուծվում։</p></div><span class="state live">Գործում է</span><span class="num">/0.5</span></li>
-            <li><div><h3><a href="hushardzanner.html">Հուշարձաններ</a></h3><p>Համայնքի 190 պատմամշակութային հուշարձանը՝ Նորավանքից և Թանահատից մինչև գյուղերի խաչքարերը, ըստ պետական ցուցակի։</p></div><span class="state live">Գործում է</span><span class="num">/0.6</span></li>
-            <li><div><h3>Դաշտային ստուգում</h3><p>Կամավորների լուսանկարներ՝ ամսաթվով և տեղորոշմամբ։ <a href="mer-masin.html">Ինչպես ենք աշխատում</a></p></div><span class="state">Պլանավորված</span><span class="num">/0.7</span></li>
-          </ol>
-        </div>
-
-        <figure data-ui class="app latest" id="latest" aria-label="Վերջին որոշումները"><div class="app-bar"><span>Վերջին որոշումները <b>/ ավագանի և ղեկավար</b></span><span>Թարմացվել է՝ 22.12.2026</span></div><ul class="rows"><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=312bc129-d8b1-4063-b941-dc4fc0b6afc1"><code>0199-Ա</code><span><b>Հորբատեղ</b>Գյուղատնտեսական հողի մի մասն առանձնացվել է որպես առանձին հողամաս։</span><time datetime="2026-12-21">21.12</time></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=4b4941ee-47d4-4613-9b10-e838ef88978b"><code>0198-Ա</code><span><b>Հորբատեղ</b>Գյուղատնտեսական հողի մի մասն առանձնացվել է որպես առանձին հողամաս։</span><time datetime="2026-12-21">21.12</time></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=2bb5a278-fb4a-4da0-96fb-94df7fca9dcd"><code>0197-Ա</code><span><b>Ամբողջ համայնքը</b>Վարչական պատասխանատվության ենթարկելու մասին</span><time datetime="2026-12-21">21.12</time></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=49d8fe48-b471-42ec-8493-0fca4ef64d6a"><code>0196-Ա</code><span><b>Մալիշկա</b>Տանը, հողամասին կամ այլ գույքին պաշտոնական հասցե է տրվել։</span><time datetime="2026-12-18">18.12</time></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=3d341510-cc0a-4329-94fb-3344141e81b7"><code>0195-Ա</code><span><b>Ամբողջ համայնքը</b>Փոփոխվել կամ լրացվել է ավելի վաղ ընդունված որոշում։</span><time datetime="2026-12-18">18.12</time></a></li><li><a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=13f1b7fa-42c4-464c-89ca-855b3a9f0a15"><code>0194-Ա</code><span><b>Ամբողջ համայնքը</b>Փոփոխվել կամ լրացվել է ավելի վաղ ընդունված որոշում։</span><time datetime="2026-12-17">17.12</time></a></li></ul><p class="latest-more"><a href="avagani.html">Ավագանու բոլոր որոշումները</a><a href="ghekavar.html">Ղեկավարի բոլոր որոշումները</a></p><!--/latest--></figure>
-      </div>
-    </section>
-
-    <!-- /0.5 Closing split: light invitation, dark form -->
-    <section class="close" id="join">
-      <div class="wrap close-grid">
-        <div class="close-light">
-          <h2>Միացեք համայնքի դիտարկմանը</h2>
-          <p class="intro">Ամեն բնակավայրում պետք է մեկ մարդ, ով գիտի, թե ինչ է կատարվում տեղում։</p>
-          <ol class="index index-tight">
-            <li><div><h3>Կամավոր Ձեր բնակավայրում</h3><p>Լուսանկարներ և կարճ դիտարկումներ՝ ամիսը մեկ անգամ։</p></div><span class="num">/0.1</span></li>
-            <li><div><h3>Լրագրող կամ հետազոտող</h3><p>Տվյալներ և աղբյուրներ Ձեր նյութերի համար։</p></div><span class="num">/0.2</span></li>
-            <li><div><h3>Համայնքի ներկայացուցիչ</h3><p>Պարզաբանումներ և համագործակցություն։</p></div><span class="num">/0.3</span></li>
-          </ol>
-        </div>
-        <div class="close-dark">
-        <form class="form" id="contactForm" novalidate>
-          <h3>Գրեք մեզ</h3>
-          <label for="f-name">Անուն, ազգանուն</label>
-          <input id="f-name" name="name" type="text" autocomplete="name" required>
-          <label for="f-email">Էլ․ փոստ</label>
-          <input id="f-email" name="email" type="email" autocomplete="email" required>
-          <label for="f-village">Ձեր բնակավայրը</label>
-          <input id="f-village" name="village" type="text" placeholder="Օրինակ՝ Շատին">
-          <label for="f-topic">Ինչի՞ շուրջ եք գրում</label>
-          <select id="f-topic" name="topic"><option>Կամավոր դառնալ</option><option>Համագործակցություն</option><option>Բնակավայրի խնդիր</option><option>Տվյալների հարցում</option><option>Այլ հարց</option></select>
-          <label for="f-msg">Հաղորդագրություն</label>
-          <textarea id="f-msg" name="message" rows="3"></textarea>
-          <button class="btn btn-line" type="submit">Պատրաստել նամակը</button>
-          <p class="form-note" id="form-note" role="status">Կբացվի Ձեր էլ. փոստը՝ պատրաստի նամակով <a href="mailto:settlementsngo@gmail.com">settlementsngo@gmail.com</a> հասցեին։ Ձևն ինքը ոչինչ չի պահում։</p>
+  <main id="main" class="home">
+    <!-- Hero: photo, the claim, the village picker (build/home.py) -->
+    <section class="hh" aria-labelledby="hh-title">
+      <img class="hh-img" src="assets/photos/shativank-hero.jpg" srcset="assets/photos/shativank-hero-800.jpg 800w, assets/photos/shativank-hero.jpg 1179w" sizes="(min-width: 641px) 74vw, 100vw" width="1179" height="867" alt="" fetchpriority="high" decoding="async">
+      <div class="wrap hh-in">
+        <p class="hh-tag"><i aria-hidden="true"></i>Փորձնական համայնք՝ Եղեգնաձոր</p>
+        <h1 id="hh-title">Համայնքապետարանի աշխատանքը՝ բնակավայր առ բնակավայր</h1>
+        <p class="hh-lead">Անկախ հետևում ենք, թե համայնքապետարանն ինչ է որոշում և ինչ է անում Ձեր գյուղի համար։ Ամեն որոշում՝ պարզ լեզվով և աղբյուրի հղումով։</p>
+        <form class="hh-pick" id="picker" data-mode="select" action="bnakavayrer.html">
+          <label class="hh-pick-label" for="pk-select">Ընտրեք Ձեր գյուղը</label>
+          <div class="hh-pick-row"><a class="btn btn-dark" href="bnakavayrer.html">Բացել բնակավայրերի ցանկը</a></div>
         </form>
+        <p class="hh-alt"><a class="btn btn-ghost" href="ahazang.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>Հայտնել խնդրի մասին</a></p>
+      </div>
+    </section>
+
+    <!-- Figures from the sources, each with its start date -->
+    <section class="stats-band" aria-label="Թվերով">
+      <div class="wrap">
+        <ul class="stats">
+          <li><b data-k="sett">32</b><span>բնակավայր մեկ համայնքում</span><small>Վայոց ձորի մարզ</small></li>
+          <li><b data-k="dec">25</b><span>ավագանու որոշում</span><small data-k="decFrom">11.11.2026-ից</small></li>
+          <li><b data-k="head">205</b><span>ղեկավարի որոշում</span><small data-k="headFrom">14.11.2026-ից</small></li>
+          <li><b data-k="proc">53</b><span>համայնքի գնման հայտարարություն</span><small data-k="procFrom">13.11.2026-ից</small></li>
+        </ul>
+        <p class="stats-src">Աղբյուրներ՝ <a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?nt=1&amp;dt=CouncilorDecision">yeghegnadzor.am</a>, <a href="https://gnumner.minfin.am/">gnumner.minfin.am</a>։ Լուսանկարում՝ Շատիվանքը (Շատին)։</p>
+      </div>
+    </section>
+
+    <!-- Sections of the site as cards -->
+    <section class="sec" id="platform" aria-labelledby="platform-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><h2 id="platform-title">Ինչ կգտնեք կայքում</h2><p class="intro">Ամեն փաստաթուղթ կապվում է կոնկրետ բնակավայրի հետ։</p></div>
+        </div>
+        <ul class="cards"><li><a class="card" href="bnakavayrer.html"><span class="card-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="card-body"><h3>Բնակավայրեր</h3><p>Համայնքի քարտեզը և 32 բնակավայրի քարտերը՝ որոշումներով, գնումներով և հուշարձաններով։</p></span><span class="card-go"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li><li><a class="card" href="avagani.html"><span class="card-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8h18l-9-5zM4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M3 21h18"/></svg></span><span class="card-body"><h3>Ավագանի</h3><p>Նիստերը և որոշումները ամիս առ ամիս, հաջորդ նիստի օրը։</p></span><span class="card-go"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li><li><a class="card" href="ghekavar.html"><span class="card-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-3.9 4.4-6 8-6s6.6 2.1 8 6"/></svg></span><span class="card-body"><h3>Համայնքի ղեկավար</h3><p>Ղեկավարի ամենօրյա որոշումները՝ ըստ բնակավայրերի, և վարչական ղեկավարները։</p></span><span class="card-go"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li><li><a class="card" href="gnumner.html"><span class="card-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="card-body"><h3>Գնումներ և աճուրդներ</h3><p>Համայնքապետարանի գնումները և գույքի աճուրդները։ Բյուջեն՝ հրապարակումից հետո։</p></span><span class="card-go"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li><li><a class="card c-copper" href="ahazang.html"><span class="card-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><span class="card-body"><h3>Ահազանգ</h3><p>Հայտնեք խնդրի մասին և հետևեք, թե որքան արագ է այն լուծվում։</p></span><span class="card-go"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li><li><a class="card c-copper" href="hushardzanner.html"><span class="card-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M10 4h4M6 21V11l6-4.5L18 11v10M3.5 21h17M10 21v-4a2 2 0 0 1 4 0v4"/></svg></span><span class="card-body"><h3>Հուշարձաններ</h3><p>Համայնքի 190 պատմամշակութային հուշարձանը՝ Նորավանքից մինչև գյուղերի խաչքարերը։</p></span><span class="card-go"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li></ul>
+      </div>
+    </section>
+
+    <!-- Latest decisions of the council and the head (script.js redraws them from data/site.js) -->
+    <section class="sec sec-soft" aria-labelledby="latest-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><h2 id="latest-title">Վերջին որոշումները</h2><p class="intro" id="latest-stamp">Թարմացվել է՝ 23.12.2026, 09:05</p></div>
+          <p class="sec-links"><a href="avagani.html">Ավագանու որոշումները</a><a href="ghekavar.html">Ղեկավարի որոշումները</a></p>
+        </div>
+        <ul class="dec-grid" id="latest" data-mode="cards"><li><a class="dec" href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=599a87c9-fa81-4a19-9e3e-a9d1151b3f17"><span class="dec-top"><span class="pill pill-head">Ղեկավար</span><time datetime="2026-12-22">22.12.2026</time></span><b class="dec-place">Գետափ</b><span class="dec-text">Թույլատրվել է վաճառել ալկոհոլ և (կամ) ծխախոտ։</span><span class="dec-no">Որոշում № 0206-Ա</span></a></li><li><a class="dec" href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=7d0f45dd-7377-4f7c-bddd-b4cb5dfcf80c"><span class="dec-top"><span class="pill pill-head">Ղեկավար</span><time datetime="2026-12-22">22.12.2026</time></span><b class="dec-place">Մալիշկա</b><span class="dec-text">Թույլատրվել է վաճառել ալկոհոլ և (կամ) ծխախոտ։</span><span class="dec-no">Որոշում № 0205-Ա</span></a></li><li><a class="dec" href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=7d02cd69-7e65-4b15-af38-9be2a93f1aa9"><span class="dec-top"><span class="pill pill-head">Ղեկավար</span><time datetime="2026-12-22">22.12.2026</time></span><b class="dec-place">Աղավնաձոր</b><span class="dec-text">Գույքի հասցեն փոխվել կամ ճշտվել է։</span><span class="dec-no">Որոշում № 0204-Ա</span></a></li><li><a class="dec" href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=f59c12b0-ff33-4959-aeef-010b2bbdecd7"><span class="dec-top"><span class="pill pill-head">Ղեկավար</span><time datetime="2026-12-22">22.12.2026</time></span><b class="dec-place">Չիվա</b><span class="dec-text">Քաղաքացու օգտագործած լրացուցիչ հողի նկատմամբ ճանաչվել է նրա սեփականության իրավունքը։</span><span class="dec-no">Որոշում № 0203-Ա</span></a></li><li><a class="dec" href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=74118fbe-df14-4fbb-9c2f-13d8e711f68c"><span class="dec-top"><span class="pill pill-head">Ղեկավար</span><time datetime="2026-12-22">22.12.2026</time></span><b class="dec-place">Թառաթումբ</b><span class="dec-text">Տան կամ այլ շինության նկատմամբ ճանաչվել է քաղաքացու սեփականության իրավունքը։</span><span class="dec-no">Որոշում № 0202-Ա</span></a></li><li><a class="dec" href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&amp;g=08158028-a3fa-47c7-8a32-7374e0f061ea"><span class="dec-top"><span class="pill pill-head">Ղեկավար</span><time datetime="2026-12-22">22.12.2026</time></span><b class="dec-place">Ամբողջ համայնքը</b><span class="dec-text">Արենի համայնքի ավագանու 2026 թվականի հունվարի 16-ի N 002-Ն որոշմամբ հաստատված բյուջեում վերաբաշխում կատարելու մասին</span><span class="dec-no">Որոշում № 0201-Ն</span></a></li></ul>
+      </div>
+    </section>
+
+    <!-- Monuments, with photo credits -->
+    <section class="sec" aria-labelledby="mon-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><h2 id="mon-title">Համայնքի հուշարձանները</h2><p class="intro">190 պատմամշակութային հուշարձան՝ ըստ պետական ցուցակի, յուրաքանչյուրն իր բնակավայրի քարտում։</p></div>
+          <p class="sec-links"><a href="hushardzanner.html">Բոլոր հուշարձանները</a></p>
+        </div>
+        <ul class="mon-grid"><li><figure class="mon"><a href="hushardzanner.html?place=Ամաղու#list"><img src="assets/mon/noravank.jpg" width="800" height="534" alt="Նորավանք" loading="lazy" decoding="async"><span class="mon-name">Նորավանք</span><span class="mon-place">Ամաղու</span></a><figcaption>Լուս.՝ <a href="https://commons.wikimedia.org/wiki/File:2014_Prowincja_Wajoc_Dzor,_W%C4%85w%C3%B3z_Gnishik_(W%C4%85w%C3%B3z_Norawank),_Widok_na_klasztor_Norawank_(06).jpg">Marcin Konsek</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></figcaption></figure></li><li><figure class="mon"><a href="hushardzanner.html?place=Վերնաշեն#list"><img src="assets/mon/tanahat.jpg" width="800" height="533" alt="Թանահատի վանք" loading="lazy" decoding="async"><span class="mon-name">Թանահատի վանք</span><span class="mon-place">Վերնաշեն</span></a><figcaption>Լուս.՝ <a href="https://commons.wikimedia.org/wiki/File:Tanahat_monastery_(35702291160).jpg">Arian Zwegers from Brussels, Belgium</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></figcaption></figure></li><li><figure class="mon"><a href="hushardzanner.html?place=Արտաբույնք#list"><img src="assets/mon/smbataberd.jpg" width="800" height="600" alt="Սմբատաբերդ" loading="lazy" decoding="async"><span class="mon-name">Սմբատաբերդ</span><span class="mon-place">Արտաբույնք</span></a><figcaption>Լուս.՝ <a href="https://commons.wikimedia.org/wiki/File:Smbataberd_23.jpg">Well-read MountainMan</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></figcaption></figure></li><li><figure class="mon"><a href="hushardzanner.html?place=Գլաձոր#list"><img src="assets/mon/spitakavor.jpg" width="800" height="600" alt="Սպիտակավոր" loading="lazy" decoding="async"><span class="mon-name">Սպիտակավոր</span><span class="mon-place">Գլաձոր</span></a><figcaption>Լուս.՝ <a href="https://commons.wikimedia.org/wiki/File:Monast%C3%A8re_de_Spitakavor_(2).jpg">Ji-Elle</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></figcaption></figure></li></ul>
+      </div>
+    </section>
+
+    <!-- Invitation -->
+    <section class="sec sec-cta" id="join" aria-labelledby="join-title">
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <h2 id="join-title">Միացեք համայնքի դիտարկմանը</h2>
+            <p>Ամեն բնակավայրում պետք է մեկ մարդ, ով գիտի, թե ինչ է կատարվում տեղում։</p>
+            <ul class="cta-list">
+              <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Կամավոր Ձեր բնակավայրում</li>
+              <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Լրագրող կամ հետազոտող</li>
+              <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Համայնքի ներկայացուցիչ</li>
+            </ul>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-white" href="ahazang.html#subscribe">Նորությունները Telegram-ով</a>
+            <a class="btn btn-ghost" href="mer-masin.html#join">Գրեք մեզ</a>
+          </div>
         </div>
       </div>
     </section>
@@ -139,6 +148,6 @@
     </div>
   </footer>
   <script src="data/site.js"></script>
-  <script src="script.js?v=20261222m"></script>
+  <script src="script.js?v=20261223a"></script>
 </body>
 </html>

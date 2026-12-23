@@ -42,3 +42,26 @@ Radius 4px (2px for small parts). No shadows and no glows: depth comes from the 
 - Every number on the page has a public source and the source is linked on the page.
 - Polite address «Ձեր», «Ձեզ» is capitalised.
 - No scroll-triggered reveals, no tilt; the hero enters once on load; reduced motion turns it off.
+
+## Refresh, December 2026: photos, colour, cards
+The first version above read as a document, not a site, to residents. The refresh keeps the type,
+the data and the rules, and changes the surface:
+
+- **Photos.** Every page opens on a wide photo of a monument of the community (Wikimedia Commons,
+  free licences only, fetched by `scripts/fetch_photos.py` from `data/photos-src.json`; entries with
+  `"wide": true` get `assets/hero/<key>.jpg` 1920 px and `-960.jpg`). Each photo carries its credit
+  line (author, licence, links) on the page where it is shown.
+- **Colour from the logo.** `--brand` #025b97 (buttons, links, figures), `--copper` #dc8a4c /
+  `--copper-ink` #9e4a0c (action and culture: Ահազանգ, Հուշարձաններ, the head's decisions),
+  `--navy` #0c2233 behind photos, `--soft-blue` #f4f7fa bands. The green marker stays for "named in a
+  decision" on the map and tiles.
+- **Cards.** Radius 14px, 1px `--line` border, a soft shadow on panels and on hover. The former dark
+  platform frames (`.app`, `.band-dark`, `.close-dark`) are light cards: their colour variables are
+  redefined in place, so the components keep working unchanged.
+- **Home** (`build/home.py`): photo hero with the village drop-down, four figures computed from the
+  data with their start dates and sources, section cards, the six latest decisions as cards, four
+  monument photos, a blue invitation. Long content moved to its own page («Գրեք մեզ» → Մեր մասին).
+
+Build order after regenerating pages: `build_monuments.py` → `nav_region.py` → `page_banner.py`
+→ `home.py`. A second community gets its own entry in `home.py` (name, region, hero photo, four
+monuments) and its own data, so its home page has the same shape.
