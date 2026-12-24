@@ -53,7 +53,7 @@ def section(name, items, link):
     if len(items) > PER_PLACE:
         lines.append(f"…և ևս {len(items) - PER_PLACE}-ը")
     if link:
-        lines.append(f"Գյուղի էջը՝ {html.escape(link)}" if name != WHOLE else f"Կայքը՝ {html.escape(link)}")
+        lines.append(f"Բնակավայրի էջը՝ {html.escape(link)}" if name != WHOLE else f"Կայքը՝ {html.escape(link)}")
     return "\n".join(lines)
 
 
