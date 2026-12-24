@@ -4450,3 +4450,34 @@ html { scroll-padding-top: 132px; }
   .menu-secs-title { padding: 8px 0 4px; color: var(--graphite); font-size: 14px; font-weight: 600; }
   html { scroll-padding-top: 72px; }
 }
+
+/* Section tabs and «Մեր մասին» look like buttons: a soft pill with a border, filled when it is the current page */
+.cbar-row { min-height: 64px; }
+.tabs { gap: 8px; align-items: center; }
+.tabs a {
+  min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--soft-blue);
+  color: var(--ink); font-weight: 500;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.tabs a svg { color: var(--brand); }
+.tabs a:hover { border-color: var(--brand-100); background: var(--brand-50); color: var(--brand); box-shadow: 0 2px 8px rgba(12, 34, 51, .08); }
+.tabs a[aria-current="page"] { border-color: var(--brand); background: var(--brand); color: #fff; font-weight: 600; box-shadow: none; }
+.tabs a[aria-current="page"] svg { color: #fff; }
+.tabs a:active { transform: translateY(1px); }
+.btn-about { border-color: var(--line); background: #fff; color: var(--ink); }
+.btn-about:hover, .btn-about[aria-current="page"] { border-color: var(--brand); background: var(--brand-50); color: var(--brand); }
+html { scroll-padding-top: 136px; }
+@media (min-width: 1061px) and (max-width: 1300px) {
+  .tabs { gap: 6px; }
+  .tabs a { padding: 0 10px; }
+}
+@media (max-width: 1060px) {
+  .cbar-row { min-height: 0; }
+  .tabs { gap: 8px; padding-top: 4px; padding-bottom: 12px; }
+  .tabs a { min-height: 44px; padding: 0 14px; }
+  .menu .btn-about { margin-top: 16px; }
+  html { scroll-padding-top: 72px; }
+}
+@media (prefers-reduced-motion: reduce) { .tabs a { transition: none; } .tabs a:active { transform: none; } }
+@media (max-width: 1060px) { .menu .btn + .btn { margin-top: 12px; } }
