@@ -14,29 +14,20 @@
   if (menu) menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-  // «Մարզ» menu: the button opens the marz list; a marz opens its communities beside it (below it in the phone menu)
-  const region = document.querySelector('.region');
-  if (region) {
-    const rBtn = region.querySelector('.region-btn');
-    const rPanel = region.querySelector('.region-panel');
-    const marzes = [...region.querySelectorAll('.region-marz')];
-    const lists = [...region.querySelectorAll('.region-comms')];
-    const openMarz = (m) => {
-      marzes.forEach((x) => x.setAttribute('aria-expanded', String(x === m)));
-      lists.forEach((l) => { l.hidden = !m || l.dataset.for !== m.dataset.marz; });
-    };
-    const setRegion = (open) => {
-      rBtn.setAttribute('aria-expanded', String(open));
-      rPanel.hidden = !open;
-      if (!open) openMarz(null);
-    };
-    rBtn.addEventListener('click', () => setRegion(rPanel.hidden));
-    marzes.forEach((m) => {
-      m.addEventListener('click', () => openMarz(m.getAttribute('aria-expanded') === 'true' && window.innerWidth <= 1060 ? null : m));
-      m.addEventListener('mouseenter', () => { if (window.innerWidth > 1060) openMarz(m); });
-    });
-    document.addEventListener('click', (e) => { if (!region.contains(e.target)) setRegion(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !rPanel.hidden) { setRegion(false); rBtn.focus(); } });
+  // Community switcher in the community bar: opens the list of marzes and communities
+  const comm = document.querySelector('.comm');
+  if (comm) {
+    const cBtn = comm.querySelector('.comm-btn');
+    const cPanel = comm.querySelector('.comm-panel');
+    const setComm = (open) => { cBtn.setAttribute('aria-expanded', String(open)); cPanel.hidden = !open; };
+    cBtn.addEventListener('click', () => setComm(cPanel.hidden));
+    document.addEventListener('click', (e) => { if (!comm.contains(e.target)) setComm(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !cPanel.hidden) { setComm(false); cBtn.focus(); } });
+  }
+  // the current section tab stays in view in the scrolling bar on phones
+  const curTab = document.querySelector('.tabs a[aria-current="page"]');
+  if (curTab && curTab.parentElement.scrollWidth > curTab.parentElement.clientWidth) {
+    curTab.parentElement.scrollLeft = curTab.offsetLeft - 16;
   }
 
   // Current section in the menu
