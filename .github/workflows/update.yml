@@ -1,7 +1,8 @@
 # Daily refresh of data/site.json and data/site.js:
 # council and head decisions, sessions, announcements and registered problems
 # from yeghegnadzor.am, procurement notices from gnumner.minfin.am, lots from
-# e-auctions.am. Then, if a Telegram bot is set up, today's news is posted
+# e-auctions.am, the Government's subvention decisions from e-gov.am. Then, if a Telegram
+# bot is set up, today's news is posted
 # to the channels named in data/site.json ("telegram").
 #
 # Telegram (optional):
@@ -42,6 +43,20 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install pdftotext (for the Government's decisions)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Government decisions on subventions (e-gov.am)
+        continue-on-error: true
+        env:
+          EGOV_MINUTES: "12"
+          EGOV_KEEP_PDF: "0"
+        run: python3 scripts/fetch_subventions.py
+
+      - name: Subvention projects of the community
+        continue-on-error: true
+        run: python3 scripts/build_subventions.py
+
       - name: Fetch new decisions, sessions, problems, notices and lots
         env:
           PAGE_CACHE: cache/yeghegnadzor.json
@@ -56,13 +71,13 @@ jobs:
       - name: Commit if anything changed
         if: always()
         run: |
-          if git diff --quiet -- data && [ -z "$(git ls-files --others --exclude-standard data)" ]; then
+          if git diff --quiet -- data cache/egov && [ -z "$(git ls-files --others --exclude-standard data cache/egov)" ]; then
             echo "No changes."
             exit 0
           fi
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add data
+          git add data cache/egov
           git commit -m "Թարմացում՝ $(date -u +%Y-%m-%d)"
           git pull --rebase origin main
           git push
