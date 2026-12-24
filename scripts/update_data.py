@@ -864,6 +864,7 @@ def add_plain(data):
 # What is new in this run, for notifications (scripts/notify_telegram.py).
 NEWS = ROOT / "data" / "news.json"
 SUBV = ROOT / "data" / "subventions.json"   # scripts/build_subventions.py
+DOTS = ROOT / "data" / "dotations.json"     # scripts/build_dotations.py
 
 
 def lot_title(l):
@@ -897,6 +898,31 @@ def merge_subventions(data):
             items.append({"kind": "subvention", "label": f"Կառավարության որոշում {g['no']}", "date": g["date"],
                           "title": f"Պետական համաֆինանսավորում (սուբվենցիա)՝ {p.get('short') or p['title']}{amd}",
                           "url": g["url"], "settlements": p.get("settlements") or []})
+    return items
+
+
+def merge_dotations(data):
+    """Puts data/dotations.json into the site data. A budget year that was not on the site before
+    becomes a news item (none on the first run)."""
+    if not DOTS.exists():
+        return []
+    try:
+        dot = json.loads(DOTS.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"dotations.json not read: {e}", file=sys.stderr)
+        return []
+    before = data.get("dotations")
+    data["dotations"] = dot
+    if before is None:
+        return []
+    items = []
+    for y, v in sorted(dot.get("years", {}).items()):
+        if y in before.get("years", {}):
+            continue
+        parts = ", ".join(f"{c['name']}՝ {c['amd']:,} դրամ".replace(",", "\u00a0") for c in v["communities"])
+        d = v["decision"]
+        items.append({"kind": "dotation", "label": f"Կառավարության որոշում {d['no']}", "date": d["date"],
+                      "title": f"{y} թ. ֆինանսական համահարթեցման դոտացիա. {parts}", "url": d["url"], "settlements": []})
     return items
 
 
@@ -1013,6 +1039,7 @@ def main():
     add_plain(data)
     news = build_news(new_dec, new_head, new_proc, new_ann, new_lots, changed_lots, data.get("problems"), problems)
     news["items"] += merge_subventions(data)
+    news["items"] += merge_dotations(data)
     if problems is not None:
         data["problems"] = problems
         data["problems_checked"] = yeg_stamp()
