@@ -4572,3 +4572,18 @@ html { scroll-padding-top: 136px; }
   .dt-table td b { font-size: 16px; }
   .dt-table td .dt-ch { margin-left: 0; }
 }
+
+/* Founders on the About page */
+.fd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
+.fd-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; padding: 20px; background: #fff; border: 1px solid var(--line); border-radius: var(--rc); }
+.fd-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; background: var(--soft-blue); }
+.fd-role { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--brand-50); color: var(--brand); font-size: 13px; font-weight: 600; }
+.fd-card h3 { margin: 10px 0 8px; font-size: 22px; font-weight: 600; }
+.fd-lead { color: var(--graphite); font-size: 15px; line-height: 1.55; }
+.fd-list { margin: 14px 0 0; font-size: 14.5px; line-height: 1.5; }
+.fd-list li { position: relative; padding: 7px 0 7px 16px; border-top: 1px solid var(--line); }
+.fd-list li::before { content: ""; position: absolute; left: 0; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--copper); }
+.fd-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--brand); font-weight: 600; }
+.fd-link:hover { color: var(--brand-ink); text-decoration: underline; }
+@media (max-width: 1060px) { .fd { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .fd-card { grid-template-columns: 1fr; } .fd-img { max-width: 280px; } }
