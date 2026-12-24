@@ -1,5 +1,156 @@
 {
  "act": "235388",
  "page": "https://www.arlis.am/hy/acts/235388/latest",
- "files": []
+ "files": [
+  {
+   "label": "Աղյուսակ N 1",
+   "url": "https://www.arlis.am/acts/files/369846/a2dd4f459120e2aaa162a8b85d7fa023ecf77d21db81dc45ea967766525d65fa",
+   "size": 21542,
+   "type": ".xlsx",
+   "chars": 12511,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Աղյուսակ_N_1.txt"
+  },
+  {
+   "label": "Աղյուսակ N 2",
+   "url": "https://www.arlis.am/acts/files/369847/b3fc25669e0bf380aea38aa1d3a8d3f45e5e7ff01c007a7dfd123cbbb8133210",
+   "size": 153980,
+   "type": ".xlsx",
+   "chars": 292729,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Աղյուսակ_N_2.txt"
+  },
+  {
+   "label": "Աղյուսակ N 3",
+   "url": "https://www.arlis.am/acts/files/369848/d709013ef1477e95692e3e12d49729d8c8f3a20814740b676bd360030241585c",
+   "size": 79966,
+   "type": ".xlsx",
+   "chars": 55819,
+   "dotation": false,
+   "yeghegnadzor": true,
+   "text": "cache/arlis/235388/Աղյուսակ_N_3.txt"
+  },
+  {
+   "label": "Աղյուսակ N 4",
+   "url": "https://www.arlis.am/acts/files/369849/e806c11993785a188f602d86a856ce035040fe10ff4ee3dadb61a020a36cad8f",
+   "size": 19019,
+   "type": ".xlsx",
+   "chars": 10460,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Աղյուսակ_N_4.txt"
+  },
+  {
+   "label": "Աղյուսակ N 5",
+   "url": "https://www.arlis.am/acts/files/369850/b96e89596e2ebb884d0804fca65315a19b2d20ec13b07ad5601e393c0d60e4db",
+   "size": 17982,
+   "type": ".xlsx",
+   "chars": 8380,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Աղյուսակ_N_5.txt"
+  },
+  {
+   "label": "Աղյուսակ N 6",
+   "url": "https://www.arlis.am/acts/files/369851/795c721119280c3f0c68ff191a506c77cc11191c512bfe738034cbbd1f1a1449",
+   "size": 12255,
+   "type": ".xlsx",
+   "chars": 1462,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Աղյուսակ_N_6.txt"
+  },
+  {
+   "label": "Աղյուսակ N 7",
+   "url": "https://www.arlis.am/acts/files/369852/1a94fc51817c04dc5e583f33b520384c216c76342daf21baa5e5cdb0ba36e8e6",
+   "size": 16150,
+   "type": ".xlsx",
+   "chars": 4347,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Աղյուսակ_N_7.txt"
+  },
+  {
+   "label": "Աղյուսակ N 7.1",
+   "url": "https://www.arlis.am/acts/files/369853/cc7ea4aae882c53f1865e55d067e2fbf6173d13db25d8af42ab36b8768ef3b2a",
+   "size": 14965,
+   "type": ".xlsx",
+   "chars": 4427,
+   "dotation": true,
+   "yeghegnadzor": true,
+   "text": "cache/arlis/235388/Աղյուսակ_N_7.1.txt"
+  },
+  {
+   "label": "Աղյուսակ N 7.2",
+   "url": "https://www.arlis.am/acts/files/369854/bfe08c5bc8e0a315f36a9b5d0a794690d769fa5e30d8dc360421afe964f0906e",
+   "size": 13536,
+   "type": ".xlsx",
+   "chars": 3134,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Աղյուսակ_N_7.2.txt"
+  },
+  {
+   "label": "Աղյուսակ N 8",
+   "url": "https://www.arlis.am/acts/files/369855/d9781de67051983e00b27f017d46754aa18afa71204d1f96150351245dfd255c",
+   "size": 12624,
+   "type": ".xlsx",
+   "chars": 571,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Աղյուսակ_N_8.txt"
+  },
+  {
+   "label": "Հավելված N 2",
+   "url": "https://www.arlis.am/acts/files/369856/b0393c3a42fb28a0c728e3a6c11253207a91a54a0747a651d4178664961280eb",
+   "size": 18014,
+   "type": ".xlsx",
+   "chars": 3489,
+   "dotation": true,
+   "yeghegnadzor": true,
+   "text": "cache/arlis/235388/Հավելված_N_2.txt"
+  },
+  {
+   "label": "Հավելված N 3",
+   "url": "https://www.arlis.am/acts/files/369857/a490bf74d331176852dd0601621688efb12d9b4e8e5f26f464f1c5cbe479bdb7",
+   "size": 23134,
+   "type": ".xlsx",
+   "chars": 7993,
+   "dotation": false,
+   "yeghegnadzor": true,
+   "text": "cache/arlis/235388/Հավելված_N_3.txt"
+  },
+  {
+   "label": "Հավելված N 4",
+   "url": "https://www.arlis.am/acts/files/369858/3ba7859ad6445a4a4ea04e5fb484d2b33d8255d6cf8354bdd7b1bfdba81c4b25",
+   "size": 14963,
+   "type": ".xlsx",
+   "chars": 890,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Հավելված_N_4.txt"
+  },
+  {
+   "label": "Հավելված N 5",
+   "url": "https://www.arlis.am/acts/files/369859/d1fc3d2059d70a5f1657d49054f556d24311aa95f871c702191ea83e9302e771",
+   "size": 39446,
+   "type": ".docx",
+   "chars": 4108,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Հավելված_N_5.txt"
+  },
+  {
+   "label": "Հավելված N 6",
+   "url": "https://www.arlis.am/acts/files/369860/72678957c0b78f00b76c4b7336cd001a8d917beda0f5afdff54c575251c7e61b",
+   "size": 18450,
+   "type": ".xlsx",
+   "chars": 6922,
+   "dotation": false,
+   "yeghegnadzor": false,
+   "text": "cache/arlis/235388/Հավելված_N_6.txt"
+  }
+ ]
 }
