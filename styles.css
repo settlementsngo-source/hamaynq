@@ -4545,3 +4545,30 @@ html { scroll-padding-top: 136px; }
   .tabs { gap: 5px; }
   .tabs a { padding: 0 9px; font-size: 14px; }
 }
+
+/* Equalization dotation table (subvencianer.html#dotacia) */
+.dt-sec { padding-bottom: 8px; }
+.dt-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--rc); background: #fff; }
+.dt-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; }
+.dt-table th, .dt-table td { padding: 14px 18px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.dt-table thead th { background: var(--soft-blue); color: var(--graphite); font-size: 14px; font-weight: 600; }
+.dt-table tbody th, .dt-table tfoot th { font-weight: 600; color: var(--ink); }
+.dt-table th small { display: block; color: var(--graphite); font-size: 13px; font-weight: 400; }
+.dt-table td b { display: block; color: var(--brand-ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+.dt-table td span { color: var(--graphite); font-size: 13px; font-variant-numeric: tabular-nums; }
+.dt-table tfoot th, .dt-table tfoot td { border-bottom: 0; background: var(--brand-50); }
+.dt-ch { display: inline-block; margin-left: 8px; color: var(--graphite); font-size: 13px; font-weight: 600; }
+.dt-wait { color: var(--graphite); font-style: italic; }
+@media (max-width: 640px) {
+  /* phones: each community becomes a small card, one line per year */
+  .dt-table { min-width: 0; }
+  .dt-table thead { display: none; }
+  .dt-table tbody, .dt-table tfoot, .dt-table tr, .dt-table th, .dt-table td { display: block; }
+  .dt-table tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .dt-table tfoot tr { border-bottom: 0; background: var(--brand-50); }
+  .dt-table th, .dt-table td { padding: 4px 0; border: 0; background: none !important; }
+  .dt-table td { display: grid; grid-template-columns: 64px 1fr; column-gap: 10px; align-items: baseline; }
+  .dt-table td::before { content: attr(data-y); grid-row: 1 / 4; color: var(--graphite); font-size: 13px; font-weight: 600; font-style: normal; }
+  .dt-table td b { font-size: 16px; }
+  .dt-table td .dt-ch { margin-left: 0; }
+}

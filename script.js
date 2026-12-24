@@ -538,6 +538,48 @@
           <p>Բյուջեի հրապարակումից հետո ծախսերը կբաշխվեն ըստ բնակավայրերի, իսկ քարտեզի «Բյուջե 2027» շերտում կերևան գումարները։ Թվերը կվերցվեն միայն պաշտոնական փաստաթղթից։</p>
         </div>`;
     }
+    /* Equalization dotation (subvencianer.html#dotacia): each year's amount for the community and,
+       before the merger, for the former Areni and Yeghegis communities. From the annex of the
+       Government's budget-execution decision; the next year shows as awaited until it is out. */
+    const dt = $('dt');
+    const DT = (D.dotations && D.dotations.years) || {};
+    if (dt) {
+      const ys = Object.keys(DT).sort();
+      const next = String(Math.max(new Date().getFullYear() + (new Date().getMonth() >= 10 ? 1 : 0), ...ys.map(Number)));
+      const cols = [...new Set([...ys, next])].sort();
+      const names = [...new Set(ys.flatMap((y) => DT[y].communities.map((c) => c.name)))]
+        .sort((a, b) => (a.trim() === CENTRE ? -1 : b.trim() === CENTRE ? 1 : a.localeCompare(b, 'hy')));
+      const amt = (y, n) => ((DT[y] && DT[y].communities.find((c) => c.name.trim() === n.trim())) || {}).amd;
+      const dec1 = (x) => { const [i, f] = x.toFixed(1).split('.'); return `${i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}.${f}`; };
+      const mln = (v) => `${dec1(v / 1e6)} մլն ֏`;
+      const thousand = (v) => `${dec1(v / 1000)} հազ. ֏`;
+      const same = (a, b) => DT[a] && DT[b] && DT[a].communities.length === DT[b].communities.length;
+      const growth = (y, v, pick, whole) => {
+        const prev = cols[cols.indexOf(y) - 1];
+        const p = prev && pick(prev);
+        // after the merger a community's own row is not compared with the year before; the total is
+        if (!p || !v || (!whole && !same(y, prev))) return '';
+        const pc = ((v / p - 1) * 100);
+        return `<small class="dt-ch" title="${prev} թ. համեմատ">${pc >= 0 ? '+' : '−'}${Math.abs(pc).toFixed(1)}%</small>`;
+      };
+      const cell = (y, v, pick, whole) => (DT[y] ? (v ? `<td data-y="${y} թ."><b>${mln(v)}</b><span>${thousand(v)}</span>${growth(y, v, pick, whole)}</td>` : `<td data-y="${y} թ." class="dt-wait">Միավորվել է Եղեգնաձորին</td>`)
+        : `<td class="dt-wait" data-y="${y} թ.">Որոշումը դեռ չկա</td>`);
+      const total = (y) => (DT[y] ? DT[y].communities.reduce((t, c) => t + c.amd, 0) : 0);
+      const rows = names.map((n) => `<tr><th scope="row">${esc(n.trim())}${n.trim() === CENTRE ? '' : ' <small>նախկին համայնք</small>'}</th>${cols.map((y) => cell(y, amt(y, n), (yy) => amt(yy, n))).join('')}</tr>`).join('');
+      const src = ys.map((y) => {
+        const d = DT[y].decision;
+        return d.kind === 'law'
+          ? `${y} թ.՝ <a href="${esc(d.url)}">${esc(d.title)}</a> (${esc(d.no)}, ընդունված ${day(d.date)}), ${esc(d.annex)}`
+          : `${y} թ.՝ <a href="${esc(d.url)}">N ${esc(d.no)} որոշում (${day(d.date)})</a>, «${esc(d.annex.replace(/\.xlsx?$/i, '').replace(/^\d+\.\s*/, ''))}»`;
+      }).join('; ');
+      const border = ys.map((y) => (DT[y].communities.find((c) => c.parts && c.parts.border) ? `${y} թ. գումարից ${mln(DT[y].communities.reduce((t, c) => t + ((c.parts && c.parts.border) || 0), 0))}-ը սահմանամերձ բնակավայրերի համար է (օրենքով՝ 5 մլն ֏ յուրաքանչյուրին)։ ` : '')).join('');
+      dt.innerHTML = !ys.length ? '<p class="sv-empty">Դոտացիայի որոշումները դեռ չեն հավաքվել։</p>' : `<div class="dt-wrap"><table class="dt-table">
+          <thead><tr><th scope="col">Համայնք</th>${cols.map((y) => `<th scope="col">${y} թ.</th>`).join('')}</tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr><th scope="row">Միասին <small>այսօրվա Եղեգնաձոր համայնքի տարածքը</small></th>${cols.map((y) => cell(y, total(y), total, true)).join('')}</tr></tfoot>
+        </table></div>
+        <p class="sv-src">Միավորումից (11.11.2026) առաջ Արենին և Եղեգիսը առանձին համայնքներ էին և դոտացիա ստանում էին առանձին, իսկ 2027-ից Եղեգնաձոր համայնքը ստանում է մեկ գումար։ ${border}Գումարները՝ տարեկան, հազար դրամի տասնորդականի ճշտությամբ, ինչպես աղյուսակներում։ Աղբյուրը՝ ${src}։${D.dotations.checked ? ` Ստուգվել է՝ ${stamp(D.dotations.checked)}։` : ''}</p>`;
+    }
     const sv = $('sv');
     if (sv) {
       let place = QP.get('place') || '';
