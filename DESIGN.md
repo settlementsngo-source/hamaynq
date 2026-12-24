@@ -62,15 +62,16 @@ the data and the rules, and changes the surface:
   data with their start dates and sources, section cards, the six latest decisions as cards, four
   monument photos, a blue invitation. Long content moved to its own page («Գրեք մեզ» → Մեր մասին).
 
-- **Background video** (home only): the NGO's own footage of Shativank, silent, 7.7 s, cut so the end flows
-  into the start; the slow stretches of the montage play at double speed so the motion stays even:
-  computers get `assets/video/shatin-loop-av1.mp4` (AV1, 1920×1080, ~5.3 MB) where the browser plays AV1,
-  otherwise `shatin-loop-1080.mp4` (H.264, 1920×1080, ~6.8 MB); phones get `shatin-loop-480.mp4` (960×540, ~1.1 MB).
-  Files over ~3.8 MB are uploaded in parts to `assets/video/parts/` with a `.sha256`; the "Join video parts"
-  workflow checks and joins them. script.js adds it after the page has loaded; there are no controls and no pause button (the
-  NGO's choice). "Reduce motion" keeps the still photo; data saver or 2G keeps the photo with a slow zoom.
+- **Background video** (home only): the NGO's own footage of Shativank, silent, 14 s, calm: the approach
+  (after the cars leave the frame), the view through the old gate, then the slow rise over the gorge, in
+  smooth slow motion (frames interpolated, 0.5× and 0.4×), the end flowing into the start. Computers get
+  `assets/video/shatin-calm-av1.mp4` (AV1, 1920×1080, ~5 MB) where the browser plays AV1, otherwise
+  `shatin-calm-1080.mp4` (H.264, ~7.4 MB); phones get `shatin-calm-540.mp4` (960×540, ~1.2 MB). Files over
+  ~3.8 MB are uploaded in parts to `assets/video/parts/` with a `.sha256`; the "Join video parts" workflow
+  joins them. script.js adds the video after the page has loaded; no controls, no pause button (the NGO's
+  choice). "Reduce motion" keeps the still photo; data saver or 2G keeps the photo with a slow zoom.
 - **Depth** (home hero): the picture is a layer that moves slower than the page on scroll and leans up to
-  ~2.4° toward the pointer on computers; the heading shifts a few pixels the other way.
+  ~1.5° toward the pointer on computers; the heading shifts a few pixels the other way.
 
 Build order after regenerating pages: `build_monuments.py` → `nav_region.py` → `page_banner.py`
 → `home.py`. A second community gets its own entry in `home.py` (name, region, hero photo, four

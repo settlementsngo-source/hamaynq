@@ -1178,12 +1178,12 @@
   let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
   const draw = () => {
     raf = 0;
-    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+    cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
     const r = hh.getBoundingClientRect();
     if (r.bottom > 0) {
-      const py = Math.max(0, -r.top) * (phone ? 0.25 : 0.35);
-      layer.style.transform = `translate3d(0, ${py.toFixed(1)}px, 0) rotateX(${(cy * -1.8).toFixed(2)}deg) rotateY(${(cx * 2.4).toFixed(2)}deg) scale(${base})`;
-      if (fine) { hh.style.setProperty('--tx', `${(cx * -10).toFixed(1)}px`); hh.style.setProperty('--ty', `${(cy * -6).toFixed(1)}px`); }
+      const py = Math.max(0, -r.top) * (phone ? 0.2 : 0.3);
+      layer.style.transform = `translate3d(0, ${py.toFixed(1)}px, 0) rotateX(${(cy * -1).toFixed(2)}deg) rotateY(${(cx * 1.5).toFixed(2)}deg) scale(${base})`;
+      if (fine) { hh.style.setProperty('--tx', `${(cx * -6).toFixed(1)}px`); hh.style.setProperty('--ty', `${(cy * -4).toFixed(1)}px`); }
     }
     if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) raf = requestAnimationFrame(draw);
   };
