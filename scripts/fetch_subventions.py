@@ -22,7 +22,7 @@ Only public pages, a few requests at a time; the newest decisions are opened fir
 remembers what was checked, so a daily run opens only the new ones.
 
 Usage: python3 scripts/fetch_subventions.py [FIRST_MONTH [LAST_MONTH]]   (YYYY-MM)
-       default: last month and this month.
+       default: from January 2025 (EGOV_FROM) to this month.
 Needs: pdftotext (poppler-utils).
 """
 import concurrent.futures as cf
@@ -210,7 +210,9 @@ def check(dec, words):
 def main():
     today = dt.date.today()
     prev = (today.replace(day=1) - dt.timedelta(days=1))
-    first = sys.argv[1] if len(sys.argv) > 1 else f'{prev.year}-{prev.month:02d}'
+    # from 2025 on; months already listed are not listed again (index.json), so a daily run
+    # lists only last month and this month and opens what is still waiting
+    first = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('EGOV_FROM', '2025-01')
     last = sys.argv[2] if len(sys.argv) > 2 else f'{today.year}-{today.month:02d}'
     os.makedirs(f'{OUT}/txt', exist_ok=True)
     os.makedirs(f'{OUT}/pdf', exist_ok=True)
