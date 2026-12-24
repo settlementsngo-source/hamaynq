@@ -1,0 +1,122 @@
+{
+ "checked": "2026-12-24T22:47+04:00",
+ "source": "https://www.e-gov.am/gov-decrees/",
+ "years": {
+  "2025": {
+   "decision": {
+    "no": "2060-Ն",
+    "date": "2024-12-27",
+    "url": "https://www.e-gov.am/gov-decrees/item/43947/",
+    "annex": "16. Հավելված N 7. Դոտացիա.xlsx",
+    "archive": "https://www.e-gov.am/u_files/file/decrees/kar/GVC5-942A-FC4F-6AAF/7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar"
+   },
+   "communities": [
+    {
+     "name": "Արենի",
+     "amd": 478845300,
+     "quarters": [
+      119711300,
+      239422600,
+      359133900,
+      478845300
+     ]
+    },
+    {
+     "name": "Եղեգիս",
+     "amd": 295881500,
+     "quarters": [
+      73970400,
+      147940800,
+      221911200,
+      295881500
+     ]
+    },
+    {
+     "name": "Եղեգնաձոր",
+     "amd": 663034700,
+     "quarters": [
+      165758700,
+      331517400,
+      497276100,
+      663034700
+     ]
+    }
+   ],
+   "marz": {
+    "year": 2381511900,
+    "count": 5
+   },
+   "national": 98205579100
+  },
+  "2026": {
+   "decision": {
+    "no": "1910-Ն",
+    "date": "2025-12-25",
+    "url": "https://www.e-gov.am/gov-decrees/item/45886/",
+    "annex": "16. Հավելված N 7. Դոտացիա.xlsx",
+    "archive": "https://www.e-gov.am/u_files/file/decrees/kar/GV6C-6961-4928-F526/ardir.rar"
+   },
+   "communities": [
+    {
+     "name": "Արենի",
+     "amd": 528904800,
+     "quarters": [
+      132226200,
+      264452400,
+      396678600,
+      528904800
+     ]
+    },
+    {
+     "name": "Եղեգիս",
+     "amd": 331536300,
+     "quarters": [
+      82884100,
+      165768200,
+      248652300,
+      331536300
+     ]
+    },
+    {
+     "name": "Եղեգնաձոր",
+     "amd": 739201200,
+     "quarters": [
+      184800300,
+      369600600,
+      554400900,
+      739201200
+     ]
+    }
+   ],
+   "marz": {
+    "year": 2622132400,
+    "count": 5
+   },
+   "national": 107872615500
+  },
+  "2027": {
+   "decision": {
+    "kind": "law",
+    "no": "ՀՕ-482-Ն",
+    "date": "2026-12-10",
+    "title": "«Հայաստանի Հանրապետության 2027 թվականի պետական բյուջեի մասին» օրենք",
+    "url": "https://www.arlis.am/hy/acts/235388/latest",
+    "annex": "Հավելված N 2",
+    "file": "https://www.arlis.am/acts/files/369856/b0393c3a42fb28a0c728e3a6c11253207a91a54a0747a651d4178664961280eb"
+   },
+   "communities": [
+    {
+     "name": "Եղեգնաձոր",
+     "amd": 2523700900,
+     "parts": {
+      "calculated": 2513700900,
+      "small": 0,
+      "border": 10000000
+     }
+    }
+   ],
+   "marz": null,
+   "national": 121494890800
+  }
+ }
+}
