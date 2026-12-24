@@ -40,7 +40,8 @@ def main():
     out = f'cache/arlis/{act}'
     os.makedirs(out, exist_ok=True)
     page = get(f'{BASE}/hy/acts/{act}/latest')
-    links = re.findall(r'<a[^>]+href="([^"]*/acts/files/\d+/[0-9a-f]+)"[^>]*>(.*?)</a>', page, re.S)
+    # the page writes its links in capitals: <A href="/acts/files/369846/…" target="_blank">
+    links = re.findall(r'<a[^>]+href="([^"]*/acts/files/\d+/[0-9a-f]+)"[^>]*>(.*?)</a>', page, re.S | re.I)
     index = {'act': act, 'page': f'{BASE}/hy/acts/{act}/latest', 'files': []}
     seen = set()
     for href, label in links:
