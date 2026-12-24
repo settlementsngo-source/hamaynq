@@ -4587,3 +4587,33 @@ html { scroll-padding-top: 136px; }
 .fd-link:hover { color: var(--brand-ink); text-decoration: underline; }
 @media (max-width: 1060px) { .fd { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .fd-card { grid-template-columns: 1fr; } .fd-img { max-width: 280px; } }
+
+/* «Պետական բյուջեից հատկացումներ» tab: on wide screens its label takes two lines, so that all seven tabs fit in one row; on phones the line break is hidden */
+@media (max-width: 1060px) {
+  .tabs .tab-2l br { display: none; }
+}
+@media (min-width: 1061px) {
+  .tabs .tab-2l { display: inline-block; font-size: 13px; line-height: 1.12; text-align: left; }
+}
+@media (min-width: 1301px) {
+  .tabs { gap: 5px; }
+  .tabs a { gap: 6px; padding: 0 10px; }
+}
+@media (min-width: 1061px) and (max-width: 1180px) {
+  .tabs a { padding: 0 8px; }
+}
+
+/* Jump links under the funding page title, and the subsidy table */
+.ph-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.ph-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 999px; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
+.ph-jump a:hover { background: rgba(255, 255, 255, .14); border-color: #fff; }
+.sb-sec { padding-bottom: 56px; }
+.sb-table { min-width: 720px; }
+.sb-table th small { margin-top: 4px; }
+.sb-table td:nth-child(2) { color: var(--graphite); font-size: 14px; }
+.sb-table td:last-child { white-space: nowrap; }
+@media (max-width: 640px) {
+  .sb-table { min-width: 0; }
+  .sb-table td { grid-template-columns: 88px 1fr; }
+  .sb-table td:last-child { white-space: normal; }
+}
