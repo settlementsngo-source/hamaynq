@@ -43,8 +43,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install pdftotext (for the Government's decisions)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Tools for the Government's decisions (PDF, archives, Excel)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          sudo apt-get install -y -qq 7zip catdoc || true
+          pip install -q openpyxl xlrd || true
 
       - name: Government decisions on subventions (e-gov.am)
         continue-on-error: true
@@ -56,6 +59,10 @@ jobs:
       - name: Subvention projects of the community
         continue-on-error: true
         run: python3 scripts/build_subventions.py
+
+      - name: Equalization dotation (e-gov.am, once a year)
+        continue-on-error: true
+        run: python3 scripts/fetch_dotations.py && python3 scripts/build_dotations.py
 
       - name: Fetch new decisions, sessions, problems, notices and lots
         env:
@@ -71,13 +78,13 @@ jobs:
       - name: Commit if anything changed
         if: always()
         run: |
-          if git diff --quiet -- data cache/egov && [ -z "$(git ls-files --others --exclude-standard data cache/egov)" ]; then
+          if git diff --quiet -- data cache/egov cache/dotation && [ -z "$(git ls-files --others --exclude-standard data cache/egov cache/dotation)" ]; then
             echo "No changes."
             exit 0
           fi
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add data cache/egov
+          git add data cache/egov cache/dotation
           git commit -m "Թարմացում՝ $(date -u +%Y-%m-%d)"
           git pull --rebase origin main
           git push
