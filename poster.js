@@ -77,11 +77,11 @@
       return `<article class="sheet" aria-label="${esc(s.name)}">
         <header class="sh-top">
           <img class="sh-logo" src="assets/logo-header.svg" alt="«Բնակավայրերի համաչափ զարգացում» ՀԿ" width="234" height="44">
-          <p class="sh-month">${MONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}<br><span>Թերթիկ գյուղի ցուցատախտակի համար</span></p>
+          <p class="sh-month">${MONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}<br><span>Թերթիկ բնակավայրի ցուցատախտակի համար</span></p>
         </header>
         <p class="sh-kicker">Եղեգնաձոր համայնք · ${esc(GROUPS[s.group] || '')}</p>
         <h1 class="sh-name">${esc(s.name)}</h1>
-        <p class="sh-lead">Ի՞նչ է որոշվել և արվել Ձեր գյուղի համար ${day(MERGER)}-ից՝ համայնքների միավորումից, մինչև ${day(updated)}</p>
+        <p class="sh-lead">Ի՞նչ է որոշվել և արվել Ձեր բնակավայրի համար ${day(MERGER)}-ից՝ համայնքների միավորումից, մինչև ${day(updated)}</p>
         <p class="sh-facts">${pop} · ${where}</p>
         <ul class="sh-nums">
           <li><b>${c.length}</b><span>ավագանու որոշում</span></li>
@@ -94,11 +94,11 @@
           <h2>Վերջին որոշումներն ու հայտարարությունները</h2>
           ${shown.length ? `<ol>${shown.map((x) => `<li><time datetime="${x.date}">${day(x.date)}</time><span class="sh-kind">${esc(x.kind)}${x.no ? ' ' + esc(x.no) : ''}</span><span class="sh-title">${esc(x.title)}</span></li>`).join('')}</ol>`
             + `<p class="sh-more" data-total="${items.length}"></p>`
-            : '<p class="sh-empty">Այս ժամանակահատվածում Ձեր գյուղի անունով որոշում կամ գնման հայտարարություն չի գտնվել։ Եթե գյուղին ուշադրություն է պետք, հայտնեք համայնքապետարանին կամ մեզ։</p>'}
+            : '<p class="sh-empty">Այս ժամանակահատվածում Ձեր բնակավայրի անունով որոշում կամ գնման հայտարարություն չի գտնվել։ Եթե բնակավայրին ուշադրություն է պետք, հայտնեք համայնքապետարանին կամ մեզ։</p>'}
         </section>
         <div class="sh-cols">
           <section class="sh-box">
-            <h2>Գյուղում խնդիր կա՞</h2>
+            <h2>Բնակավայրում խնդիր կա՞</h2>
             <ol class="sh-steps">
               <li>Գրանցեք համայնքապետարանի կայքում՝ <b>yeghegnadzor.am</b> → «Հայտնել խնդրի մասին»։ Գրանցված խնդիրը երևում է հրապարակային ցանկում։</li>
               <li>Զանգահարեք համայնքապետարան՝ <b>${esc(phone)}</b></li>
@@ -128,7 +128,7 @@
           <p class="sh-month">Եղեգնաձոր համայնք<br><span>${esc(GROUPS[s.group] || '')}</span></p>
         </header>
         <h1 class="pm-name">${esc(s.name)}</h1>
-        <p class="pm-lead">Ի՞նչ է որոշվում և արվում Ձեր գյուղի համար</p>
+        <p class="pm-lead">Ի՞նչ է որոշվում և արվում Ձեր բնակավայրի համար</p>
         <div class="pm-qr">${qr(linkOf(s))}</div>
         <p class="pm-scan"><b>Սկանավորեք հեռախոսի տեսախցիկով</b></p>
         <p class="pm-fresh">Էջը թարմանում է ամեն օր՝ համայնքապետարանի պաշտոնական տվյալներով</p>
@@ -137,14 +137,14 @@
           <section>
             <h2>Էջում կգտնեք</h2>
             <ul>
-              <li>ավագանու և համայնքի ղեկավարի որոշումները Ձեր գյուղի մասին</li>
+              <li>ավագանու և համայնքի ղեկավարի որոշումները Ձեր բնակավայրի մասին</li>
               <li>գնումներն ու համայնքային գույքի աճուրդները</li>
               <li>վարչական ղեկավարին և ավագանու հաջորդ նիստը</li>
               <li>ահազանգ ուղարկելու ձևը</li>
             </ul>
           </section>
           <section>
-            <h2>Գյուղում խնդիր կա՞</h2>
+            <h2>Բնակավայրում խնդիր կա՞</h2>
             <ul>
               <li>Գրանցեք՝ <b>yeghegnadzor.am</b> → «Հայտնել խնդրի մասին»</li>
               <li>Զանգահարեք համայնքապետարան՝ <b>${esc(phone)}</b></li>
@@ -166,7 +166,7 @@
         const total = +more.dataset.total;
         const note = () => {
           const left = total - ol.children.length;
-          more.textContent = left > 0 ? `Եվս ${left}-ը՝ գյուղի էջում (սկանավորեք QR կոդը)։` : '';
+          more.textContent = left > 0 ? `Եվս ${left}-ը՝ բնակավայրի էջում (սկանավորեք QR կոդը)։` : '';
         };
         note();
         while (ol.children.length > 1 && box.scrollHeight > box.clientHeight + 1) {
@@ -180,7 +180,7 @@
 
     /* Address: #getap is the permanent sheet, #getap:amis the monthly summary; #all and #all:amis print all 32 */
     const kindEl = document.getElementById('kind');
-    pickEl.innerHTML = '<option value="all">Բոլոր 32 գյուղերը</option>' + S.map((s) => `<option value="${esc(s.slug)}">${esc(s.name)}</option>`).join('');
+    pickEl.innerHTML = '<option value="all">Բոլոր 32 բնակավայրերը</option>' + S.map((s) => `<option value="${esc(s.slug)}">${esc(s.name)}</option>`).join('');
     const draw = () => {
       let h = '';
       try { h = decodeURIComponent(location.hash.slice(1)); } catch (x) { h = ''; }

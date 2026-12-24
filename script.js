@@ -369,7 +369,7 @@
       const status = $('sett-status');
       const url = linkOf(current);
       if (e.target.closest('[data-share]')) {
-        const title = `${current}. ի՞նչ է արվում գյուղի համար`;
+        const title = `${current}. ի՞նչ է արվում բնակավայրի համար`;
         try {
           if (navigator.share) { await navigator.share({ title, url }); return; }
           await navigator.clipboard.writeText(url);
@@ -1063,7 +1063,7 @@
     applyLayer();
     pick(CENTRE);
     /* #getap (or #Գետափ) in the address opens that settlement's card */
-    /* «Ընտրեք Ձեր գյուղը»: 32 buttons at the top of the page */
+    /* «Ընտրեք Ձեր բնակավայրը»: 32 buttons at the top of the page */
     const picker = $('picker');
     const drawPicker = () => {
       if (!picker) return;
@@ -1071,8 +1071,8 @@
       const fresh = my ? newSet(my).size : 0;
       if (picker.dataset.mode === 'select') {
         /* home page: one drop-down list grouped by the former communities */
-        picker.innerHTML = (my ? `<p class="hh-my">Ձեր գյուղը՝ <b>${esc(my)}</b>${fresh ? ` <em class="new">${fresh} նոր</em>` : ''} <button type="button" class="linkish" data-pick="${esc(my)}">Բացել քարտը</button></p>` : '')
-          + '<label class="hh-pick-label" for="pk-select">Ընտրեք Ձեր գյուղը</label><div class="hh-pick-row">'
+        picker.innerHTML = (my ? `<p class="hh-my">Ձեր բնակավայրը՝ <b>${esc(my)}</b>${fresh ? ` <em class="new">${fresh} նոր</em>` : ''} <button type="button" class="linkish" data-pick="${esc(my)}">Բացել քարտը</button></p>` : '')
+          + '<label class="hh-pick-label" for="pk-select">Ընտրեք Ձեր բնակավայրը</label><div class="hh-pick-row">'
           + '<select id="pk-select" name="village"><option value="">32 բնակավայրից մեկը…</option>'
           + GORDER.map((g) => `<optgroup label="${GROUPS[g]} համայնք">${S.filter((x) => x.group === g).sort(pinFirst)
             .map((x) => `<option value="${esc(x.name)}"${x.name === my ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')
@@ -1080,10 +1080,10 @@
           + '<p class="hh-pick-note">Ընտրությունը պահվում է միայն այս սարքում։ Հաջորդ անգամ նոր որոշումները կնշվեն «Նոր»։</p>';
         return;
       }
-      picker.innerHTML = (my ? `<div class="pk-my"><p>Ձեր գյուղը՝ <b>${esc(my)}</b>${fresh ? ` <em class="new">${fresh} նոր</em>` : ''}</p><button type="button" class="btn btn-line-dark btn-sm" data-pick="${esc(my)}">Բացել քարտը</button></div>` : '')
+      picker.innerHTML = (my ? `<div class="pk-my"><p>Ձեր բնակավայրը՝ <b>${esc(my)}</b>${fresh ? ` <em class="new">${fresh} նոր</em>` : ''}</p><button type="button" class="btn btn-line-dark btn-sm" data-pick="${esc(my)}">Բացել քարտը</button></div>` : '')
         + GORDER.map((g) => `<div class="pk-group"><p class="app-label">${GROUPS[g]} համայնք</p><div class="pk-btns">${S.filter((x) => x.group === g).sort(pinFirst)
           .map((x) => `<button type="button" class="pk-btn${x.name === my ? ' is-my' : ''}" data-pick="${esc(x.name)}"${x.name === my ? ' aria-current="true"' : ''}>${esc(x.name)}</button>`).join('')}</div></div>`).join('')
-        + '<p class="pk-note">Ձեր ընտրությունը պահվում է միայն այս սարքում։ Հաջորդ անգամ կայքը կբացվի Ձեր գյուղով, և նոր որոշումները կնշվեն «Նոր»։</p>';
+        + '<p class="pk-note">Ձեր ընտրությունը պահվում է միայն այս սարքում։ Հաջորդ անգամ կայքը կբացվի Ձեր բնակավայրով, և նոր որոշումները կնշվեն «Նոր»։</p>';
     };
     if (picker) picker.addEventListener('click', (e) => {
       const b = e.target.closest('[data-pick]');

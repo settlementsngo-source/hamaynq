@@ -3259,7 +3259,7 @@ small.official {
   color: var(--graphite);
 }
 
-/* ---------- «Ընտրեք Ձեր գյուղը» (hero) ---------- */
+/* ---------- «Ընտրեք Ձեր բնակավայրը» (hero) ---------- */
 .pk .app-body {
   display: grid;
   gap: 16px;
