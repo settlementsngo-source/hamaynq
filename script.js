@@ -154,6 +154,16 @@
       : (a.status === 'open' ? `Ընթացքում է. մեկնարկային գինը՝ ${money(a.start_price)}` : `Չի վաճառվել. մեկնարկային գինը՝ ${money(a.start_price)}`);
     const decOf = (name) => decisions.filter((d) => (d.settlements || []).includes(name)).sort((a, b) => b.date.localeCompare(a.date));
     const procOf = (name) => procurement.filter((p) => (p.settlements || []).includes(name));
+    /* Subvention projects (subvencianer.html): each project's path from the council's application
+       to the Government's decision (with the state's share) and the procurement. Figures only from
+       the decisions' annexes (e-gov.am), never estimated. */
+    const SVD = D.subventions || {};
+    const SV = SVD.projects || [];
+    const svOf = (name) => SV.filter((p) => (p.settlements || []).includes(name));
+    const svAmd = (p) => (p.gov || []).reduce((t, g) => t + (g.amd || 0), 0);
+    const svPos = (p) => Math.max(0, svAmd(p));
+    const svStage = (p) => ((p.proc || []).length ? 3 : (p.gov || []).length ? 2 : p.council ? 1 : 0);
+    const SV_STAGE = ['', 'Հայտը հաստատված է', 'Պետությունը գումար է հատկացրել', 'Գնումն ընթացքում է'];
     const head = D.head || [];
     const heads = D.admin_heads || {};
     const problems = D.problems || [];
@@ -253,6 +263,12 @@
         ? '<ul class="sett-list sett-proc">' + ps.slice(0, 3).map((p) => `<li><a href="${esc(p.url)}"><span>${nw(p.url)}${esc(p.title)}</span><time datetime="${p.date}">${dm(p.date)}</time><small>${esc(p.section_short || '')}</small></a></li>`).join('') + '</ul>'
           + (ps.length > 3 ? `<p class="sett-more"><a href="gnumner.html?place=${encodeURIComponent(name)}" data-proc-filter="${esc(name)}">Բոլոր ${ps.length} հայտարարությունները</a></p>` : '')
         : '<p class="sett-empty">11.11.2026-ից հետո բնակավայրի անունով հայտարարություն չի գտնվել։</p>';
+      const svs = svOf(name);
+      const svHtml = !SV.length ? '' : `<h4 class="sett-h">Սուբվենցիոն ծրագրեր <span>${svs.length}</span></h4>`
+        + (svs.length
+          ? '<ul class="sett-list sett-sv">' + svs.slice(0, 3).map((p) => `<li><a href="subvencianer.html?place=${encodeURIComponent(name)}#subv"><span>${esc(p.short || p.title)}<small>${esc(SV_STAGE[svStage(p)])}${svAmd(p) > 0 ? ` · ${money(svAmd(p))}` : ''}</small></span><time>${esc((p.years || [p.year]).join('–'))}</time></a></li>`).join('') + '</ul>'
+            + `<p class="sett-more"><a href="subvencianer.html?place=${encodeURIComponent(name)}#subv">${svs.length > 3 ? `Բոլոր ${svs.length} ծրագրերը` : 'Մանրամասներ'}</a></p>`
+          : '<p class="sett-empty">Այս բնակավայրի անունով սուբվենցիոն ծրագիր դեռ չի գտնվել։</p>');
       const hs = headOf(name);
       /* One short line of facts at the top of the card */
       const summary = (() => {
@@ -323,6 +339,7 @@
             ${vhHtml}
           </dl>
           ${monHtml}
+          ${svHtml}
           <h4 class="sett-h">Ավագանու որոշումներ <span>${ds.length}</span></h4>
           ${decHtml}
           <h4 class="sett-h">Համայնքի ղեկավարի որոշումներ <span>${hs.length}</span></h4>
@@ -520,6 +537,66 @@
           ${plans.length ? `<p>Համայնքի 2026 թ. գնումների պլանի փոփոխված տարբերակը gnumner.minfin.am-ում հրապարակվել է ${plans.length} անգամ՝ վերջինը ${day(plans[0].date)}-ին։</p>` : ''}
           <p>Բյուջեի հրապարակումից հետո ծախսերը կբաշխվեն ըստ բնակավայրերի, իսկ քարտեզի «Բյուջե 2027» շերտում կերևան գումարները։ Թվերը կվերցվեն միայն պաշտոնական փաստաթղթից։</p>
         </div>`;
+    }
+    const sv = $('sv');
+    if (sv) {
+      let place = QP.get('place') || '';
+      let year = '';
+      const years = [...new Set(SV.flatMap((p) => p.years || [p.year]).filter(Boolean))].sort((a, b) => b - a);
+      const step = (done, title, body) => `<li class="${done === true ? 'is-done' : done === 'na' ? 'is-na' : 'is-wait'}"><i aria-hidden="true"></i><div><b>${title}</b>${body}</div></li>`;
+      const card = (p) => {
+        const places = p.all ? (p.community && p.community !== CENTRE ? `Նախկին ${esc(p.community)} համայնք` : 'Բնակավայրը նշված չէ') : (p.settlements || []).map(esc).join(' · ');
+        const amd = svAmd(p);
+        const c = p.council;
+        const pre = (p.gov || []).length > 0 && p.gov.every((g) => g.date < MERGER);
+        const gov = (p.gov || []).map((g) => `<span class="sv-line"><a href="${esc(g.url)}">N ${esc(g.no)} որոշում, ${day(g.date)}</a>${g.amd ? `<span class="sv-sum">${g.amd < 0 ? '−' + money(-g.amd) : money(g.amd)}</span>` : ''}${g.pdf ? ` <a class="sv-pdf" href="${esc(g.pdf)}">հավելված (PDF)</a>` : ''}</span>`).join('');
+        const pr = (p.proc || []).slice(0, 3).map((x) => `<span class="sv-line"><a href="${esc(x.url)}">${esc(x.section_short || 'Հայտարարություն')}, ${day(x.date)}</a>${x.what ? `<small class="sv-what">${esc(x.what)}</small>` : ''}</span>`).join('');
+        return `<article class="sv-card" data-places="${esc((p.settlements || []).join('|'))}">
+          <div class="sv-top"><span class="pill pill-council">${esc((p.years || [p.year]).join('–'))}</span>${p.program === 'participatory' ? '<span class="pill pill-head">Մասնակցային բյուջե</span>' : ''}<span class="sv-places">${places}</span></div>
+          <h3 class="sv-title">${esc(p.short || p.title)}</h3>
+          <details class="sv-official"><summary>Ինչպես է գրված ${p.gov && p.gov.length ? 'կառավարության որոշման' : 'ավագանու որոշման'} մեջ</summary><p>${esc(p.title)}</p></details>
+          ${amd > 0 ? `<p class="sv-amt"><b>${money(amd)}</b><span>պետական բյուջեից${(p.gov || []).length > 1 ? `՝ ${p.gov.length} որոշմամբ` : ''}</span></p>`
+            : amd < 0 ? `<p class="sv-amt sv-amt-wait"><b>Գումարը նվազեցվել է</b><span>${money(-amd)}-ով, տե՛ս որոշումը</span></p>`
+            : `<p class="sv-amt sv-amt-wait"><b>Գումար դեռ չկա</b><span>${p.gov && p.gov.length ? 'որոշման հավելվածում գումարը չի գտնվել' : 'կառավարության որոշում դեռ չի գտնվել'}</span></p>`}
+          <ol class="sv-steps">
+            ${c ? step(true, 'Ավագանու հավանություն', `<a href="${esc(c.url)}">N ${esc(c.no)} որոշում, ${day(c.date)}</a>`)
+              : p.program === 'participatory' ? step('na', 'Բնակիչների քվեարկություն', '<span>Ծրագիրն ընտրվել է մասնակցային բյուջետավորմամբ</span>')
+                : pre ? step('na', 'Ավագանու հավանություն', '<span>Մինչև միավորումը (11.11.2026) նախկին համայնքների ավագանիների որոշումները այստեղ չենք հավաքում</span>')
+                  : step(false, 'Ավագանու հավանություն', '<span>Ավագանու որոշումը դեռ չի գտնվել</span>')}
+            ${step(!!(p.gov || []).length, 'Կառավարության որոշում', gov || '<span>Դեռ չկա։ Ստուգվում է ամեն օր</span>')}
+            ${step(!!(p.proc || []).length, 'Գնում', pr ? pr + '<small class="sv-what">Գտնվել է ըստ բնակավայրի և աշխատանքի տեսակի</small>' : '<span>11.11.2026-ից հետո հրապարակված գնումներում դեռ չի գտնվել</span>')}
+          </ol>
+        </article>`;
+      };
+      const draw = () => {
+        const list = SV.filter((p) => (!place || (p.settlements || []).includes(place)) && (!year || (p.years || [p.year]).map(String).includes(year)))
+          .sort((a, b) => (b.year || 0) - (a.year || 0) || svStage(b) - svStage(a) || svAmd(b) - svAmd(a));
+        const places = new Set(SV.flatMap((p) => p.settlements || []));
+        const govTotal = SV.reduce((t, g) => t + (g.gov || []).reduce((u, x) => u + (x.amd || 0), 0), 0);
+        const opts = ['<option value="">Բոլոր բնակավայրերը</option>'].concat(S.filter((s) => places.has(s.name)).map((s) => `<option${s.name === place ? ' selected' : ''}>${esc(s.name)}</option>`)).join('');
+        sv.innerHTML = `<div class="sv-kpis">
+            <div><b>${SV.length}</b><span>ծրագիր</span></div>
+            <div><b>${money(govTotal)}</b><span>պետական բյուջեից՝ գտնված որոշումներով</span></div>
+            <div><b>${places.size}</b><span>բնակավայր</span></div>
+          </div>
+          ${SV.some((p) => p.program === 'participatory') ? '<p class="sv-note"><span class="pill pill-head">Մասնակցային բյուջե</span> նշանով ծրագրերն ընտրել են բնակիչները՝ քվեարկությամբ, իսկ պետությունը դրանք ֆինանսավորում է առանձին ծրագրով։</p>' : ''}
+          <div class="sv-tools">
+            ${years.length > 1 ? `<div class="seg" role="group" aria-label="Տարի"><button type="button" data-year="" aria-pressed="${!year}">Բոլորը</button>${years.map((y) => `<button type="button" data-year="${y}" aria-pressed="${String(y) === year}">${y}</button>`).join('')}</div>` : ''}
+            <label class="sr" for="sv-place">Բնակավայր</label>
+            <select id="sv-place">${opts}</select>
+          </div>
+          ${list.length ? `<div class="sv-grid">${list.map(card).join('')}</div>`
+            : `<p class="sv-empty">${place ? `${esc(gen(place))} համար` : 'Այս ընտրությամբ'} սուբվենցիոն ծրագիր չի գտնվել։</p>`}
+          <p class="sv-src">Աղբյուրները՝ <a href="https://www.e-gov.am/gov-decrees/">կառավարության որոշումներ (e-gov.am)</a>, <a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?nt=1&amp;dt=CouncilorDecision">ավագանու որոշումներ</a>, <a href="https://gnumner.minfin.am/">gnumner.minfin.am</a>։ Գումարները՝ որոշումների հավելվածներից, առանց կլորացման։${SVD.checked ? ` Ստուգվել է՝ ${stamp(SVD.checked)}։` : ''}</p>`;
+      };
+      sv.addEventListener('change', (ev) => {
+        if (ev.target.id === 'sv-place') { place = ev.target.value; draw(); }
+      });
+      sv.addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-year]');
+        if (b) { year = b.dataset.year; draw(); }
+      });
+      draw();
     }
     const proc = $('proc');
     if (proc) {

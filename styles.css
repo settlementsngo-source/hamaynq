@@ -4481,3 +4481,67 @@ html { scroll-padding-top: 136px; }
 }
 @media (prefers-reduced-motion: reduce) { .tabs a { transition: none; } .tabs a:active { transform: none; } }
 @media (max-width: 1060px) { .menu .btn + .btn { margin-top: 12px; } }
+
+/* Subvention projects (subvencianer.html) */
+.sv-sec { padding-top: 40px; }
+.sv-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 28px; padding: 0; list-style: none; }
+.sv-flow li { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--rc); background: var(--soft-blue); }
+.sv-flow li > b { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 15px; }
+.sv-flow strong { display: block; font-size: 16px; font-weight: 600; color: var(--ink); }
+.sv-flow span { color: var(--graphite); font-size: 14px; line-height: 1.45; }
+.sv-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.sv-kpis div { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--rc); background: #fff; }
+.sv-kpis b { display: block; color: var(--brand-ink); font-size: 26px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.sv-kpis span { color: var(--graphite); font-size: 14px; }
+.sv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+.sv-tools select { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: 500 15px/1 var(--font); color: var(--ink); }
+.sv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sv-card { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--rc); background: #fff; }
+.sv-top { display: flex; align-items: center; gap: 10px; color: var(--graphite); font-size: 14px; }
+.sv-places { font-weight: 600; color: var(--copper-ink); }
+.sv-title { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.35; }
+.sv-title { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sv-official { margin: -4px 0 0; color: var(--graphite); font-size: 13px; line-height: 1.45; }
+.sv-official summary { width: fit-content; color: var(--brand); cursor: pointer; }
+.sv-official p { margin: 6px 0 0; }
+.sv-amt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--brand-50); }
+.sv-amt b { color: var(--brand-ink); font-size: 20px; font-variant-numeric: tabular-nums; }
+.sv-amt span { color: var(--graphite); font-size: 14px; }
+.sv-amt-wait { background: var(--soft-blue); }
+.sv-amt-wait b { color: var(--graphite); font-size: 16px; }
+.sv-steps { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.sv-steps li { display: flex; gap: 10px; font-size: 14px; line-height: 1.45; }
+.sv-steps li > i { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--line); }
+.sv-steps li.is-done > i { border-color: var(--brand); background: var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.sv-steps b { display: block; color: var(--ink); font-weight: 600; }
+.sv-steps li.is-wait b { color: var(--graphite); }
+.sv-steps span { color: var(--graphite); }
+.sv-steps a { color: var(--brand); }
+.sv-sum { margin-left: 8px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sv-pdf { font-size: 13px; }
+.sv-empty { padding: 20px; border: 1px dashed var(--line); border-radius: var(--rc); color: var(--graphite); }
+.sv-src { margin-top: 18px; color: var(--graphite); font-size: 14px; }
+.sett-sv small { display: block; color: var(--graphite); font-size: 13px; }
+@media (max-width: 900px) {
+  .sv-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .sv-flow, .sv-kpis { grid-template-columns: minmax(0, 1fr); }
+  .sv-kpis b { font-size: 22px; }
+  .sv-card { padding: 16px; }
+  .sv-tools select { width: 100%; }
+}
+.sv-tools .seg { border-color: var(--line); border-radius: 10px; background: #fff; }
+.sv-tools .seg button { min-height: 38px; color: var(--ink-2); border-radius: 8px; }
+.sv-tools .seg button:hover { color: var(--brand); }
+.sv-tools .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.sv-what { display: block; margin-bottom: 4px; color: var(--graphite); font-size: 13px; }
+.sv-line { display: block; }
+.sv-steps li.is-na > i { border-color: var(--line); background: linear-gradient(var(--graphite), var(--graphite)) center / 8px 2px no-repeat; }
+.sv-steps li.is-na b { color: var(--graphite); }
+.sv-note { margin: 0 0 16px; color: var(--graphite); font-size: 14px; line-height: 1.6; }
+/* seven sections: between the phone layout and 1180 px the tabs are a little tighter, so that all fit */
+@media (min-width: 1061px) and (max-width: 1180px) {
+  .tabs { gap: 5px; }
+  .tabs a { padding: 0 9px; font-size: 14px; }
+}
