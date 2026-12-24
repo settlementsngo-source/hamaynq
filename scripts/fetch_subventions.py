@@ -18,7 +18,7 @@ What it does
      Vayots Dzor, the Yeghegnadzor community or one of its settlements; and the PDF of
      those annexes, so that every figure can be checked against the original.
 
-Only public pages, a few requests at a time. Each decision is read once: index.json
+Only public pages, a few requests at a time; the newest decisions are opened first. Each decision is read once: index.json
 remembers what was checked, so a daily run opens only the new ones.
 
 Usage: python3 scripts/fetch_subventions.py [FIRST_MONTH [LAST_MONTH]]   (YYYY-MM)
@@ -43,7 +43,9 @@ UA = 'Mozilla/5.0 (compatible; hamaynq.am data bot; +https://hamaynq.am)'
 OUT = os.environ.get('EGOV_CACHE', 'cache/egov')
 SITE_JSON = os.environ.get('SITE_JSON', 'data/site.json')
 BUDGET_MIN = float(os.environ.get('EGOV_MINUTES', '70'))   # stop opening new decisions after this
-WORKERS = 3
+WORKERS = 6
+CHECK_VERSION = 2   # records checked by an older rule are opened again
+KEEP_PDF = os.environ.get('EGOV_KEEP_PDF', '1') != '0'
 MAX_FILE = 30 * 1024 * 1024
 
 MONTHS = {m: i for i, m in enumerate(
@@ -128,6 +130,14 @@ def list_month(y, m):
     return out
 
 
+def _safe_list(y, m):
+    try:
+        return list_month(y, m)
+    except Exception as e:
+        print(f'{y}-{m:02d}: list failed: {e}', file=sys.stderr)
+        return None
+
+
 def wanted(title):
     t = title.replace(' ', '').upper()
     return any(k in t for k in TITLE_KEYS)
@@ -141,7 +151,7 @@ def check(dec, words):
         u = href if href.startswith('http') else BASE + href
         if u not in links:
             links.append(u)
-    rec = dict(dec, files=[], subvention=False, place=False, checked=dt.date.today().isoformat())
+    rec = dict(dec, files=[], subvention=False, place=False, v=CHECK_VERSION, checked=dt.date.today().isoformat())
     if not links:
         rec['note'] = 'no PDF'
         return rec
@@ -149,22 +159,36 @@ def check(dec, words):
     annexes = [u for u in links if u not in main]
     text = pdf_text(get(main[0], binary=True))
     low = text.lower()
-    rec['subvention'] = 'սուբվենց' in low
+    strong = [w for w in words if w != 'վայոց ձոր']
+    # The projects' table is in the first annex (the change to the budget law's subvention table);
+    # the decision itself does not always use the word, so the first annex is always read.
+    keep = [(main[0], text, None)]
+    first_low = ''
+    if annexes:
+        data = get(annexes[0], binary=True)
+        t = pdf_text(data)
+        first_low = t.lower()
+        if any(w in first_low for w in words):
+            keep.append((annexes[0], t, data))
+    rec['subvention'] = 'սուբվենց' in low or 'սուբվենց' in first_low
     if not rec['subvention']:
         return rec
+    # the later annexes repeat the same rows for the Government's own decision; they are read
+    # only when the first did not name the community or a settlement (at most 8)
+    if not any(w in first_low for w in strong):
+        for u in annexes[1:9]:
+            try:
+                data = get(u, binary=True)
+            except Exception as e:
+                rec.setdefault('errors', []).append(f'{u}: {e}')
+                continue
+            t = pdf_text(data)
+            lt = t.lower()
+            if any(w in lt for w in words):
+                keep.append((u, t, data))
+                if any(w in lt for w in strong):
+                    break
     key = f"{dec['id']}"
-    keep = [(main[0], text, None)]
-    for u in annexes[:60]:
-        try:
-            data = get(u, binary=True)
-        except Exception as e:
-            rec.setdefault('errors', []).append(f'{u}: {e}')
-            continue
-        t = pdf_text(data)
-        lt = t.lower()
-        if any(w in lt for w in words):
-            keep.append((u, t, data))
-        time.sleep(0.3)
     rec['place'] = len(keep) > 1 or any(w in low for w in words)
     if not rec['place']:
         return rec
@@ -174,7 +198,7 @@ def check(dec, words):
         with open(txt, 'w', encoding='utf-8') as f:
             f.write(t)
         entry = {'url': u, 'text': txt}
-        if data is not None:
+        if data is not None and KEEP_PDF:
             pdf = f'{OUT}/pdf/{key}-{name}.pdf'
             with open(pdf, 'wb') as f:
                 f.write(data)
@@ -199,17 +223,30 @@ def main():
     seen = index['decisions']
     words = place_words()
 
-    todo, listed = [], 0
-    for y, m in months(first, last):
-        try:
-            decs = list_month(y, m)
-        except Exception as e:
-            print(f'{y}-{m:02d}: list failed: {e}', file=sys.stderr)
+    # A month older than last month is listed once: its wanted decisions are kept in the index
+    # ("listed"), so that a later run only opens what is left instead of listing it again.
+    done_months = set(index.setdefault('months_done', []))
+    queue = index.setdefault('listed', {})
+    recent = f'{prev.year}-{prev.month:02d}'
+    listed = 0
+    to_list = [(y, m) for y, m in months(first, last) if f'{y}-{m:02d}' not in done_months]
+    with cf.ThreadPoolExecutor(4) as pool:
+        lists = dict(zip(to_list, pool.map(lambda ym: _safe_list(*ym), to_list)))
+    for (y, m), decs in lists.items():
+        ym = f'{y}-{m:02d}'
+        if decs is None:
             continue
         listed += len(decs)
-        todo += [d for d in decs if wanted(d['title']) and str(d['id']) not in seen]
-        print(f'{y}-{m:02d}: {len(decs)} decisions', flush=True)
-    print(f'{listed} listed, {len(todo)} to open', flush=True)
+        for d in decs:
+            if wanted(d['title']):
+                queue[str(d['id'])] = d
+        if ym < recent:
+            done_months.add(ym)
+        print(f'{ym}: {len(decs)} decisions', flush=True)
+    index['months_done'] = sorted(done_months)
+    todo = sorted((d for k, d in queue.items() if (seen.get(k) or {}).get('v') != CHECK_VERSION and first <= d['date'][:7] <= last),
+                  key=lambda d: d['date'], reverse=True)
+    print(f'{listed} listed now, {len(todo)} to open', flush=True)
 
     done = 0
 
