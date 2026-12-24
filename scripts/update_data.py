@@ -863,6 +863,7 @@ def add_plain(data):
 # ---------------------------------------------------------------------------
 # What is new in this run, for notifications (scripts/notify_telegram.py).
 NEWS = ROOT / "data" / "news.json"
+SUBV = ROOT / "data" / "subventions.json"   # scripts/build_subventions.py
 
 
 def lot_title(l):
@@ -870,6 +871,33 @@ def lot_title(l):
         area = f"{str(round(l['area_ha'], 4)).replace('.', ',')} հա " if l.get("area_ha") else ""
         return f"{area}{(l.get('purpose') or '') + ' նշանակության ' if l.get('purpose') else ''}հողամաս".strip()
     return l.get("item") or "Շարժական գույք"
+
+
+def merge_subventions(data):
+    """Puts data/subventions.json into the site data. A Government decision that was not on the
+    site before becomes a news item (none on the first run, so that old decisions are not sent)."""
+    if not SUBV.exists():
+        return []
+    try:
+        sv = json.loads(SUBV.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"subventions.json not read: {e}", file=sys.stderr)
+        return []
+    before = data.get("subventions")
+    seen = {(p["id"], g["no"], g["date"]) for p in (before or {}).get("projects", []) for g in p.get("gov", [])}
+    data["subventions"] = sv
+    if before is None:
+        return []
+    items = []
+    for p in sv.get("projects", []):
+        for g in p.get("gov", []):
+            if (p["id"], g["no"], g["date"]) in seen:
+                continue
+            amd = f" — {g['amd']:,} դրամ".replace(",", "\u00a0") if g.get("amd") else ""
+            items.append({"kind": "subvention", "label": f"Կառավարության որոշում {g['no']}", "date": g["date"],
+                          "title": f"Պետական համաֆինանսավորում (սուբվենցիա)՝ {p.get('short') or p['title']}{amd}",
+                          "url": g["url"], "settlements": p.get("settlements") or []})
+    return items
 
 
 def build_news(new_dec, new_head, new_proc, new_ann, new_lots, changed_lots, old_problems, problems):
@@ -984,6 +1012,7 @@ def main():
     data["admin_heads"] = admin_heads(data["head"])
     add_plain(data)
     news = build_news(new_dec, new_head, new_proc, new_ann, new_lots, changed_lots, data.get("problems"), problems)
+    news["items"] += merge_subventions(data)
     if problems is not None:
         data["problems"] = problems
         data["problems_checked"] = yeg_stamp()
