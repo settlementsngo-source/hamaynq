@@ -1,0 +1,380 @@
+{
+ "decisions": {
+  "43947": {
+   "budget_year": 2025,
+   "checked": "2026-12-24",
+   "date": "2024-12-27",
+   "files": [
+    {
+     "chars": 70975,
+     "dotation": true,
+     "name": "2060.pdf",
+     "ours": false,
+     "size": 669898
+    },
+    {
+     "chars": 28890,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/1.Հավելված N1 աղյուսակN 1_5դեֆիցիտի.xlsx",
+     "ours": true,
+     "size": 75113
+    },
+    {
+     "chars": 2078,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/10.Հավելված N5 աղյուսակ N5. ճանապարհների ընթացիկ պահպանություն.xlsx",
+     "ours": false,
+     "size": 13294
+    },
+    {
+     "chars": 4176,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/11.Հավելված N5 աղյուսակ N6 սուբվենցիաներ համայնքներին.xlsx",
+     "ours": false,
+     "size": 17328
+    },
+    {
+     "chars": 110540,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/12.Հավելված N5 աղյուսակ N7-7 3 ԴՐԱՄԱՇՆՈՐՀՆԵՐ.xlsx",
+     "ours": true,
+     "size": 305336
+    },
+    {
+     "chars": 12460,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/13. Հավելված N5 աղյուսակ N9 ազգային նվագարաններ.xlsx",
+     "ours": true,
+     "size": 26720
+    },
+    {
+     "chars": 6121,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/14.Հավելված N 5 աղյուսակ N 10 բնապահպանական վճարներ.xlsx",
+     "ours": false,
+     "size": 18474
+    },
+    {
+     "chars": 19412,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/15.Հավելված N 6 Պետական տուրքեր_այլ եկամուտներ.xlsx",
+     "ours": false,
+     "size": 27844
+    },
+    {
+     "chars": 5473,
+     "dotation": true,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/16. Հավելված N 7. Դոտացիա.xlsx",
+     "ours": true,
+     "size": 18424
+    },
+    {
+     "chars": 4958,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/17.Հավելված N 8 Ցանկ Երևան.xlsx",
+     "ours": false,
+     "size": 17505
+    },
+    {
+     "chars": 685835,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/18.Հավելված N9. Արդյունքային ցուցանիշներ՝ ըստ ԲԳԿ-ների.xlsx",
+     "ours": true,
+     "size": 499309
+    },
+    {
+     "chars": 894210,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/19.Հավելված N9.1 Արդյունքային ցուցանիշներ՝ ըստ ԲՍԿ-ների.xlsx",
+     "ours": true,
+     "size": 607835
+    },
+    {
+     "chars": 577,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/2.Հավելված N2 Եկամուտներ.xlsx",
+     "ours": false,
+     "size": 16144
+    },
+    {
+     "chars": 1041987,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/20.Հավելված N10 Գնումներ.xlsx",
+     "ours": false,
+     "size": 943846
+    },
+    {
+     "chars": 6589,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/21.Հավելված N 11 ՄԱԶԾ ցուցակ.xlsx",
+     "ours": false,
+     "size": 20301
+    },
+    {
+     "chars": 9652,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/22. Հավելված N12-կարգ.docx",
+     "ours": false,
+     "size": 23315
+    },
+    {
+     "chars": 10635,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/23.Հավելված N 13 Վերաբաշխում.xlsx",
+     "ours": false,
+     "size": 47267
+    },
+    {
+     "chars": 197184,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/3.Հավելված N3 Գործառական.xlsx",
+     "ours": false,
+     "size": 151563
+    },
+    {
+     "chars": 864999,
+     "dotation": true,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/4.Հավելված N 4.Ըստ միջոցառումների_Տնտեսագիտական.xlsx",
+     "ours": false,
+     "size": 558836
+    },
+    {
+     "chars": 9567,
+     "dotation": true,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/5.Հավելված_N4.1_Տնտեսագիտական. դաս..xlsx",
+     "ours": false,
+     "size": 20176
+    },
+    {
+     "chars": 313896,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/6.Հավելված N5 աղյուսակ N1_Ըստ ծրագրերի և միջոցառումների.xlsx",
+     "ours": false,
+     "size": 173383
+    },
+    {
+     "chars": 76225,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/7.Հավելված N5 աղյուսակ N2. կապիտալ ծախսեր.xlsx",
+     "ours": true,
+     "size": 172479
+    },
+    {
+     "chars": 83008,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/8.Հավելված N5 աղյուսակ N3 վարկային ծրագրեր.xlsx",
+     "ours": false,
+     "size": 75420
+    },
+    {
+     "chars": 54957,
+     "dotation": false,
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/9.Հավելված N5 աղյուսակ N4 դրամաշնորհային ծրագրեր.xlsx",
+     "ours": false,
+     "size": 55076
+    }
+   ],
+   "id": 43947,
+   "kept": [
+    {
+     "from": "https://www.e-gov.am/u_files/file/decrees/kar/GVC5-942A-FC4F-6AAF/7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar",
+     "name": "7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d/16. Հավելված N 7. Դոտացիա.xlsx",
+     "text": "cache/dotation/txt/43947-7709b8339f1619f67a4373916c7e8ae34dcf1d3eecd5fb148d4cf16ea3a416fa.rar.d_16._Հավելված_N_7._Դոտացիա.xlsx.txt"
+    }
+   ],
+   "no": "2060-Ն",
+   "title": "ՀԱՅԱՍՏԱՆԻ ՀԱՆՐԱՊԵՏՈՒԹՅԱՆ 2025 ԹՎԱԿԱՆԻ ՊԵՏԱԿԱՆ ԲՅՈՒՋԵԻ ԿԱՏԱՐՈՒՄՆ ԱՊԱՀՈՎՈՂ ՄԻՋՈՑԱՌՈՒՄՆԵՐԻ ՄԱՍԻՆ",
+   "unpacked_with": "7z",
+   "url": "https://www.e-gov.am/gov-decrees/item/43947/"
+  },
+  "45886": {
+   "budget_year": 2026,
+   "checked": "2026-12-24",
+   "date": "2025-12-25",
+   "files": [
+    {
+     "chars": 81322,
+     "dotation": true,
+     "name": "1910.pdf",
+     "ours": false,
+     "size": 794778
+    },
+    {
+     "chars": 17939,
+     "dotation": false,
+     "name": "ardir.rar.d/1.Հավելված N1 աղյուսակN 1_5դեֆիցիտի.xlsx",
+     "ours": true,
+     "size": 235275
+    },
+    {
+     "chars": 1881,
+     "dotation": false,
+     "name": "ardir.rar.d/10.Հավելված N5 աղյուսակ N5. ճանապարհների ընթացիկ պահպանություն.xlsx",
+     "ours": false,
+     "size": 14114
+    },
+    {
+     "chars": 5722,
+     "dotation": false,
+     "name": "ardir.rar.d/11.Հավելված N5 աղյուսակ N6 սուբվենցիաներ համայնքներին.xlsx",
+     "ours": false,
+     "size": 18475
+    },
+    {
+     "chars": 102947,
+     "dotation": false,
+     "name": "ardir.rar.d/12.Հավելված N5 աղյուսակ N7-7 3 ԴՐԱՄԱՇՆՈՐՀՆԵՐ.xlsx",
+     "ours": true,
+     "size": 441511
+    },
+    {
+     "chars": 12868,
+     "dotation": false,
+     "name": "ardir.rar.d/13. Հավելված N5 աղյուսակ N9 ազգային նվագարաններ.xlsx",
+     "ours": true,
+     "size": 26190
+    },
+    {
+     "chars": 6946,
+     "dotation": false,
+     "name": "ardir.rar.d/14.Հավելված N 5 աղյուսակ N 10 բնապահպանական վճարներ.xlsx",
+     "ours": false,
+     "size": 18842
+    },
+    {
+     "chars": 19015,
+     "dotation": false,
+     "name": "ardir.rar.d/15.Հավելված N6 այլ եկամուտներ_պետական տուրքեր.xlsx",
+     "ours": false,
+     "size": 29210
+    },
+    {
+     "chars": 7160,
+     "dotation": true,
+     "name": "ardir.rar.d/16. Հավելված N 7. Դոտացիա.xlsx",
+     "ours": true,
+     "size": 19056
+    },
+    {
+     "chars": 4438,
+     "dotation": false,
+     "name": "ardir.rar.d/17.Հավելված N 8 Ցանկ Երևան.xlsx",
+     "ours": false,
+     "size": 17288
+    },
+    {
+     "chars": 667266,
+     "dotation": false,
+     "name": "ardir.rar.d/18.Հավելված N9. Արդյունքային ցուցանիշներ՝ ըստ ԲԳԿ-ների.xlsx",
+     "ours": true,
+     "size": 609071
+    },
+    {
+     "chars": 841994,
+     "dotation": false,
+     "name": "ardir.rar.d/19.Հավելված N9.1 Արդյունքային ցուցանիշներ՝ ըստ ԲՍԿ-ների.xlsx",
+     "ours": true,
+     "size": 728231
+    },
+    {
+     "chars": 596,
+     "dotation": false,
+     "name": "ardir.rar.d/2.Հավելված N2 Եկամուտներ.xlsx",
+     "ours": false,
+     "size": 15948
+    },
+    {
+     "chars": 950761,
+     "dotation": false,
+     "name": "ardir.rar.d/20.Հավելված N10 Գնումներ.xlsx",
+     "ours": false,
+     "size": 855865
+    },
+    {
+     "chars": 13163,
+     "dotation": false,
+     "name": "ardir.rar.d/21.Հավելված N 11 անդամակցություն.xlsx",
+     "ours": true,
+     "size": 44398
+    },
+    {
+     "chars": 7628,
+     "dotation": false,
+     "name": "ardir.rar.d/22.Հավելված N 12 ՄԱԶԾ ցուցակ.xlsx",
+     "ours": false,
+     "size": 20740
+    },
+    {
+     "chars": 30259,
+     "dotation": false,
+     "name": "ardir.rar.d/23.Հավելված N 13 Վերաբաշխում.xlsx",
+     "ours": true,
+     "size": 71268
+    },
+    {
+     "chars": 193653,
+     "dotation": false,
+     "name": "ardir.rar.d/3.Հավելված N3 Գործառական.xlsx",
+     "ours": false,
+     "size": 149282
+    },
+    {
+     "chars": 828369,
+     "dotation": true,
+     "name": "ardir.rar.d/4.Հավելված N 4.Ըստ միջոցառումների_Տնտեսագիտական.xlsx",
+     "ours": false,
+     "size": 541689
+    },
+    {
+     "chars": 9610,
+     "dotation": true,
+     "name": "ardir.rar.d/5.Հավելված_N4.1_Տնտեսագիտական. դաս..xlsx",
+     "ours": false,
+     "size": 20062
+    },
+    {
+     "chars": 306393,
+     "dotation": false,
+     "name": "ardir.rar.d/6.Հավելված N5 աղյուսակ N1_Ըստ ծրագրերի և միջոցառումների.xlsx",
+     "ours": false,
+     "size": 171718
+    },
+    {
+     "chars": 66204,
+     "dotation": false,
+     "name": "ardir.rar.d/7.Հավելված N5 աղյուսակ N2. կապիտալ ծախսեր.xlsx",
+     "ours": true,
+     "size": 81058
+    },
+    {
+     "chars": 81323,
+     "dotation": false,
+     "name": "ardir.rar.d/8.Հավելված N5 աղյուսակ N3 վարկային ծրագրեր.xlsx",
+     "ours": false,
+     "size": 74275
+    },
+    {
+     "chars": 50223,
+     "dotation": false,
+     "name": "ardir.rar.d/9.Հավելված N5 աղյուսակ N4 դրամաշնորհային ծրագրեր.xlsx",
+     "ours": false,
+     "size": 51429
+    }
+   ],
+   "id": 45886,
+   "kept": [
+    {
+     "from": "https://www.e-gov.am/u_files/file/decrees/kar/GV6C-6961-4928-F526/ardir.rar",
+     "name": "ardir.rar.d/16. Հավելված N 7. Դոտացիա.xlsx",
+     "text": "cache/dotation/txt/45886-ardir.rar.d_16._Հավելված_N_7._Դոտացիա.xlsx.txt"
+    }
+   ],
+   "no": "1910-Ն",
+   "title": "ՀԱՅԱՍՏԱՆԻ ՀԱՆՐԱՊԵՏՈՒԹՅԱՆ 2026 ԹՎԱԿԱՆԻ ՊԵՏԱԿԱՆ ԲՅՈՒՋԵԻ ԿԱՏԱՐՈՒՄՆ ԱՊԱՀՈՎՈՂ ՄԻՋՈՑԱՌՈՒՄՆԵՐԻ ՄԱՍԻՆ",
+   "unpacked_with": "7z",
+   "url": "https://www.e-gov.am/gov-decrees/item/45886/"
+  }
+ },
+ "source": "https://www.e-gov.am/gov-decrees/",
+ "updated": "2026-12-24T18:47:38+00:00"
+}
