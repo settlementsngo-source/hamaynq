@@ -4650,9 +4650,9 @@ a.src-n:hover { color: var(--brand-ink); text-decoration: underline; }
   .tabs a { padding: 6px 10px; font-size: 14px; }
 }
 /* procurement: documents of one procurement under its row */
-.pg-docs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: -4px 0 0; padding: 0 8px 12px 66px; font-size: 13px; line-height: 1.5; }
+.pg-docs { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: -4px 0 0; padding: 0 8px 12px 66px; font-size: 13px; line-height: 1.5; }
 .pg-docs span { font-size: 13px; font-weight: 600; }
-.rows .pg-docs a { display: inline; padding: 0; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+.rows .pg-docs a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 2px; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
 .rows .pg-docs a:hover { background: none; color: var(--brand-ink); }
 @media (max-width: 640px) { .pg-docs { padding-left: 0; } }
 /* report form: the next step is named from the start */
