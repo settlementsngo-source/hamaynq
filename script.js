@@ -334,6 +334,7 @@
           <div class="sett-actions">
             <button type="button" class="btn btn-line-dark btn-sm" data-share>Կիսվել հղումով</button>
             <button type="button" class="btn btn-line-dark btn-sm" data-qr aria-expanded="false" aria-controls="sett-qr">QR կոդ</button>
+            <a class="btn btn-dark btn-sm" href="bnakavayr/${esc(s.slug)}.html">Բնակավայրի էջը</a>
             <a class="btn btn-line-dark btn-sm" href="poster.html#${esc(s.slug)}" target="_blank" rel="noopener">Տպելու թերթիկ</a>
             ${tgOf(name) ? `<a class="btn btn-line-dark btn-sm" href="${esc(tgOf(name))}" target="_blank" rel="noopener">Ծանուցումներ Telegram-ում</a>` : ''}
           </div>
@@ -395,6 +396,7 @@
       const url = linkOf(current);
       if (e.target.closest('[data-share]')) {
         const title = `${current}. ի՞նչ է արվում բնակավայրի համար`;
+        const url = byName[current] ? `${siteUrl}bnakavayr/${byName[current].slug}.html` : linkOf(current);
         try {
           if (navigator.share) { await navigator.share({ title, url }); return; }
           await navigator.clipboard.writeText(url);
