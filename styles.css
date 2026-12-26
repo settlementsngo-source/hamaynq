@@ -4712,3 +4712,25 @@ a.src-n:hover { color: var(--brand-ink); text-decoration: underline; }
   .sp-kpis div + div { border-left: 0; }
   .sp-mon, .sp-links { grid-template-columns: 1fr; }
 }
+
+/* The section tabs are the only list of sections: on phones and tablets the menu keeps just «Մեր մասին» and «Միանալ նախաձեռնությանը» */
+@media (max-width: 1060px) {
+  .menu-secs { display: none; }
+}
+/* phones: the six short tabs in three columns, icon above the label, and «Պետական բյուջեից հատկացումներ» as a full row below them */
+@media (max-width: 560px) {
+  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 10px; }
+  .tabs a { flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 58px; padding: 6px 2px; font-size: 12.5px; line-height: 1.15; text-align: center; }
+  .tabs a svg { display: block; flex: none; }
+  .tabs a[href="subvencianer.html"] { grid-column: 1 / -1; order: 1; flex-direction: row; gap: 8px; min-height: 44px; }
+  .tabs .tab-2l { display: inline; font-size: inherit; }
+}
+@media (max-width: 340px) { .tabs a { font-size: 11px; } }
+
+/* «Նորությունները Telegram-ով» in the phone and tablet menu, below «Միանալ նախաձեռնությանը»; on computers the header keeps its two buttons */
+.menu .btn-tg-menu { display: none; }
+@media (max-width: 1060px) {
+  .menu .btn-tg-menu { display: inline-flex; justify-content: center; border: 1px solid #b9dcf2; background: #eaf5fc; color: #0b6aa6; animation-name: shine-ring-tg; }
+  .menu .btn-tg-menu:hover { border-color: #0b6aa6; }
+}
+@keyframes shine-ring-tg { 0% { box-shadow: 0 0 0 0 rgba(34, 158, 217, .45); } 70% { box-shadow: 0 0 0 10px rgba(34, 158, 217, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 158, 217, 0); } }
