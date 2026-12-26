@@ -2577,7 +2577,7 @@
    "url": "https://gnumner.minfin.am/website/images/original/ba845740.pdf"
   }
  ],
- "updated": "2026-12-26T00:20+04:00",
+ "updated": "2026-12-26T08:58+04:00",
  "upcoming": [
   {
    "date": "2027-02-11",
@@ -3943,7 +3943,7 @@
    "url": "https://e-auctions.am/lot-inner/3073"
   }
  ],
- "auctions_checked": "2026-12-26T00:20+04:00",
+ "auctions_checked": "2026-12-26T08:58+04:00",
  "head": [
   {
    "no": "0222-Ա",
@@ -6639,9 +6639,9 @@
   "villages": {}
  },
  "decisions_checked": "2026-12-26T00:14+04:00",
- "procurement_checked": "2026-12-26T00:20+04:00",
+ "procurement_checked": "2026-12-26T08:58+04:00",
  "subventions": {
-  "checked": "2026-12-26T00:15+04:00",
+  "checked": "2026-12-26T08:53+04:00",
   "source": "https://www.e-gov.am/gov-decrees/",
   "projects": [
    {
@@ -7032,6 +7032,12 @@
      }
     ],
     "proc": [
+     {
+      "date": "2026-12-25",
+      "url": "https://armeps.am/epps/cft/listContractDocuments.do?resourceId=12721746",
+      "section_short": "Բաց մրցույթ",
+      "what": "Եղեգնաձորի համայնքապետարանի կարիքների համար` Եղեգնաձոր համայնքի Եղեգնաձոր բնակավայրի ոռոգման ցանցերի վերակառուցման աշխատանքների ընթացքում տեխնիկական հսկողության…"
+     },
      {
       "date": "2026-12-03",
       "url": "https://gnumner.minfin.am/website/images/original/cd9fe461.pdf",
@@ -7505,7 +7511,7 @@
   ]
  },
  "dotations": {
-  "checked": "2026-12-26T00:16+04:00",
+  "checked": "2026-12-26T08:54+04:00",
   "source": "https://www.e-gov.am/gov-decrees/",
   "years": {
    "2025": {

@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-26T00:15+04:00",
+ "checked": "2026-12-26T08:53+04:00",
  "source": "https://www.e-gov.am/gov-decrees/",
  "projects": [
   {
@@ -390,6 +390,12 @@
     }
    ],
    "proc": [
+    {
+     "date": "2026-12-25",
+     "url": "https://armeps.am/epps/cft/listContractDocuments.do?resourceId=12721746",
+     "section_short": "Բաց մրցույթ",
+     "what": "Եղեգնաձորի համայնքապետարանի կարիքների համար` Եղեգնաձոր համայնքի Եղեգնաձոր բնակավայրի ոռոգման ցանցերի վերակառուցման աշխատանքների ընթացքում տեխնիկական հսկողության…"
+    },
     {
      "date": "2026-12-03",
      "url": "https://gnumner.minfin.am/website/images/original/cd9fe461.pdf",
