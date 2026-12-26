@@ -9,7 +9,8 @@
  *   GET  /api/confirm, /api/unsub   links from those e-mails
  *   POST /tg              Telegram webhook: status buttons for the NGO, /start sub_<place> for residents
  *   GET  /setup           points the bot's webhook here (safe to open more than once)
- *   cron (every 15 min)   sends residents the news of their settlement from hamaynq.am/data/news.json
+ *   cron (every 15 min)   sends residents the news of their settlement from hamaynq.am/data/news.json;
+ *                         at 10:00 Yerevan time checks that the site's data sources still update (see dataHealth)
  *                         (09:00–21:00 Yerevan time), clears old rate-limit rows, and deletes the
  *                         names and contacts of reports closed more than 12 months ago
  *
@@ -382,6 +383,12 @@ async function onTelegram(req, env) {
     return new Response('ok');
   }
 
+  if (text === '/health' && isAdmin(env, chat)) {
+    const h = await dataHealth(env);
+    await reply(healthText(h, 'Տվյալների ստուգում. կա խնդիր'), { parse_mode: 'HTML' });
+    return new Response('ok');
+  }
+
   if (text === '/logout' && isAdmin(env, chat)) {
     await kvSet(env, 'session_ver', String(Number(await sessionVer(env)) + 1));
     await reply('Բոլոր բաց ադմինի էջերը փակված են։ Նոր մուտքի համար գրեք /admin։');
@@ -464,6 +471,72 @@ async function confirmOrUnsub(url, env, unsub) {
 /* ---------- daily news for subscribers, in chunks ---------- */
 async function kvGet(env, k) { const r = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first(); return r ? r.v : null; }
 async function kvSet(env, k, v) { await env.DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, v).run(); }
+
+/* ---------- daily check of the site's data: the NGO hears in Telegram when a source stops updating ----------
+   The 08:17 update and the site rebuild are done by 10:00, so the check runs once a day at 10:00 Yerevan time
+   (and on /health). A failed source is reported any day. "No new records" counts working days only
+   (weekends and HOLIDAYS skipped): the community does not publish on non-working days. */
+const HEALTH_HOUR = 10;
+const fmtStamp = (iso) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}, ${iso.slice(11, 16)}` : 'երբեք');
+const fmtDay = (ymd) => (ymd ? `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}.${ymd.slice(0, 4)}` : '—');
+const hoursSince = (iso) => (iso ? (Date.now() - new Date(iso).getTime()) / 3600e3 : Infinity);
+const newestDay = (list) => (list || []).reduce((m, x) => (x && x.date > m ? x.date : m), '');
+function workdaysBetween(from, to, env) {                  // working days strictly after `from` and before `to` (YYYY-MM-DD)
+  if (!from) return Infinity;
+  const d = new Date(from + 'T00:00:00Z'), end = new Date(to + 'T00:00:00Z');
+  let n = 0;
+  for (d.setUTCDate(d.getUTCDate() + 1); d < end; d.setUTCDate(d.getUTCDate() + 1)) if (isWorkday(d, env)) n += 1;
+  return n;
+}
+async function dataHealth(env) {
+  let d;
+  try {
+    const r = await fetch(`${env.SITE || 'https://hamaynq.am'}/data/site.json?t=${Date.now()}`);
+    if (!r.ok) return { problems: [`Կայքի տվյալների ֆայլը չբացվեց (պատասխան՝ ${r.status})։`], facts: [] };
+    d = await r.json();
+  } catch (e) {
+    return { problems: ['Կայքի տվյալների ֆայլը չբացվեց կամ վնասված է։'], facts: [] };
+  }
+  const today = dayStr(now());
+  const yeg = d.head_checked || d.decisions_checked;
+  const head = newestDay(d.head), proc = newestDay(d.procurement);
+  const problems = [];
+  if (hoursSince(d.updated) > 26) problems.push(`Ամենօրյա թարմացումը չի աշխատել։ Վերջինը՝ ${fmtStamp(d.updated)}։ Ստուգեք GitHub-ի Actions բաժինը։`);
+  if (hoursSince(yeg) > 30) problems.push(`yeghegnadzor.am-ի էջերը չեն հավաքվել ${fmtStamp(yeg)}-ից ի վեր։ Ստուգեք, որ համակարգիչը միացված է, և երեկոյան հավաքն աշխատում է։`);
+  if (hoursSince(d.procurement_checked) > 26) problems.push(`gnumner.minfin.am-ը չի պատասխանում։ Գնումները վերջին անգամ թարմացվել են ${fmtStamp(d.procurement_checked)}-ին։`);
+  if (hoursSince(d.auctions_checked) > 26) problems.push(`e-auctions.am-ը չի պատասխանում։ Աճուրդները վերջին անգամ թարմացվել են ${fmtStamp(d.auctions_checked)}-ին։`);
+  const gapHead = workdaysBetween(head, today, env), gapProc = workdaysBetween(proc, today, env);
+  if (hoursSince(yeg) <= 30 && gapHead >= 2) problems.push(`Համայնքի ղեկավարի նոր որոշում չկա ${gapHead} աշխատանքային օր (վերջինը՝ ${fmtDay(head)})։ Սովորաբար որոշումներ լինում են ամեն աշխատանքային օր, ուստի հնարավոր է՝ yeghegnadzor.am-ի էջը փոխվել է։`);
+  if (hoursSince(d.procurement_checked) <= 26 && gapProc >= 3) problems.push(`Նոր գնման հայտարարություն չկա ${gapProc} աշխատանքային օր (վերջինը՝ ${fmtDay(proc)})։ Հնարավոր է՝ gnumner.minfin.am-ի որոնումը փոխվել է։`);
+  const facts = [
+    `Վերջին թարմացումը՝ ${fmtStamp(d.updated)}`,
+    `yeghegnadzor.am՝ ${fmtStamp(yeg)}`,
+    `gnumner.minfin.am՝ ${fmtStamp(d.procurement_checked)}`,
+    `e-auctions.am՝ ${fmtStamp(d.auctions_checked)}`,
+    `Ղեկավարի վերջին որոշումը՝ ${fmtDay(head)}`,
+    `Վերջին գնման հայտարարությունը՝ ${fmtDay(proc)}`,
+  ];
+  return { problems, facts };
+}
+function healthText(h, title) {
+  if (!h.problems.length) return '<b>Տվյալների ստուգում. ամեն ինչ կարգին է։</b>\n\n' + h.facts.map(escHtml).join('\n');
+  return `<b>${escHtml(title)}</b>\n\n` + h.problems.map((p) => '• ' + escHtml(p)).join('\n\n')
+    + '\n\nՄինչև խնդրի լուծումը կայքը ցույց է տալիս վերջին հաջողված թարմացման տվյալները։ Կրկին ստուգել՝ /health';
+}
+async function dailyHealth(env) {
+  const t = local(now());
+  if (t.getUTCHours() !== HEALTH_HOUR) return;
+  const today = dayStr(now());
+  if ((await kvGet(env, 'health_day')) === today) return;
+  await kvSet(env, 'health_day', today);
+  const h = await dataHealth(env);
+  const wasBad = (await kvGet(env, 'health_bad')) === '1';
+  let text = null;
+  if (h.problems.length) text = healthText(h, 'hamaynq.am. տվյալների թարմացման խնդիր');
+  else if (wasBad) text = '<b>hamaynq.am. տվյալների բոլոր աղբյուրները կրկին թարմանում են։</b>\n\n' + h.facts.map(escHtml).join('\n');
+  await kvSet(env, 'health_bad', h.problems.length ? '1' : '0');
+  if (text) for (const chat of admins(env)) await tg(env, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true });
+}
 
 async function collectNews(env) {
   const r = await fetch(`${env.NEWS_URL || (env.SITE || 'https://hamaynq.am') + '/data/news.json'}`, { cf: { cacheTtl: 300 } }).catch(() => null);
@@ -831,6 +904,7 @@ export default {
         await ensureSchema(env);
         await collectNews(env);
         await sendDigests(env);
+        await dailyHealth(env);
         if (local(now()).getUTCHours() === 3 && local(now()).getUTCMinutes() < 15) await housekeeping(env);
       } catch (e) { console.error(e && e.stack || e); }
     })());
