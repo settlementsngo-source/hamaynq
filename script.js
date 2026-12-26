@@ -939,6 +939,8 @@
         place: 'Ընտրեք բնակավայրը։', text: 'Նկարագրեք խնդիրը մի քանի բառով (առնվազն 10 նիշ)։', consent: 'Նշեք համաձայնության վանդակը։',
         too_fast: 'Մի պահ սպասեք և նորից սեղմեք «Ուղարկել»։', limit: 'Այս սարքից վերջին ժամում արդեն մի քանի ահազանգ է ուղարկվել։ Փորձեք ավելի ուշ կամ գրեք settlementsngo@gmail.com հասցեին։',
         check: 'Ստուգումը չանցավ։ Թարմացրեք էջը և նորից փորձեք։',
+        links: 'Խնդրում ենք ահազանգում հղումներ չգրել։ Լուսանկար կամ փաստաթուղթ ուղարկելու համար գրեք settlementsngo@gmail.com հասցեին։',
+        busy: 'Ձևը հիմա ծանրաբեռնված է։ Փորձեք մեկ ժամից կամ գրեք settlementsngo@gmail.com հասցեին։',
       };
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -954,12 +956,12 @@
             body: JSON.stringify({
               place: c.place, cat: c.catName || null, addr: c.addr, text: c.what, urgent: $('rp-urgent').checked,
               name: $('rp-name').value.trim(), contact: $('rp-contact').value.trim(), consent: true,
-              website: $('rp-website').value, t: shownAt, turnstile: window.turnstile ? window.turnstile.getResponse() : undefined,
+              website: $('rp-website').value, t: shownAt, elapsed: Date.now() - shownAt, turnstile: window.turnstile ? window.turnstile.getResponse() : undefined,
             }),
           });
           const r = await res.json().catch(() => ({}));
           if (!res.ok || !r.ok) throw new Error(r.error || 'server');
-          done.innerHTML = `<p class="rp-step"><b>✓</b>Ահազանգը գրանցված է</p>
+          done.innerHTML = `<p class="rp-step"><b>✓</b>${r.repeat ? 'Այս ահազանգն արդեն գրանցված էր' : 'Ահազանգը գրանցված է'}</p>
             <p class="rp-num">${esc(r.num || '')}</p>
             <p>Պահեք այս համարը։ Մենք ահազանգը կստուգենք և կփոխանցենք համայնքապետարանին, իսկ ընթացքը կերևա <a href="#register">ահազանգերի ցանկում</a>։</p>
             ${info.register ? `<p><a class="btn btn-line" href="#subscribe" data-sub-place="${esc(c.place)}">Ստանալ «${esc(c.place)}» բնակավայրի նորությունները Telegram-ով</a></p>` : ''}
@@ -1056,6 +1058,7 @@
       const SUB_ERR = {
         name: 'Գրեք անունը և ազգանունը։', phone: 'Ստուգեք հեռախոսահամարը։', email: 'Ստուգեք էլ. փոստի հասցեն։', place: 'Ընտրեք բնակավայրը։',
         consent: 'Նշեք համաձայնության վանդակը։', limit: 'Այս սարքից այսօր արդեն մի քանի գրանցում է արվել։ Փորձեք վաղը։', bot_off: 'Բաժանորդագրությունը ժամանակավորապես անհասանելի է։',
+        busy: 'Գրանցումը հիմա ծանրաբեռնված է։ Փորձեք մեկ ժամից։',
       };
       const subErrHome = subErr ? [subErr.parentNode, subErr.nextSibling] : [];
       const subFail = (msg, el) => {
