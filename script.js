@@ -1045,6 +1045,7 @@
         } catch (x) {
           rg.innerHTML = '<p class="rg-empty">Ցանկը հիմա չհաջողվեց բեռնել։ Փորձեք մի փոքր ուշ։</p>';
         }
+        if (window.pinHash) window.pinHash();
       };
       if (rg) {
         rg.addEventListener('change', (e) => { if (e.target.id === 'rg-place') { rgPlace = e.target.value; drawRegister(); } });
@@ -1114,6 +1115,7 @@
         fetch(`${API}/api/info`).then((r) => r.json()).then((i) => {
           info = i || {};
           if (!info.register) $('subscribe').hidden = true;
+          if (window.pinHash) window.pinHash();
           if (info.turnstile) {
             const box = $('rp-turnstile');
             box.className = 'cf-turnstile';
@@ -1349,4 +1351,26 @@
     hh.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
   }
   kick();
+})();
+
+/* A link to a part of a page (ahazang.html#subscribe, gnumner.html#auc, mer-masin.html#join …). The browser jumps
+   before the script has shown hidden sections and filled lists from the service, so the target ends up lower than
+   the screen. Until the reader scrolls or taps on their own, the target is put back at the top of the screen (under
+   the header). Settlement addresses (bnakavayrer.html#shatin) are handled by the map itself. */
+(() => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id || (window.SITE && (SITE.settlements || []).some((x) => x.slug === id))) return;
+  let own = false;
+  const stop = () => { own = true; };
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
+  const pin = () => {
+    if (own) return;
+    const el = document.getElementById(id);
+    if (el && !el.hidden && el.getClientRects().length) el.scrollIntoView({ block: 'start' });
+  };
+  window.pinHash = pin;
+  pin();
+  addEventListener('load', pin);
+  [300, 1000, 2500].forEach((t) => setTimeout(pin, t));
+  setTimeout(() => { own = true; }, 8000);                      // after a few seconds the page is the reader's
 })();
