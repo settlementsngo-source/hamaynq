@@ -13,4 +13,14 @@ DESCRIPTION:Աղբյուր՝ Ավագանու 11.11.2026 թ. N 5-Ա որո
  շում https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=03aa
  6278-28ba-4a47-97a6-638700453bdb
 END:VEVENT
+BEGIN:VEVENT
+UID:session-2026-12-28@bnakavayreri-monitor
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20261228
+SUMMARY:Եղեգնաձորի ավագանու արտահերթ նիստ
+LOCATION:Եղեգնաձորի համայնքապետարան
+DESCRIPTION:Աղբյուր՝ Նիստի էջը yeghegnadzor.am-ում https
+ ://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&nt=1&g=50e912f6-6211
+ -4fb3-a29a-37b2df4093b4
+END:VEVENT
 END:VCALENDAR

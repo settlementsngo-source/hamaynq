@@ -474,7 +474,7 @@
    "topic": "Կառուցվածք, նշանակումներ",
    "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=4d25acee-e008-4aaa-889c-ea5d406d6f03",
    "settlements": [],
-   "plain": "Որոշվել է, թե որտեղ են աշխատելու համայնքի ղեկավարը, ավագանին և գյուղերի վարչական ղեկավարները։"
+   "plain": "Որոշվել է, թե որտեղ են աշխատելու համայնքի ղեկավարը, ավագանին և բնակավայրերի վարչական ղեկավարները։"
   },
   {
    "no": "10-Ա",
@@ -566,7 +566,7 @@
    "settlements": [
     "Աղավնաձոր"
    ],
-   "plain": "Ավագանին նախնական համաձայնություն է տվել ընկերության նախատեսած գործունեությանը գյուղի տարածքում։"
+   "plain": "Ավագանին նախնական համաձայնություն է տվել ընկերության նախատեսած գործունեությանը բնակավայրի տարածքում։"
   },
   {
    "no": "19-Ա",
@@ -578,7 +578,7 @@
    "settlements": [
     "Եղեգնաձոր"
    ],
-   "plain": "Ավագանին նախնական համաձայնություն է տվել ընկերության նախատեսած գործունեությանը գյուղի տարածքում։"
+   "plain": "Ավագանին նախնական համաձայնություն է տվել ընկերության նախատեսած գործունեությանը բնակավայրի տարածքում։"
   },
   {
    "no": "20-Ա",
@@ -699,8 +699,7 @@
  },
  "budget2027": {
   "status": "waiting",
-  "checked": "2026-12-16",
-  "note": "2027 թ. բյուջեի նախագիծը yeghegnadzor.am-ի որոշումների նախագծերում դեռ չկա"
+  "checked": "2026-12-26T21:47+04:00"
  },
  "procurement": [
   {
@@ -2703,7 +2702,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4394"
@@ -2725,7 +2723,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4393"
@@ -2747,7 +2744,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4352"
@@ -2769,7 +2765,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4351"
@@ -2791,7 +2786,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4350"
@@ -2813,7 +2807,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4349"
@@ -2835,7 +2828,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4348"
@@ -2857,7 +2849,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4347"
@@ -2879,7 +2870,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4389"
@@ -2901,7 +2891,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4385"
@@ -2923,7 +2912,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4383"
@@ -2945,7 +2933,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4382"
@@ -2967,7 +2954,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4380"
@@ -2989,7 +2975,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4379"
@@ -3011,7 +2996,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4376"
@@ -3033,7 +3017,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4375"
@@ -3055,7 +3038,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4372"
@@ -3077,7 +3059,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4370"
@@ -3099,7 +3080,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4369"
@@ -3121,7 +3101,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4368"
@@ -3143,7 +3122,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4367"
@@ -3165,7 +3143,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4366"
@@ -3187,7 +3164,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4364"
@@ -3209,7 +3185,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4363"
@@ -3231,7 +3206,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4362"
@@ -3253,7 +3227,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4361"
@@ -3275,7 +3248,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4360"
@@ -3297,7 +3269,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4359"
@@ -3319,7 +3290,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4357"
@@ -3341,7 +3311,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4356"
@@ -3363,7 +3332,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4354"
@@ -3385,7 +3353,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4353"
@@ -3407,7 +3374,6 @@
    "kind": "land",
    "item": null,
    "settlements": [
-    "Արենի",
     "Խաչիկ"
    ],
    "url": "https://e-auctions.am/lot-inner/4387"
@@ -7063,7 +7029,7 @@
      "Գլաձոր"
     ],
     "all": false,
-    "community": "Եղեգեաձոր",
+    "community": "Եղեգնաձոր",
     "program": "participatory",
     "year": 2026,
     "council": null,
@@ -7079,7 +7045,8 @@
     "proc": [],
     "years": [
      2026
-    ]
+    ],
+    "typo_note": "«Եղեգեաձոր» գրությունը կառավարության որոշման բնօրինակից է։"
    },
    {
     "id": "e03c9c76b1",
