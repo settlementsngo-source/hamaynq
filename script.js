@@ -817,7 +817,7 @@
               ${list.length ? '<ul class="rows proc-rows ld-rows">' + list.slice(0, all ? list.length : FIRST).map((d) => `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code><span><b>${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>${twoLines(d)}</span><time datetime="${d.date}">${dm(d.date)}</time></a></li>`).join('') + '</ul>'
                 : '<p class="proc-empty">Այս ընտրությամբ որոշում չկա։</p>'}
               ${!all && list.length > FIRST ? `<button type="button" class="btn btn-line-dark proc-all ld-all">Ցույց տալ բոլոր ${list.length}-ը</button>` : ''}
-              <p class="proc-note">Աղբյուրը՝ <a href="${esc((D.sources && D.sources.head) || '#')}">yeghegnadzor.am, համայնքի ղեկավարի որոշումներ</a>։ Բնակավայրը որոշվում է որոշման տեքստից (օր.՝ «գյուղ Գլաձոր», «Արփի բնակավայրի»)։ Մասնավոր անձանց անունները չենք ցուցադրում. ամբողջական տեքստը՝ հղումով։</p>
+              <p class="proc-note">Աղբյուրը՝ <a href="${esc((D.sources && D.sources.head) || '#')}">yeghegnadzor.am, համայնքի ղեկավարի որոշումներ</a>։ Բնակավայրը որոշվում է որոշման տեքստից (օր.՝ «գյուղ Շատին», «Գլաձոր բնակավայրի»)։ Մասնավոր անձանց անունները չենք ցուցադրում. ամբողջական տեքստը՝ հղումով։</p>
             </div>
           </div>`;
       };
