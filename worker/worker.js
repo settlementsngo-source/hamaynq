@@ -46,7 +46,8 @@ const STATUS = {
 };
 const CLOSED = new Set(['answered', 'resolved', 'duplicate']);
 
-const LIMITS = { text: [10, 2000], addr: 150, name: 80, contact: 100, perHour: 3, perDay: 10 };
+const LIMITS = { text: [10, 2000], addr: 150, name: 80, contact: 100, perHour: 3, perDay: 10, allPerHour: 20, regAllPerHour: 30 };
+const LINK = /https?:\/\/|www\.|\bt\.me\/|\bbit\.ly\//i;                // spam almost always carries a link; residents rarely do
 const TZ_MS = 4 * 3600e3;                                        // Armenia: UTC+4, no daylight saving
 const DIGEST_HOURS = [9, 21];                                    // residents get news between 09:00 and 21:00
 const SENDS_PER_RUN = 40;                                        // Workers allow 50 outside requests per run
@@ -212,6 +213,16 @@ function publicView(r, env) {
   };
 }
 
+async function floodAlert(env, what) {
+  const last = await kvGet(env, 'flood_' + what);
+  if (last && Date.now() - new Date(last).getTime() < 3600e3) return;
+  await kvSet(env, 'flood_' + what, now());
+  const text = what === 'report'
+    ? `<b>Ահազանգերի ձևը վերջին ժամում ստացել է ${LIMITS.allPerHour} ահազանգ։</b>\n\nՆորերը մինչև ժամի ավարտը չեն ընդունվում։ Եթե սա սպամ է, թաքցրեք դրանք «Թաքցնել (սպամ)» կոճակով կամ ադմինի էջում (/admin)։`
+    : `<b>Բաժանորդագրության ձևը վերջին ժամում ստացել է ${LIMITS.regAllPerHour} գրանցում։</b>\n\nՆորերը մինչև ժամի ավարտը չեն ընդունվում։ Ստուգեք ցանկը ադմինի էջում (/admin)։`;
+  for (const chat of admins(env)) await tg(env, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true });
+}
+
 async function createReport(req, env, ip) {
   let b;
   try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
@@ -222,7 +233,10 @@ async function createReport(req, env, ip) {
   if (!NAMES.has(place)) return json({ error: 'place' }, 400);
   if (text.length < LIMITS.text[0]) return json({ error: 'text' }, 400);
   if (!b.consent) return json({ error: 'consent' }, 400);
-  if (typeof b.t === 'number' && Date.now() - b.t < 3000) return json({ error: 'too_fast' }, 400);
+  // time spent on the form, measured in the browser (immune to a wrong clock); older pages send only the start time
+  const spent = typeof b.elapsed === 'number' ? b.elapsed : typeof b.t === 'number' ? Date.now() - b.t : -1;
+  if (spent < 3000) return json({ error: 'too_fast' }, 400);
+  if (LINK.test([text, b.addr, b.name].join(' '))) return json({ error: 'links' }, 400);
 
   if (env.TURNSTILE_SECRET) {
     const fd = new FormData();
@@ -234,8 +248,13 @@ async function createReport(req, env, ip) {
   const ipHash = (await hmac(secretKey(env), 'ip:' + ip)).slice(0, 32);
   const hour = new Date(Date.now() - 3600e3).toISOString();
   const dayAgo = new Date(Date.now() - 86400e3).toISOString();
+  // the same text for the same place within a day (a second tap, a resend): the first report's number, nothing new
+  const dup = await env.DB.prepare('SELECT id FROM reports WHERE place = ? AND text = ? AND created > ? ORDER BY id DESC LIMIT 1').bind(place, text, dayAgo).first();
+  if (dup) return json({ ok: true, num: num(dup.id), place, bot: env.BOT_USERNAME || null, repeat: true });
   const c = await env.DB.prepare('SELECT SUM(at > ?) AS h, COUNT(*) AS d FROM hits WHERE ip_hash = ? AND at > ?').bind(hour, ipHash, dayAgo).first();
   if ((c?.h || 0) >= LIMITS.perHour || (c?.d || 0) >= LIMITS.perDay) return json({ error: 'limit' }, 429);
+  const all = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE created > ?').bind(hour).first();
+  if ((all?.n || 0) >= LIMITS.allPerHour) { await floodAlert(env, 'report'); return json({ error: 'busy' }, 429); }
 
   const at = now();
   const row = await env.DB.prepare(`INSERT INTO reports (created, place, cat, addr, text, name, contact, urgent, status, status_at, public)
@@ -646,9 +665,12 @@ async function register(req, env, ip) {
   if (!places.length) return json({ error: 'place' }, 400);
   if (!b.consent) return json({ error: 'consent' }, 400);
   if (!env.BOT_USERNAME) return json({ error: 'bot_off' }, 503);
+  if (LINK.test(first + ' ' + last)) return json({ error: 'name' }, 400);
   const ipHash = (await hmac(secretKey(env), 'reg:' + ip)).slice(0, 32);
   const c = await env.DB.prepare('SELECT COUNT(*) AS d FROM hits WHERE ip_hash = ? AND at > ?').bind(ipHash, new Date(Date.now() - 86400e3).toISOString()).first();
   if ((c?.d || 0) >= 10) return json({ error: 'limit' }, 429);
+  const all = await env.DB.prepare('SELECT COUNT(*) AS n FROM people WHERE created > ?').bind(new Date(Date.now() - 3600e3).toISOString()).first();
+  if ((all?.n || 0) >= LIMITS.regAllPerHour) { await floodAlert(env, 'register'); return json({ error: 'busy' }, 429); }
   const token = randomToken().slice(0, 24);
   await env.DB.batch([
     env.DB.prepare('INSERT INTO people (created, first_name, last_name, phone, email, places, token) VALUES (?, ?, ?, ?, ?, ?, ?)')
