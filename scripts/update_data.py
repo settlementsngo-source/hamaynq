@@ -431,7 +431,9 @@ def num(sv):
 
 
 def lot_settlements(title, names):
-    hits = settlements_in(title, names)
+    # "Արենի համայնքի Խաչիկ գյուղ": the former community's name is not the lot's place
+    clean = re.sub(r"(?:Եղեգնաձոր|Արենի|Եղեգիս)\s+համայնք\w*", " ", title, flags=re.I)
+    hits = settlements_in(clean, names) or settlements_in(title, names)
     if re.search(r"(ՔԱՂԱՔ|Ք\.)\s*ԵՂԵԳՆԱՁՈՐ", title.upper()) and "Եղեգնաձոր" not in hits:
         hits.insert(0, "Եղեգնաձոր")
     return hits
@@ -454,6 +456,40 @@ def parse_lot(page):
         "purpose": (g(r"նպատակային նշանակությունը\s*(\S+)") or "").lower() or None,
         "function": (g(r"գործառնական նշանակությունը\s*(.+?)\s+Հողամասի մակերեսը") or "").lower() or None,
     }
+
+
+def fix_lot_places(lots):
+    """A lot named after two places keeps the one its cadastre code belongs to.
+    The code's settlement part (e.g. 10-025 = Խաչիկ) is learned from the lots that name one place."""
+    by = {}
+    for l in lots:
+        s = l.get("settlements") or []
+        if len(s) == 1 and l.get("cadastre"):
+            by.setdefault(l["cadastre"][:6], set()).add(s[0])
+    for l in lots:
+        s = l.get("settlements") or []
+        own = by.get((l.get("cadastre") or "")[:6], set())
+        if len(s) > 1 and len(own) == 1 and next(iter(own)) in s:
+            l["settlements"] = [next(iter(own))]
+
+
+def budget_status(data):
+    """The 2027 budget card: adopted once a council decision on the 2027 budget appears; the check date
+    is the day the council's decisions were last read from yeghegnadzor.am."""
+    b = data.get("budget2027") or {}
+    hit = next((d for d in data.get("decisions", [])
+                if re.search(r"2027\s*(?:թ|ԹՎ)", d.get("title", ""), re.I) and re.search(r"բյուջե", d.get("title", ""), re.I)
+                and not re.search(r"փոփոխ", d.get("title", ""), re.I)), None)
+    if hit:
+        b["status"] = "adopted"
+        b["decision"] = {k: hit.get(k) for k in ("no", "date", "url", "title")}
+    else:
+        b["status"] = "waiting"
+        b.pop("decision", None)
+    b.pop("note", None)
+    if data.get("decisions_checked"):
+        b["checked"] = data["decisions_checked"]
+    data["budget2027"] = b
 
 
 def fetch_eauctions(names, known):
@@ -502,8 +538,21 @@ def write_ics(data):
     """Calendar file with the announced upcoming council sessions (times in Yerevan, UTC+4)."""
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//bnakavayreri-hamachap-zargacum//sessions//HY",
              "CALSCALE:GREGORIAN", "X-WR-CALNAME:Եղեգնաձորի ավագանու նիստեր"]
-    for s in data.get("upcoming", []):
+    today = date.today().isoformat()
+    ahead = [{"date": x["date"], "type": x.get("type", "նիստ"), "source": "Նիստի էջը yeghegnadzor.am-ում", "url": x.get("url", "")}
+             for x in data.get("sessions", []) if x.get("date", "") >= today
+             and not any(u.get("date") == x["date"] for u in data.get("upcoming", []))
+             and not any(d.get("date") == x["date"] for d in data.get("decisions", []))]
+    for s in data.get("upcoming", []) + ahead:
         if not s.get("date"):
+            continue
+        if not s.get("time"):
+            uid = f"session-{s['date']}@bnakavayreri-monitor"
+            lines += ["BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{date.today():%Y%m%d}T000000Z",
+                      f"DTSTART;VALUE=DATE:{s['date'].replace('-', '')}",
+                      "SUMMARY:Եղեգնաձորի ավագանու " + s.get("type", "նիստ").lower(),
+                      "LOCATION:" + (s.get("place") or "Եղեգնաձորի համայնքապետարան").replace(",", "\\,"),
+                      "DESCRIPTION:Աղբյուր՝ " + s.get("source", "") + " " + s.get("url", ""), "END:VEVENT"]
             continue
         hh, mm = (s.get("time") or "00:00").split(":")
         utc_h = int(hh) - 4
@@ -613,6 +662,10 @@ def place_in_text(text, names):
                 if re.match(rf"\s+[{UP}]+Ի\s+[{UP}]+(ՅԱՆ|ԵԱՆ|ՈՎ)", after):
                     continue
                 if re.search(r"(ՔԱՂԱՔԱՑԻ|ԺԱՌԱՆԳ|ՀԱՆԳՈՒՑՅԱԼ)\s$", pre):
+                    continue
+                if re.search(rf"[{UP}]{{2,}}(ՅԱՆ|ԵԱՆ|ՈՎ|ՈՒՆԻ)(Ի|ԻՆ)?\s$", t[max(0, i - 30):i]):   # surname first
+                    continue
+                if re.match(rf"\s+[{UP}]{{3,}}Ի(?=[\s,.;]|$)", after) and not re.match(r"\s+(ՀԱՄԱՅՆՔԻ|ՄԱՐԶԻ|ՀԱՆՐԱՊԵՏՈՒԹՅԱՆ)", after):
                     continue
                 if key == "ԵՂԵԳՆԱՁՈՐ":
                     ok = re.search(r"(Ք[.․]|ՔԱՂԱՔ)\s?$", pre) or (
@@ -849,15 +902,13 @@ def add_plain(data):
     for s in data.get("settlements", []):
         s["gen"], s["loc"] = gen_of(s["name"]), loc_of(s["name"])
     for d in data.get("head", []):
-        if not d.get("plain"):
-            p = plain_head(d)
-            if p:
-                d["plain"] = p
+        p = plain_head(d)
+        if p:
+            d["plain"] = p
     for d in data.get("decisions", []):
-        if not d.get("plain"):
-            p = plain_council(d["title"])
-            if p:
-                d["plain"] = p
+        p = plain_council(d["title"])
+        if p:
+            d["plain"] = p
 
 
 # ---------------------------------------------------------------------------
@@ -1023,6 +1074,7 @@ def main():
     for l in new_lots:
         by_id[l["id"]] = l
     data["auctions"] = sorted(by_id.values(), key=lambda l: (l.get("start") or "", l["id"]), reverse=True)
+    fix_lot_places(data["auctions"])
     for s in new_ses:
         data["sessions"].append(s)
     data["sessions"].sort(key=lambda s: s["date"])
@@ -1037,6 +1089,7 @@ def main():
     data["head"] = sorted(new_head + data.get("head", []), key=lambda d: (d["date"], head_num(d["no"])), reverse=True)
     data["admin_heads"] = admin_heads(data["head"])
     add_plain(data)
+    budget_status(data)
     news = build_news(new_dec, new_head, new_proc, new_ann, new_lots, changed_lots, data.get("problems"), problems)
     news["items"] += merge_subventions(data)
     news["items"] += merge_dotations(data)

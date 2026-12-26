@@ -294,6 +294,12 @@ def main():
     for p in projects.values():
         p['settlements'].sort(key=lambda n: order.index(n) if n in order else 99)
         p['years'] = sorted({int(g['date'][:4]) for g in p['gov']} | ({p['year']} if not p['gov'] else set()))
+    # misspellings in the Government's annexes: the community field is corrected, the text stays as written
+    for p in projects.values():
+        if 'Եղեգեաձոր' in p.get('title', ''):
+            p['typo_note'] = '«Եղեգեաձոր» գրությունը կառավարության որոշման բնօրինակից է։'
+        if p.get('community') == 'Եղեգեաձոր':
+            p['community'] = 'Եղեգնաձոր'
     yerevan = dt.timezone(dt.timedelta(hours=4))   # the site shows Yerevan time
     when = dt.datetime.fromisoformat(checked) if checked else dt.datetime.now(dt.timezone.utc)
     out = {'checked': when.astimezone(yerevan).isoformat(timespec='minutes'),
