@@ -139,7 +139,13 @@
     const pad = (n) => String(n).padStart(2, '0');
     const now = new Date();
     const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-    const upcoming = (D.upcoming || []).filter((u) => u.date >= todayIso);
+    /* Sessions ahead: the planned ones and any session whose page is already on yeghegnadzor.am
+       but which has not been held yet (an extraordinary session is listed before it meets). */
+    const heldSession = (s) => s.date < todayIso || decisions.some((d) => d.date === s.date);
+    const upcoming = (D.upcoming || []).filter((u) => u.date >= todayIso)
+      .concat((D.sessions || []).filter((s) => !heldSession(s) && !(D.upcoming || []).some((u) => u.date === s.date))
+        .map((s) => ({ date: s.date, type: s.type, place: '', source: 'Նիստի էջը yeghegnadzor.am-ում', url: s.url, fromPage: true })))
+      .sort((a, b) => a.date.localeCompare(b.date));
     const announcements = D.announcements || [];
     const MERGER = '2026-11-11';
     const money = (n) => int(n) + NB + '֏';
@@ -467,7 +473,7 @@
           <div class="next-body">
             <p class="next-label">Հաջորդ նիստը</p>
             <h3>${+u.date.slice(8, 10)} ${MONTHS_GEN[+u.date.slice(5, 7) - 1]} ${u.date.slice(0, 4)} թ.${u.time ? `, ժամը ${esc(u.time)}` : ''}</h3>
-            <p>${esc(u.type)}, ${esc(u.place || '')}${left >= 0 ? `. մնաց ${left} օր` : ''}</p>
+            <p>${esc(u.type)}${u.place ? `, ${esc(u.place)}` : ''}${left === 0 ? '. այսօր' : left > 0 ? `. մնաց ${left} օր` : ''}</p>
             <p class="next-src">Աղբյուրը՝ <a href="${esc(u.url)}">${esc(u.source)}</a></p>
             <a class="btn btn-dark next-cal" href="data/sessions.ics" download="eghegnadzor-avagani-nister.ics">Ավելացնել օրացույցում</a>
           </div>
@@ -486,7 +492,7 @@
     /* Timeline by month */
     const tl = $('tl');
     if (tl) {
-      const sessions = (D.sessions || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      const sessions = (D.sessions || []).filter(heldSession).sort((a, b) => a.date.localeCompare(b.date));
       const months = [...new Set(sessions.map((s) => s.date.slice(0, 7)).concat(decisions.map((d) => d.date.slice(0, 7)), upcoming.map((u) => u.date.slice(0, 7))))].sort();
       const maxDec = Math.max(1, ...months.map((m) => decisions.filter((d) => d.date.startsWith(m)).length));
       tl.innerHTML = `<p class="tl-key"><span><i class="sw sw-a" aria-hidden="true"></i>Կոնկրետ բնակավայրի համար</span><span><i class="sw sw-n" aria-hidden="true"></i>Այլ որոշումներ</span></p>`
@@ -507,7 +513,7 @@
               + `<p class="tl-links">${linksHtml}</p></li>`;
           }).join('');
           const plans = upcoming.filter((u) => u.date.startsWith(m));
-          const planHtml = plans.map((u) => `<li class="tl-session tl-plan"><time datetime="${u.date}">${dm(u.date)}</time><div><h4>Սպասվող նիստ<span>${esc(u.type)}${u.time ? `, ժամը ${esc(u.time)}` : ''}</span></h4><p class="tl-plan-src">Օրը սահմանված է՝ <a href="${esc(u.url)}">${esc(u.source)}</a></p></div><p class="tl-links"><a href="data/sessions.ics" download="eghegnadzor-avagani-nister.ics">Օրացույցում</a></p></li>`).join('');
+          const planHtml = plans.map((u) => `<li class="tl-session tl-plan"><time datetime="${u.date}">${dm(u.date)}</time><div><h4>Սպասվող նիստ<span>${esc(u.type)}${u.time ? `, ժամը ${esc(u.time)}` : ''}</span></h4><p class="tl-plan-src">${u.fromPage ? 'Նիստը հրավիրված է՝' : 'Օրը սահմանված է՝'} <a href="${esc(u.url)}">${esc(u.source)}</a></p></div><p class="tl-links"><a href="data/sessions.ics" download="eghegnadzor-avagani-nister.ics">Օրացույցում</a></p></li>`).join('');
           if (!ses.length && !dec.length) {
             return `<div class="tl-month tl-month-plan"><div class="tl-head"><h3>${monthName(m)}</h3><p class="tl-nums-plan">${plans.length} սպասվող նիստ</p></div><ol class="tl-sessions">${planHtml}</ol></div>`;
           }
@@ -529,10 +535,13 @@
       const b = D.budget2027 || {};
       const amend = decisions.find((d) => d.no === '17-Ն');
       const plans = procurement.filter((p) => p.buyer === 'community' && /համայնքի կարիքների համար 2026թ\. կատարվող գնումների պլան/i.test(p.title) && /փոփոխված/i.test(p.title));
-      budget.innerHTML = `<div class="app-bar"><span>Բյուջե <b>/ 2027</b></span><span>Ստուգվել է՝ ${stamp(b.checked)}</span></div>
+      const bd = b.status === 'adopted' && b.decision;
+      budget.innerHTML = `<div class="app-bar"><span>Բյուջե <b>/ 2027</b></span><span>Ստուգվել է՝ ${stamp(b.checked || D.decisions_checked)}</span></div>
         <div class="app-body">
-          <p class="wait-line"><i aria-hidden="true"></i>Սպասվում է</p>
-          <p>Միավորված համայնքի 2027 թ. բյուջեի նախագիծը yeghegnadzor.am-ի որոշումների նախագծերում դեռ չկա։</p>
+          ${bd ? `<p class="wait-line is-ok"><i aria-hidden="true"></i>Ընդունված է</p>
+          <p>Ավագանին 2027 թ. բյուջեն ընդունել է <a href="${esc(bd.url)}">N ${esc(bd.no)} որոշմամբ</a> (${day(bd.date)})։ Թվերը կավելացվեն որոշման փաստաթղթից։</p>`
+          : `<p class="wait-line"><i aria-hidden="true"></i>Սպասվում է</p>
+          <p>Միավորված համայնքի 2027 թ. բյուջեի մասին որոշում ավագանու որոշումների մեջ դեռ չկա։ Կայքը դա ստուգում է ամեն օր։</p>`}
           <p>2026 թ. շարունակում են գործել նախկին երեք համայնքների բյուջեները${amend ? `, որոնք փոփոխվել են <a href="${esc(amend.url)}">17-Ն որոշմամբ</a>` : ''}։</p>
           ${plans.length ? `<p>Համայնքի 2026 թ. գնումների պլանի փոփոխված տարբերակը gnumner.minfin.am-ում հրապարակվել է ${plans.length} անգամ՝ վերջինը ${day(plans[0].date)}-ին։</p>` : ''}
           <p>Բյուջեի հրապարակումից հետո ծախսերը կբաշխվեն ըստ բնակավայրերի, իսկ քարտեզի «Բյուջե 2027» շերտում կերևան գումարները։ Թվերը կվերցվեն միայն պաշտոնական փաստաթղթից։</p>
@@ -596,7 +605,7 @@
         return `<article class="sv-card" data-places="${esc((p.settlements || []).join('|'))}">
           <div class="sv-top"><span class="pill pill-council">${esc((p.years || [p.year]).join('–'))}</span>${p.program === 'participatory' ? '<span class="pill pill-head">Մասնակցային բյուջե</span>' : ''}<span class="sv-places">${places}</span></div>
           <h3 class="sv-title">${esc(p.short || p.title)}</h3>
-          <details class="sv-official"><summary>Ինչպես է գրված ${p.gov && p.gov.length ? 'կառավարության որոշման' : 'ավագանու որոշման'} մեջ</summary><p>${esc(p.title)}</p></details>
+          <details class="sv-official"><summary>Ինչպես է գրված ${p.gov && p.gov.length ? 'կառավարության որոշման' : 'ավագանու որոշման'} մեջ</summary><p>${esc(p.title)}</p>${p.typo_note ? `<p class="sv-typo">${esc(p.typo_note)}</p>` : ''}</details>
           ${amd > 0 ? `<p class="sv-amt"><b>${money(amd)}</b><span>պետական բյուջեից${(p.gov || []).length > 1 ? `՝ ${p.gov.length} որոշմամբ` : ''}</span></p>`
             : amd < 0 ? `<p class="sv-amt sv-amt-wait"><b>Գումարը նվազեցվել է</b><span>${money(-amd)}-ով, տե՛ս որոշումը</span></p>`
             : `<p class="sv-amt sv-amt-wait"><b>Գումար դեռ չկա</b><span>${p.gov && p.gov.length ? 'որոշման հավելվածում գումարը չի գտնվել' : 'կառավարության որոշում դեռ չի գտնվել'}</span></p>`}
@@ -640,6 +649,20 @@
       });
       draw();
     }
+    /* A procurement has several notices (invitation, protocol, beneficial owners, contract...):
+       they share a code. Plans have no code. */
+    const pcode = (p) => { const c = String(p.code || '').replace(/[«»"\s]/g, ''); return c && !/լրացնել/i.test(c) ? c : ''; };
+    const isPlan = (p) => p.section_short === 'Գնումների պլան';
+    const MAIN_DOC = ['Բաց մրցույթ', 'Գնանշման հարցում', 'Հայտարարություն', 'ՀՈԱԿ/ՊՈԱԿ գնում'];
+    const procGroups = (list) => {
+      const m = new Map();
+      list.forEach((p) => { const k = pcode(p) ? 'c' + pcode(p) : 'i' + p.id; if (!m.has(k)) m.set(k, []); m.get(k).push(p); });
+      return [...m.values()].map((docs) => {
+        const main = docs.find((p) => MAIN_DOC.includes(p.section_short)) || docs[docs.length - 1];
+        return { main, docs, code: pcode(main), date: docs.map((p) => p.date).sort().pop() };
+      }).sort((a, b) => b.date.localeCompare(a.date));
+    };
+    const commProcs = procGroups(procurement.filter((p) => p.buyer === 'community' && !isPlan(p)));
     const proc = $('proc');
     if (proc) {
       let filter = 'community';
@@ -652,9 +675,11 @@
         const comm = procurement.filter((p) => p.buyer === 'community');
         const places = new Set(procurement.flatMap((p) => p.settlements || []));
         const opts = ['<option value="">Բոլոր բնակավայրերը</option>'].concat(S.filter((s) => places.has(s.name)).map((s) => `<option${s.name === place ? ' selected' : ''}>${esc(s.name)}</option>`)).join('');
+        const groups = procGroups(list);
+        const commPlans = comm.filter(isPlan).length;
         proc.innerHTML = `<div class="proc-kpis">
-            <div><b>${procurement.length}</b><span>հայտարարություն 11.11.2026-ից</span></div>
-            <div><b>${comm.length}</b><span>համայնքային պատվիրատուներից</span></div>
+            <div><b>${commProcs.length}</b><span>համայնքային գնում՝ ըստ ծածկագրի</span></div>
+            <div><b>${commPlans}</b><span>գնումների պլան՝ համայնքի և նրա կազմակերպությունների</span></div>
             <div><b>${places.size}</b><span>բնակավայր՝ անունով</span></div>
           </div>
           <div class="proc-tools">
@@ -664,10 +689,13 @@
             <label class="sr" for="proc-place">Բնակավայր</label>
             <select id="proc-place">${opts}</select>
           </div>
-          ${list.length ? '<ul class="rows proc-rows">' + list.slice(0, all ? list.length : FIRST).map((p) => `<li><a href="${esc(p.url)}"><time datetime="${p.date}">${dm(p.date)}</time><span><b>${esc((p.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>${esc(p.title)}</span><code>${esc(p.section_short || '')}</code></a></li>`).join('') + '</ul>'
+          ${groups.length ? '<ul class="rows proc-rows">' + groups.slice(0, all ? groups.length : FIRST).map((g) => { const p = g.main;
+            const places = [...new Set(g.docs.flatMap((x) => x.settlements || []))];
+            const docs = g.docs.length > 1 ? `<p class="pg-docs">${g.code ? `<span>${esc(g.code)}</span>` : ''}${g.docs.slice().sort((a, b) => a.date.localeCompare(b.date)).map((x) => `<a href="${esc(x.url)}">${esc(x.section_short || 'Հայտարարություն')}, ${dm(x.date)}</a>`).join('')}</p>` : '';
+            return `<li${docs ? ' class="pg"' : ''}><a href="${esc(p.url)}"><time datetime="${g.date}">${dm(g.date)}</time><span><b>${esc(places.join(', ') || 'Ամբողջ համայնքը')}</b>${esc(p.title)}</span><code>${g.docs.length > 1 ? `${g.docs.length} փաստաթուղթ` : esc(p.section_short || '')}</code></a>${docs}</li>`; }).join('') + '</ul>'
             : '<p class="proc-empty">Այս ընտրությամբ հայտարարություն չկա։</p>'}
-          ${!all && list.length > FIRST ? `<button type="button" class="btn btn-line-dark proc-all">Ցույց տալ բոլոր ${list.length}-ը</button>` : ''}
-          <p class="proc-note">Աղբյուրը՝ gnumner.minfin.am-ի որոնում։ Հայտարարությունը կապվում է բնակավայրին, եթե նրա անունը կա վերնագրում։ Պայմանագրերի գումարները կավելացվեն կնքված պայմանագրերի հայտարարություններից։</p>`;
+          ${!all && groups.length > FIRST ? `<button type="button" class="btn btn-line-dark proc-all">Ցույց տալ բոլոր ${groups.length}-ը</button>` : ''}
+          <p class="proc-note">Աղբյուրը՝ gnumner.minfin.am-ի որոնում (${procurement.length} փաստաթուղթ 11.11.2026-ից)։ Նույն ծածկագրով փաստաթղթերը (հրավեր, արձանագրություն, պայմանագիր և այլն) միավորված են մեկ գնման տակ։ Հայտարարությունը կապվում է բնակավայրին, եթե նրա անունը կա վերնագրում։ Պայմանագրերի գումարները կավելացվեն կնքված պայմանագրերի հայտարարություններից։</p>`;
       };
       if (byName[QP.get('place')]) { place = QP.get('place'); filter = 'all'; all = true; }
       draw();
@@ -700,6 +728,7 @@
         return { name: x.name, n: L.length, sold: so.length, sum: so.reduce((t, a) => t + (a.sold_price || 0), 0) };
       }).sort((a, b) => b.sum - a.sum || b.n - a.n);
       const noPlace = auctions.filter((a) => !(a.settlements || []).length);
+      const multiAuc = auctions.filter((a) => (a.settlements || []).length > 1).length;
       const drawAuc = () => {
         const list = auctions.filter((a) => (afilter === 'all' || a.status === afilter) && (!aplace || (a.settlements || []).includes(aplace)));
         const shown = aall ? list : list.slice(0, 10);
@@ -730,7 +759,7 @@
               </div>
               <ul class="rows proc-rows">${shown.map((a) => `<li><a href="${esc(a.url)}"><time datetime="${a.start.slice(0, 10)}">${dm(a.start.slice(0, 10))}</time><span><b>${esc((a.settlements || []).join(', ') || a.community + ' համայնք')}</b>${esc(lotText(a))}</span><code class="st-${a.status}">${esc(lotStatus(a))}</code></a></li>`).join('')}</ul>
               ${!aall && list.length > 10 ? `<button type="button" class="btn btn-line-dark proc-all auc-all">Ցույց տալ բոլոր ${list.length}-ը</button>` : ''}
-              <p class="proc-note">Աղբյուրը՝ e-auctions.am, «ՀՀ համայնքներ» բաժին։ Գինը և արդյունքը՝ լոտի էջից։ Բնակավայրը որոշվում է լոտի վերնագրից։</p>
+              <p class="proc-note">Աղբյուրը՝ e-auctions.am, «ՀՀ համայնքներ» բաժին։ Գինը և արդյունքը՝ լոտի էջից։ Բնակավայրը որոշվում է լոտի վերնագրից և կադաստրային ծածկագրից։${multiAuc ? ` ${multiAuc} լոտ վերաբերում է մի քանի բնակավայրի և աղյուսակում հաշվված է յուրաքանչյուրում։` : ''}</p>
             </div>
           </div>`;
       };
@@ -1116,12 +1145,12 @@
     /* Hero summary */
     const named = new Set(decisions.flatMap((d) => d.settlements || []));
     const from = (list) => { const ds = list.map((x) => x.date).filter(Boolean).sort(); return ds.length ? day(ds[0]) + '-ից' : ''; };
-    const first = (D.sessions || []).map((x) => x.date).concat(decisions.map((d) => d.date)).sort();
+    const first = (D.sessions || []).filter(heldSession).map((x) => x.date).concat(decisions.map((d) => d.date)).sort();
     const vals = {
       dec: decisions.length,
-      ses: (D.sessions || []).length,
+      ses: (D.sessions || []).filter(heldSession).length,
       named: named.size,
-      proc: procurement.filter((p) => p.buyer === 'community').length,
+      proc: commProcs.length,
       head: (D.head || []).length,
       sett: S.length,
       decFrom: from(decisions),

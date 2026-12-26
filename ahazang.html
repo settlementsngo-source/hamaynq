@@ -19,7 +19,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/noto-sans-armenian-armenian-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261226b">
+  <link rel="stylesheet" href="styles.css?v=20261227a">
 </head>
 <body class="page">
   <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -87,7 +87,7 @@
             </div>
             <label for="rp-addr">Հասցե կամ կողմնորոշիչ</label>
             <input id="rp-addr" type="text" maxlength="150" placeholder="Օրինակ՝ 3-րդ փողոց, դպրոցի մոտ">
-            <label for="rp-desc">Ինչ է պատահել</label>
+            <label for="rp-desc">Ի՞նչ է պատահել</label>
             <textarea id="rp-desc" rows="4" maxlength="400" required></textarea>
             <p class="rp-count" id="rp-count" aria-live="polite">0 / 400</p>
             <div class="rp-direct" data-mode="direct" hidden>
@@ -108,6 +108,8 @@
               <div id="rp-turnstile"></div>
             </div>
             <button class="btn btn-dark" type="submit" id="rp-submit">Պատրաստել տեքստը</button>
+            <p class="rp-next" data-mode="official">Հաջորդ քայլը՝ <b>2</b> ուղարկել տեքստը պաշտոնական ուղիով</p>
+            <p class="rp-next" data-mode="direct" hidden>Ուղարկելուց հետո՝ <b>2</b> ահազանգը կգրանցվի և կփոխանցվի համայնքապետարանին</p>
             <p class="rp-alt" data-mode="direct" hidden><button type="button" class="rp-link" id="rp-alt">Կամ ուղարկեք ինքներդ՝ պաշտոնական ուղիով</button></p>
             <p class="rp-err" id="rp-err" role="alert" hidden></p>
             <div class="rp-done" id="rp-done" role="status" tabindex="-1" hidden></div>
@@ -217,10 +219,9 @@
       <span>© <span id="year">2026</span> «Բնակավայրերի համաչափ զարգացում» ՀԿ</span>
       <span>Տվյալները՝ <a href="https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?nt=1&amp;dt=CouncilorDecision">yeghegnadzor.am</a>, <a href="https://gnumner.minfin.am/">gnumner.minfin.am</a>, <a href="https://e-auctions.am/">e-auctions.am</a>, <a href="https://www.e-gov.am/gov-decrees/">e-gov.am</a>, <a href="https://www.arlis.am/">arlis.am</a></span>
       <span>Կապ՝ <a href="mailto:settlementsngo@gmail.com">settlementsngo@gmail.com</a> <a data-tg hidden target="_blank" rel="noopener">Telegram</a></span>
-      <span>Կայքի հեղինակ՝ <a href="https://www.linkedin.com/in/gevorg-smbatyan/">Գևորգ Սմբատյան</a></span>
     </div>
   </footer>
   <script src="data/site.js"></script>
-  <script src="script.js?v=20261225a"></script>
+  <script src="script.js?v=20261227a"></script>
 </body>
 </html>

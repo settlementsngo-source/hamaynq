@@ -4637,3 +4637,33 @@ a.src-n:hover { color: var(--brand-ink); text-decoration: underline; }
 @keyframes shine-sweep { 0%, 50% { left: -70%; } 85%, 100% { left: 125%; } }
 @keyframes shine-ring { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .6); } 70% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
 @media (prefers-reduced-motion: reduce) { .btn-shine, .btn-shine::after { animation: none; } }
+
+/* Review fixes 26.12.2026 */
+/* phones and tablets: all section tabs are visible, in a grid instead of a sideways-scrolling row */
+@media (max-width: 1060px) {
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; padding: 0 0 12px; overflow: visible; }
+  .tabs a { justify-content: flex-start; min-height: 44px; padding: 6px 10px; font-size: 14.5px; line-height: 1.2; white-space: normal; }
+  .tabs a[href="subvencianer.html"] { grid-column: span 2; }
+}
+@media (max-width: 560px) {
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs a { padding: 6px 10px; font-size: 14px; }
+}
+/* procurement: documents of one procurement under its row */
+.pg-docs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: -4px 0 0; padding: 0 8px 12px 66px; font-size: 13px; line-height: 1.5; }
+.pg-docs span { font-size: 13px; font-weight: 600; }
+.rows .pg-docs a { display: inline; padding: 0; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+.rows .pg-docs a:hover { background: none; color: var(--brand-ink); }
+@media (max-width: 640px) { .pg-docs { padding-left: 0; } }
+/* report form: the next step is named from the start */
+.rp-next { margin: 8px 0 0; color: var(--graphite); font-size: 14px; }
+.rp-next b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin: 0 4px; border-radius: 50%; background: var(--soft-blue); color: var(--brand); font-size: 12px; }
+.wait-line.is-ok i { background: #2e7d4f; }
+.sv-typo { margin-top: 6px; color: var(--graphite); font-size: 13px; font-style: italic; }
+/* About page: independence, corrections, privacy */
+.trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.trust article { padding: 20px 22px; background: #fff; border: 1px solid var(--line); border-radius: var(--rc); scroll-margin-top: 90px; }
+.trust h3 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
+.trust p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.6; }
+.trust p:last-child { margin-bottom: 0; }
+@media (max-width: 1060px) { .trust { grid-template-columns: 1fr; } }
