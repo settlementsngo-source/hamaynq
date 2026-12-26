@@ -194,7 +194,9 @@
       return freshCache[name];
     };
     /* A decision shown in plain words first, with its official title under it */
-    const twoLines = (d) => (d.plain ? `${esc(d.plain)}<small class="official">${esc(d.title)}</small>` : esc(d.title));
+    /* a note on a record (e.g. the original document contradicts itself) shows under its text */
+    const noteOf = (d) => (d.note ? `<small class="d-note">${esc(d.note)}</small>` : '');
+    const twoLines = (d) => (d.plain ? `${esc(d.plain)}<small class="official">${esc(d.title)}</small>` : esc(d.title)) + noteOf(d);
     const isoDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
     const days = (a, b) => Math.round((isoDate(b) - isoDate(a)) / 86400000);
     const HEAD_CATS = [['addr', 'Հասցեավորում'], ['land', 'Հող և համայնքային գույք'], ['legal', 'Ինքնակամ շինությունների օրինականացում'], ['staff', 'Կադրեր և նշանակումներ'], ['permit', 'Թույլտվություններ'], ['amend', 'Նախկին որոշումների փոփոխություն'], ['social', 'Սոցիալական հարցեր'], ['other', 'Այլ']];
@@ -1132,11 +1134,11 @@
         latest.innerHTML = all.slice(0, 6).map((d) => `<li><a class="dec" href="${esc(d.url)}">`
           + `<span class="dec-top"><span class="pill ${d.who === 'Ավագանի' ? 'pill-council' : 'pill-head'}">${d.who}</span><time datetime="${d.date}">${day(d.date)}</time></span>`
           + `<b class="dec-place">${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>`
-          + `<span class="dec-text">${esc(d.plain || d.title)}</span><span class="dec-no">Որոշում № ${esc(d.no)}</span></a></li>`).join('');
+          + `<span class="dec-text">${esc(d.plain || d.title)}${noteOf(d)}</span><span class="dec-no">Որոշում № ${esc(d.no)}</span></a></li>`).join('');
       } else {
         latest.innerHTML = `<div class="app-bar"><span>Վերջին որոշումները <b>/ ավագանի և ղեկավար</b></span><span>Թարմացվել է՝ ${stamp(D.updated || todayIso)}</span></div>`
           + '<ul class="rows">' + all.slice(0, 6).map((d) => `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code>`
-            + `<span><b>${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>${esc(d.plain || d.title)}</span>`
+            + `<span><b>${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>${esc(d.plain || d.title)}${noteOf(d)}</span>`
             + `<time datetime="${d.date}">${dm(d.date)}</time></a></li>`).join('') + '</ul>'
           + '<p class="latest-more"><a href="avagani.html">Ավագանու բոլոր որոշումները</a><a href="ghekavar.html">Ղեկավարի բոլոր որոշումները</a></p>';
       }

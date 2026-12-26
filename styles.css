@@ -4667,3 +4667,6 @@ a.src-n:hover { color: var(--brand-ink); text-decoration: underline; }
 .trust p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.6; }
 .trust p:last-child { margin-bottom: 0; }
 @media (max-width: 1060px) { .trust { grid-template-columns: 1fr; } }
+
+/* a note on a decision: the original contradicts itself */
+.d-note { display: block; margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--copper); background: rgba(232, 178, 74, .12); color: inherit; font-size: 13px; line-height: 1.45; }
