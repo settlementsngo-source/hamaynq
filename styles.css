@@ -4617,3 +4617,15 @@ html { scroll-padding-top: 136px; }
   .sb-table td { grid-template-columns: 88px 1fr; }
   .sb-table td:last-child { white-space: normal; }
 }
+
+/* Sources on the About page */
+.src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }
+.src li { padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: var(--rc); }
+.src-n { display: inline-block; color: var(--brand); font-size: 18px; font-weight: 600; }
+a.src-n { text-decoration: none; }
+span.src-n { color: var(--ink); }
+a.src-n:hover { color: var(--brand-ink); text-decoration: underline; }
+.src-t { display: block; margin-top: 2px; color: var(--graphite); font-size: 13.5px; }
+.src p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; }
+@media (max-width: 1060px) { .src { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .src { grid-template-columns: 1fr; } }
