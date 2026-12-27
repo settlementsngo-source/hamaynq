@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Եղեգնաձորի ավագանու նիստեր
 BEGIN:VEVENT
 UID:session-2027-02-11@bnakavayreri-monitor
-DTSTAMP:20261226T000000Z
+DTSTAMP:20261227T000000Z
 DTSTART:20270211T143000Z
 SUMMARY:Եղեգնաձորի ավագանու հերթական նիստ
 LOCATION:Եղեգնաձորի համայնքապետարան
@@ -15,7 +15,7 @@ DESCRIPTION:Աղբյուր՝ Ավագանու 11.11.2026 թ. N 5-Ա որո
 END:VEVENT
 BEGIN:VEVENT
 UID:session-2026-12-28@bnakavayreri-monitor
-DTSTAMP:20261226T000000Z
+DTSTAMP:20261227T000000Z
 DTSTART;VALUE=DATE:20261228
 SUMMARY:Եղեգնաձորի ավագանու արտահերթ նիստ
 LOCATION:Եղեգնաձորի համայնքապետարան
