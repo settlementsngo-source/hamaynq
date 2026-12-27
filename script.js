@@ -1374,3 +1374,95 @@
   [300, 1000, 2500].forEach((t) => setTimeout(pin, t));
   setTimeout(() => { own = true; }, 8000);                      // after a few seconds the page is the reader's
 })();
+
+/* Holiday snow and a short greeting until 7 January 2027 (Yerevan time), then both switch themselves off. Light: one canvas over the page that
+   lets every tap and click through, few flakes on phones, paused in a hidden tab, none for readers who ask their
+   system for less motion. Remove this block after the holidays. */
+(() => {
+  const END = Date.UTC(2027, 0, 7, 20, 0);                       // 8 January 00:00 in Yerevan
+  if (Date.now() >= END) return;
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* the greeting: once per visit (the first page opened), winter colours, closes itself after 6 seconds or with ✕ */
+  const greet = () => {
+    try { if (sessionStorage.getItem('ny2027')) return; sessionStorage.setItem('ny2027', '1'); } catch (e) { /* private mode: show it */ }
+    const st = document.createElement('style');
+    st.textContent = `.ny{position:fixed;left:50%;top:78px;z-index:95;width:min(92vw,600px);transform:translate(-50%,-12px);opacity:0;
+      transition:opacity .5s,transform .5s;padding:22px 60px 22px 26px;border:1px solid rgba(255,255,255,.28);border-radius:16px;
+      background:linear-gradient(135deg,#0c2b4b 0%,#1b4f7d 60%,#2d6a9c 100%);color:#fff;box-shadow:0 14px 40px rgba(8,30,55,.35);overflow:hidden}
+      .ny.is-on{opacity:1;transform:translate(-50%,0)}
+      .ny::before{content:"❄ ❅ ❆";position:absolute;right:60px;bottom:-8px;font-size:44px;letter-spacing:6px;color:rgba(255,255,255,.12);pointer-events:none}
+      .ny b{display:block;font-size:24px;font-weight:600;line-height:1.3}
+      .ny span{display:block;margin-top:6px;font-size:17.5px;line-height:1.45;color:#dbe9f6}
+      .ny small{display:block;margin-top:10px;font-size:13.5px;color:#a9c6e2}
+      .ny button{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:22px;line-height:1;cursor:pointer;border-radius:12px}
+      .ny button:hover,.ny button:focus-visible{background:rgba(255,255,255,.14)}
+      @media (max-width:560px){.ny{padding:16px 52px 16px 20px}.ny b{font-size:18px}.ny span{font-size:15px}.ny small{font-size:12.5px}.ny::before{font-size:34px;right:52px}}`;
+    document.head.appendChild(st);
+    const box = document.createElement('div');
+    box.className = 'ny';
+    box.setAttribute('role', 'status');
+    box.innerHTML = '<b>❄ Շնորհավոր Ամանոր և Սուրբ Ծնունդ</b><span>Բարի և խաղաղ 2027 թվական բոլոր բնակավայրերին։</span>'
+      + '<small>«Բնակավայրերի համաչափ զարգացում» ՀԿ</small><button type="button" aria-label="Փակել">×</button>';
+    // under the header and the section tabs (whatever their height on this screen)
+    const bars = [document.querySelector('header'), document.querySelector('.tabs')].filter(Boolean)
+      .map((el) => el.getBoundingClientRect().bottom).filter((y) => y > 0 && y < innerHeight / 2);
+    box.style.top = Math.round((bars.length ? Math.max(...bars) : 66) + 12) + 'px';
+    document.body.appendChild(box);
+    const close = () => { box.classList.remove('is-on'); setTimeout(() => box.remove(), 600); };
+    box.querySelector('button').addEventListener('click', close);
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-on')));
+    setTimeout(close, 6000);
+  };
+  const start = () => {
+    greet();
+    if (still) return;
+    const cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
+    document.body.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    let w = 0, h = 0, flakes = [];
+    const make = (top) => {
+      const star = Math.random() < 0.14;
+      return { x: Math.random() * w, y: top ? Math.random() * h : -20, r: star ? 9 + Math.random() * 7 : 1.8 + Math.random() * 2.8,
+               star, vy: 0.35 + Math.random() * 0.8, sway: Math.random() * 6.28, sw: 0.006 + Math.random() * 0.012, a: 0.55 + Math.random() * 0.4 };
+    };
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(90, Math.max(28, w / 15)));
+      while (flakes.length < n) flakes.push(make(true));
+      flakes.length = n;
+    };
+    size();
+    addEventListener('resize', size);
+    let raf = 0;
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.y += f.vy; f.sway += f.sw; f.x += Math.sin(f.sway) * 0.45;
+        if (f.y > h + 20) Object.assign(f, make(false));
+        ctx.globalAlpha = f.a;
+        if (f.star) {
+          ctx.font = `${f.r * 1.6}px sans-serif`;
+          ctx.fillStyle = '#9fc4e3';
+          ctx.fillText('❄', f.x, f.y);
+        } else {
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+          ctx.fillStyle = '#ffffff'; ctx.fill();
+          ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(90, 130, 170, .45)'; ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      raf = Date.now() < END ? requestAnimationFrame(draw) : (cv.remove(), 0);
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(draw);
+    });
+    raf = requestAnimationFrame(draw);
+  };
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
