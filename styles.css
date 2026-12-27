@@ -4734,3 +4734,17 @@ a.src-n:hover { color: var(--brand-ink); text-decoration: underline; }
   .menu .btn-tg-menu:hover { border-color: #0b6aa6; }
 }
 @keyframes shine-ring-tg { 0% { box-shadow: 0 0 0 0 rgba(34, 158, 217, .45); } 70% { box-shadow: 0 0 0 10px rgba(34, 158, 217, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 158, 217, 0); } }
+
+/* Founders: small headings inside a card, the closing line, and «Ինչ գիտելիք ենք կիրառում» */
+.fd-sub { margin: 16px 0 0; color: var(--graphite); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.fd-sub + .fd-list { margin-top: 6px; }
+.fd-note { margin: 6px 0 0; color: var(--graphite); font-size: 14.5px; line-height: 1.5; }
+.fd-note + .fd-list { margin-top: 4px; }
+.fd-diss { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--graphite); font-size: 14px; line-height: 1.5; }
+.fd-know-title { margin: 40px 0 0; font-size: 22px; font-weight: 600; }
+.fd-know { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
+.fd-know li { display: flex; flex-direction: column; gap: 6px; padding: 18px; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--copper); border-radius: var(--rc); }
+.fd-know b { font-size: 16px; font-weight: 600; }
+.fd-know span { color: var(--graphite); font-size: 14.5px; line-height: 1.5; }
+@media (max-width: 1060px) { .fd-know { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .fd-know { grid-template-columns: 1fr; } }
