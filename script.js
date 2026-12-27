@@ -463,6 +463,25 @@
       });
     }
 
+    /* Calendar links: Google Calendar opens in the browser with the session filled in;
+       Apple Calendar, Outlook and others take the .ics file (on iPhone it opens the Calendar app) */
+    const gcal = (u) => {
+      const d = u.date.replace(/-/g, '');
+      let dates;
+      if (u.time) {
+        const [h, m] = u.time.split(':').map(Number);
+        const end = `${pad(Math.min(h + 2, 23))}${pad(m)}00`;
+        dates = `${d}T${pad(h)}${pad(m)}00/${d}T${end}`;
+      } else {
+        const [y, mo, da] = u.date.split('-').map(Number);
+        const t = new Date(Date.UTC(y, mo - 1, da + 1));
+        dates = `${d}/${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}`;
+      }
+      const q = new URLSearchParams({ action: 'TEMPLATE', text: `Եղեգնաձորի ավագանու ${(u.type || 'նիստ').toLowerCase()}`, dates, ctz: 'Asia/Yerevan',
+        details: `Աղբյուրը՝ ${u.source || ''} ${u.url || ''}\nhttps://hamaynq.am/avagani.html`, location: u.place || 'Եղեգնաձորի համայնքապետարան' });
+      return `https://calendar.google.com/calendar/render?${q}`;
+    };
+
     /* Next session and open announcements */
     const next = $('next');
     if (next) {
@@ -479,7 +498,7 @@
             <h3>${+u.date.slice(8, 10)} ${MONTHS_GEN[+u.date.slice(5, 7) - 1]} ${u.date.slice(0, 4)} թ.${u.time ? `, ժամը ${esc(u.time)}` : ''}</h3>
             <p>${esc(u.type)}${u.place ? `, ${esc(u.place)}` : ''}${left === 0 ? '. այսօր' : left > 0 ? `. մնաց ${left} օր` : ''}</p>
             <p class="next-src">Աղբյուրը՝ <a href="${esc(u.url)}">${esc(u.source)}</a></p>
-            <a class="btn btn-dark next-cal" href="data/sessions.ics" download="eghegnadzor-avagani-nister.ics">Ավելացնել օրացույցում</a>
+            <p class="next-cals"><a class="btn btn-dark" href="${esc(gcal(u))}" target="_blank" rel="noopener">Ավելացնել Google օրացույցում</a><a class="btn btn-line" href="data/sessions.ics" download="eghegnadzor-avagani-nister.ics">Apple, Outlook (.ics)</a></p>
           </div>
         </div>`;
       } else {
@@ -517,7 +536,7 @@
               + `<p class="tl-links">${linksHtml}</p></li>`;
           }).join('');
           const plans = upcoming.filter((u) => u.date.startsWith(m));
-          const planHtml = plans.map((u) => `<li class="tl-session tl-plan"><time datetime="${u.date}">${dm(u.date)}</time><div><h4>Սպասվող նիստ<span>${esc(u.type)}${u.time ? `, ժամը ${esc(u.time)}` : ''}</span></h4><p class="tl-plan-src">${u.fromPage ? 'Նիստը հրավիրված է՝' : 'Օրը սահմանված է՝'} <a href="${esc(u.url)}">${esc(u.source)}</a></p></div><p class="tl-links"><a href="data/sessions.ics" download="eghegnadzor-avagani-nister.ics">Օրացույցում</a></p></li>`).join('');
+          const planHtml = plans.map((u) => `<li class="tl-session tl-plan"><time datetime="${u.date}">${dm(u.date)}</time><div><h4>Սպասվող նիստ<span>${esc(u.type)}${u.time ? `, ժամը ${esc(u.time)}` : ''}</span></h4><p class="tl-plan-src">${u.fromPage ? 'Նիստը հրավիրված է՝' : 'Օրը սահմանված է՝'} <a href="${esc(u.url)}">${esc(u.source)}</a></p></div><p class="tl-links"><a href="${esc(gcal(u))}" target="_blank" rel="noopener">Google օրացույց</a><a href="data/sessions.ics" download="eghegnadzor-avagani-nister.ics">.ics</a></p></li>`).join('');
           if (!ses.length && !dec.length) {
             return `<div class="tl-month tl-month-plan"><div class="tl-head"><h3>${monthName(m)}</h3><p class="tl-nums-plan">${plans.length} սպասվող նիստ</p></div><ol class="tl-sessions">${planHtml}</ol></div>`;
           }
@@ -759,7 +778,8 @@
                 <div class="seg" role="group" aria-label="Արդյունք">
                   ${[['all', 'Բոլորը'], ['sold', 'Վաճառված'], ['unsold', 'Չվաճառված']].map(([k, t]) => `<button type="button" data-auc="${k}" aria-pressed="${afilter === k}">${t}</button>`).join('')}
                 </div>
-                ${aplace ? `<button type="button" class="btn btn-line-dark auc-clear">${esc(aplace)} ✕</button>` : ''}
+                <label class="sr" for="auc-place">Բնակավայր</label>
+                <select id="auc-place"><option value="">Բոլոր բնակավայրերը</option>${byPlace.map((r) => `<option${r.name === aplace ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select>
               </div>
               <ul class="rows proc-rows">${shown.map((a) => `<li><a href="${esc(a.url)}"><time datetime="${a.start.slice(0, 10)}">${dm(a.start.slice(0, 10))}</time><span><b>${esc((a.settlements || []).join(', ') || a.community + ' համայնք')}</b>${esc(lotText(a))}</span><code class="st-${a.status}">${esc(lotStatus(a))}</code></a></li>`).join('')}</ul>
               ${!aall && list.length > 10 ? `<button type="button" class="btn btn-line-dark proc-all auc-all">Ցույց տալ բոլոր ${list.length}-ը</button>` : ''}
@@ -775,6 +795,9 @@
         const pl = e.target.closest('button[data-auc-place]');
         if (pl) { aplace = pl.dataset.aucPlace; aall = true; drawAuc(); }
         if (e.target.closest('.auc-clear')) { aplace = ''; aall = false; drawAuc(); }
+      });
+      auc.addEventListener('change', (e) => {
+        if (e.target.id === 'auc-place') { aplace = e.target.value; aall = !!aplace; drawAuc(); const s = $('auc-place'); if (s) s.focus(); }
         if (e.target.closest('.auc-all')) { aall = true; drawAuc(); }
       });
       document.addEventListener('click', (e) => {
@@ -1164,7 +1187,7 @@
         latest.innerHTML = all.slice(0, 6).map((d) => `<li><a class="dec" href="${esc(d.url)}">`
           + `<span class="dec-top"><span class="pill ${d.who === 'Ավագանի' ? 'pill-council' : 'pill-head'}">${d.who}</span><time datetime="${d.date}">${day(d.date)}</time></span>`
           + `<b class="dec-place">${esc((d.settlements || []).join(', ') || 'Ամբողջ համայնքը')}</b>`
-          + `<span class="dec-text">${esc(d.plain || d.title)}${noteOf(d)}</span><span class="dec-no">Որոշում № ${esc(d.no)}</span></a></li>`).join('');
+          + `<span class="dec-text">${esc(d.plain || d.title)}</span>${noteOf(d)}<span class="dec-no">Որոշում № ${esc(d.no)}</span></a></li>`).join('');
       } else {
         latest.innerHTML = `<div class="app-bar"><span>Վերջին որոշումները <b>/ ավագանի և ղեկավար</b></span><span>Թարմացվել է՝ ${stamp(D.updated || todayIso)}</span></div>`
           + '<ul class="rows">' + all.slice(0, 6).map((d) => `<li><a href="${esc(d.url)}"><code>${esc(d.no)}</code>`

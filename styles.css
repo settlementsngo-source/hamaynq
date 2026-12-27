@@ -4878,3 +4878,20 @@ a:active, button:not(:disabled):active, summary:active, [role="button"]:active {
   .mon-zoom img { transition: none; }
   .mon > a:hover .mon-zoom img, .mon-cards .mon.has-photo:hover .mon-zoom img { transform: none; }
 }
+
+/* ===== 28.12.2026, second round ===== */
+/* decision cards: whole summary and note, nothing cut */
+.dec-text { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.dec .d-note { margin-top: 0; }
+/* calendar: two buttons */
+.next-cals { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.tl-links a + a { margin-left: 12px; }
+/* links on dark photo heroes stay white on hover and when pressed */
+main :is(.ph, .hh, .cta) a:not([class]):hover { color: #fff; }
+.ph-jump a:hover, .ph-jump a:focus-visible { background: rgba(255, 255, 255, .22); border-color: #fff; color: #fff; }
+.ph-jump a:active { opacity: 1; background: rgba(255, 255, 255, .3); }
+/* monuments list: the settlement name is a link */
+.mon-head h3 a { color: inherit; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .mon-head h3 a:hover { color: var(--brand); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+}
