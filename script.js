@@ -1072,6 +1072,29 @@
       if (subForm) {
         ['input', 'change'].forEach((ev) => subForm.addEventListener(ev, (e) => { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); subErr.hidden = true; } }));
       }
+      /* the phone always starts with +374: the code can't be erased, a pasted +374… or 0XX… number is tidied */
+      const subPhone = $('sub-phone');
+      const PRE = '+374 ';
+      if (subPhone) {
+        const tidy = () => {
+          const v = subPhone.value;
+          const at = v.indexOf('+374');
+          let rest = at < 0 ? v : v.slice(0, at) + v.slice(at + 4).replace(/^\s/, '');
+          const full = rest.match(/^\s*(\+|00)?374/);
+          if (full && rest.slice(full[0].length).replace(/\D/g, '').length === 8) rest = rest.slice(full[0].length);
+          rest = rest.replace(/[^\d\s()-]/g, '').replace(/^\s+/, '');
+          if (/^0\d{8}$/.test(rest.replace(/\D/g, ''))) rest = rest.replace(/^([\s()-]*)0/, '$1');
+          const nv = PRE + rest;
+          if (nv !== v) { subPhone.value = nv; subPhone.setSelectionRange(nv.length, nv.length); }
+        };
+        const caret = () => {
+          if (document.activeElement === subPhone && subPhone.selectionEnd < PRE.length) subPhone.setSelectionRange(PRE.length, PRE.length);
+        };
+        if (!subPhone.value.startsWith('+374')) subPhone.value = PRE;
+        subPhone.addEventListener('input', tidy);
+        subPhone.addEventListener('change', tidy);
+        ['focus', 'click', 'keyup'].forEach((ev) => subPhone.addEventListener(ev, () => setTimeout(caret, 0)));
+      }
       if (direct && subForm) {
         subPlace.innerHTML = '<option value="*">Ամբողջ համայնքը</option>' + S.map((x) => `<option>${esc(x.name)}</option>`).join('');
         if (byName[QP.get('place')]) subPlace.value = QP.get('place');
@@ -1080,7 +1103,7 @@
           const v = (id) => $(id).value.trim();
           if (v('sub-first').length < 2) return subFail(SUB_ERR.name, $('sub-first'));
           if (v('sub-last').length < 2) return subFail(SUB_ERR.name, $('sub-last'));
-          if ((v('sub-phone').match(/\d/g) || []).length < 8) return subFail(SUB_ERR.phone, $('sub-phone'));
+          if (v('sub-phone').replace(/^\+374/, '').replace(/\D/g, '').length < 8) return subFail(SUB_ERR.phone, $('sub-phone'));
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('sub-email'))) return subFail(SUB_ERR.email, $('sub-email'));
           if (!$('sub-consent').checked) return subFail(SUB_ERR.consent, $('sub-consent'));
           subErr.hidden = true;
