@@ -292,6 +292,7 @@ def head(lang, page, title, desc):
             else '<link rel="preload" href="fonts/noto-sans-armenian-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>')
     hero = ('\n  <link rel="preload" as="image" type="image/avif" imagesrcset="assets/photos/shativank-hero-640.avif 640w, assets/photos/shativank-hero-800.avif 800w, assets/photos/shativank-hero-1179.avif 1179w" imagesizes="100vw">'
             if page == "index.html" else "")
+    video = '\n  <script src="hero.js?v=20261228" defer></script>' if page == "index.html" else ""
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -303,7 +304,7 @@ def head(lang, page, title, desc):
   <link rel="canonical" href="{SITE}{path}">
   <link rel="alternate" hreflang="hy" href="{SITE}{HY[page]}">{alt}
   <link rel="alternate" hreflang="x-default" href="{SITE}{HY[page]}">
-  <meta name="theme-color" content="#ffffff">{hero}
+  <meta name="theme-color" content="#ffffff">{hero}{video}
   <meta property="og:type" content="website">
   <meta property="og:locale" content="{t["locale"]}">
   <meta property="og:site_name" content="{esc(t["ngo"])}">
@@ -377,7 +378,7 @@ def index_page(lang, f, icons):
     srcs = '<a href="https://www.yeghegnadzor.am/">yeghegnadzor.am</a>, <a href="https://gnumner.minfin.am/">gnumner.minfin.am</a>'
     return head(lang, "index.html", t["home_title"], t["home_desc"]) + header(lang, "index.html") + f"""
   <main id="main" class="home">
-    <section class="hh" aria-labelledby="hh-title">
+    <section class="hh" aria-labelledby="hh-title" data-video="assets/video/shatin-calm-1080.mp4" data-video-sm="assets/video/shatin-calm-540.mp4" data-video-av1="assets/video/shatin-calm-av1.mp4">
       <div class="hh-media" aria-hidden="true"><div class="hh-layer"><picture><source type="image/avif" srcset="assets/photos/shativank-hero-640.avif 640w, assets/photos/shativank-hero-800.avif 800w, assets/photos/shativank-hero-1179.avif 1179w" sizes="100vw"><img class="hh-img" src="assets/photos/shativank-hero.jpg" srcset="assets/photos/shativank-hero-800.jpg 800w, assets/photos/shativank-hero.jpg 1179w" sizes="100vw" width="1179" height="867" alt="" fetchpriority="high"></picture></div></div>
       <div class="wrap hh-in">
         <p class="hh-tag"><i aria-hidden="true"></i>{esc(t["tag"])}</p>
