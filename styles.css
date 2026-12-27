@@ -4748,3 +4748,10 @@ a.src-n:hover { color: var(--brand-ink); text-decoration: underline; }
 .fd-know span { color: var(--graphite); font-size: 14.5px; line-height: 1.5; }
 @media (max-width: 1060px) { .fd-know { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .fd-know { grid-template-columns: 1fr; } }
+
+/* The observation card on «Մեր մասին» (figure.app.card) uses .card only for its title and list styles: on phones it
+   must not take the home page link cards' icon grid, which squeezed its top bar into a narrow column */
+@media (max-width: 640px) {
+  .app.card { display: block; padding: 0; }
+  .app.card .app-bar { flex-wrap: wrap; gap: 4px 16px; }
+}
