@@ -355,6 +355,7 @@
         </div>`;
     };
 
+    let showOnMap = null;                                           // set by the terrain map once it is ready
     const pick = (name, opts = {}) => {
       if (!byName[name]) return;
       if (!sett) {
@@ -366,6 +367,7 @@
         try { history.replaceState(null, '', '#' + byName[name].slug); } catch (x) { /* a viewer may not allow it */ }
       }
       document.querySelectorAll('.map .pt').forEach((pt) => pt.setAttribute('aria-pressed', String(pt.dataset.name === name)));
+      if (showOnMap) showOnMap(name);
       document.querySelectorAll('#board button[data-name], #bars button[data-name]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.name === name)));
       drawCard(name);
       if (opts.scroll && sett) {
@@ -405,6 +407,218 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(pt.dataset.name); }
       });
     });
+    /* Terrain map: MapLibre with MapTiler's Topo map (free plan; the key works only on hamaynq.am). The map's
+       own place names are left out, so only our 32 names show; peaks, rivers and roads stay, in Armenian where
+       the map has it. The drawn map stays underneath until the terrain map is ready, and for good if the browser
+       has no WebGL or MapTiler does not answer. MapLibre is loaded here, so the other pages never download it. */
+    const MAPTILER_KEY = '4zvcVkVX3r2xmuQzNDQQ';
+    const MAPTILER_STYLE = `https://api.maptiler.com/maps/topo-v2/style.json?key=${MAPTILER_KEY}`;
+    const svgMap = document.querySelector('.map-frame svg.map');
+    const load = (tag, attrs) => new Promise((ok, no) => {
+      const el = document.createElement(tag);
+      Object.assign(el, attrs);
+      el.onload = ok; el.onerror = no;
+      document.head.appendChild(el);
+    });
+    const hasWebGL = () => {
+      try {
+        const c = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      } catch (x) { return false; }
+    };
+    // the map's labels: no place names (ours are the markers), Armenian names first where the map has them,
+    // peak heights in metres written «մ», and the peaks a little lighter than our names
+    const tidyStyle = (style) => {
+      const NAME = ['coalesce', ['get', 'name:hy'], ['get', 'name:en'], ['get', 'name']];
+      const hy = (v) => JSON.parse(JSON.stringify(v)
+        .split('["get","name:en"]').join('["coalesce",["get","name:hy"],["get","name:en"]]')
+        .split('"{name:en}"').join(JSON.stringify(NAME)));
+      style.layers = style.layers.filter((l) => l['source-layer'] !== 'place' && !/\(US\)/.test(l.id));
+      style.layers.forEach((l) => {
+        if (!l.layout || !l.layout['text-field']) return;
+        if (l['source-layer'] === 'mountain_peak') {
+          l.layout['text-field'] = ['case', ['has', 'ele'], ['concat', NAME, '\n', ['to-string', ['get', 'ele']], ' մ'], NAME];
+          l.paint = Object.assign({}, l.paint, { 'text-opacity': 0.8 });
+        } else {
+          l.layout['text-field'] = hy(l.layout['text-field']);
+        }
+      });
+      return style;
+    };
+    const buildTerrainMap = (svg, style) => {
+      const ML = window.maplibregl, G = window.HAMAYNQ_GEO;
+      if (!ML || !G || !G.ring) return;
+      const ring = G.ring.map(([lat, lon]) => [lon, lat]);
+      if (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1]) ring.push(ring[0]);
+      const lons = ring.map((p) => p[0]), lats = ring.map((p) => p[1]);
+      const west = Math.min(...lons), east = Math.max(...lons), south = Math.min(...lats), north = Math.max(...lats);
+      const padX = (east - west) * 0.5, padY = (north - south) * 0.5;
+      // the drawn map stays underneath while the terrain map loads
+      const box = document.createElement('div');
+      box.className = 'map lmap';
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Եղեգնաձոր համայնքի քարտեզը');
+      const gl = document.createElement('div');
+      gl.className = 'lmap-gl';
+      svg.replaceWith(box);
+      box.append(svg, gl);
+      let map = null, ready = false, gone = false;
+      // back to the drawn map, with the chosen settlement and layer as they are now
+      const giveUp = () => {
+        if (gone) return;
+        gone = true; ready = true;
+        clearTimeout(timer);
+        showOnMap = null;
+        try { if (map) map.remove(); } catch (x) { /* nothing to undo */ }
+        box.replaceWith(svg);
+        svg.querySelectorAll('.pt').forEach((pt) => pt.setAttribute('aria-pressed', String(pt.dataset.name === current)));
+        applyLayer();
+      };
+      const timer = setTimeout(() => { if (!ready) giveUp(); }, 15000);
+      try {
+        map = new ML.Map({
+          container: gl, style: tidyStyle(style),
+          bounds: [[west, south], [east, north]], fitBoundsOptions: { padding: 12 },
+          maxBounds: [[west - padX, south - padY], [east + padX, north + padY]],
+          maxZoom: 16, dragRotate: false, pitchWithRotate: false, touchPitch: false,
+          cooperativeGestures: true, attributionControl: false,
+          locale: {
+            'CooperativeGesturesHandler.WindowsHelpText': 'Քարտեզը մեծացնելու համար սեղմած պահեք Ctrl-ը և պտտեք անիվը',
+            'CooperativeGesturesHandler.MacHelpText': 'Քարտեզը մեծացնելու համար սեղմած պահեք ⌘-ը և պտտեք անիվը',
+            'CooperativeGesturesHandler.MobileHelpText': 'Քարտեզը շարժելու համար օգտագործեք երկու մատ',
+            'NavigationControl.ZoomIn': 'Մեծացնել', 'NavigationControl.ZoomOut': 'Փոքրացնել',
+            'AttributionControl.ToggleAttribution': 'Աղբյուրներ', 'Map.Title': 'Քարտեզ',
+            'ScaleControl.Meters': 'մ', 'ScaleControl.Kilometers': 'կմ',
+          },
+        });
+      } catch (x) { giveUp(); return; }
+      // if MapTiler refuses the map tiles (its free monthly limit, or the key), the drawn map comes back
+      let tilesOk = 0, tilesRefused = 0;
+      map.on('sourcedata', (e) => { if (e.tile && e.tile.state === 'loaded' && e.source && e.source.type !== 'geojson') tilesOk += 1; });
+      map.on('error', (e) => {
+        const status = e && e.error && e.error.status;
+        if ([401, 403, 429].includes(status)) tilesRefused += 1;
+        if (tilesRefused >= 3 && tilesOk === 0) giveUp();
+      });
+      map.touchZoomRotate.disableRotation();
+      map.keyboard.disableRotation();
+      map.addControl(new ML.NavigationControl({ showCompass: false }), 'top-right');
+      // MapTiler's logo is a condition of its free plan
+      map.addControl({
+        onAdd() {
+          const a = document.createElement('a');
+          a.className = 'maplibregl-ctrl mt-logo';
+          a.href = 'https://www.maptiler.com'; a.target = '_blank'; a.rel = 'noopener';
+          a.innerHTML = '<img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width="67" height="20">';
+          return a;
+        },
+        onRemove() {},
+      }, 'bottom-left');
+      map.addControl(new ML.ScaleControl({ unit: 'metric' }), 'bottom-right');
+      map.addControl(new ML.AttributionControl({ compact: true }), 'bottom-right');
+      map.on('load', () => {
+        if (gone) return;
+        ready = true;
+        clearTimeout(timer);
+        map.setMinZoom(map.getZoom() - 0.5);
+        // focus: everything outside the community is veiled, the boundary drawn in the site's blue
+        const firstLabel = (map.getStyle().layers.find((l) => l.type === 'symbol') || {}).id;
+        map.addSource('hq-veil', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-179, -85], [179, -85], [179, 85], [-179, 85], [-179, -85]], ring.slice().reverse()] } } });
+        map.addSource('hq-line', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ring } } });
+        map.addLayer({ id: 'hq-veil', type: 'fill', source: 'hq-veil', paint: { 'fill-color': '#f3f6f9', 'fill-opacity': 0.5 } }, firstLabel);
+        map.addLayer({ id: 'hq-line', type: 'line', source: 'hq-line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#025b97', 'line-width': 2.5, 'line-opacity': 0.85 } });
+        // the 32 settlements: same shapes, colours and names as on the drawn map; the centre last, so it sits on top
+        const markers = {};
+        S.slice().sort((a, b) => (a.name === CENTRE) - (b.name === CENTRE)).forEach((s) => {
+          if (typeof s.lat !== 'number' || typeof s.lon !== 'number') return;
+          const side = (G.side && G.side[s.name]) || 'r';
+          const el = document.createElement('div');
+          el.className = ['pt', 'g-' + s.group, 'side-' + side, s.name === CENTRE ? 'centre' : '', s.name === 'Շատին' ? 'bold' : '', LAYERS[layer].has(s.name) ? 'on' : ''].join(' ').trim();
+          el.innerHTML = `<i aria-hidden="true"></i><span>${esc(s.name)}</span>`;
+          el.dataset.name = s.name;
+          el.dataset.side = side;
+          el.dataset.pop = s.pop2011 || 0;
+          el.setAttribute('role', 'button');
+          el.tabIndex = 0;
+          el.setAttribute('aria-pressed', String(s.name === current));
+          el.addEventListener('click', (e) => { e.stopPropagation(); pick(s.name, { hash: true }); });
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(s.name); }
+          });
+          markers[s.name] = new ML.Marker({ element: el, anchor: 'center' }).setLngLat([s.lon, s.lat]).addTo(map);
+          el.setAttribute('aria-label', `${s.name}․ բացել բնակավայրի քարտը`);
+        });
+        // names that would cover another name or point go to its other side, above or below; if none of these
+        // is free, the name hides until the map is zoomed in (it shows on hover). The chosen and the highlighted
+        // settlements are placed first, then the larger ones.
+        const SIDES = ['r', 'l', 'b', 't', 'tr', 'br', 'tl', 'bl'];
+        let lastSig = '';
+        const placeLabels = () => {
+          const items = Object.values(markers).map((m) => {
+            const el = m.getElement(), p = map.project(m.getLngLat()), span = el.querySelector('span');
+            const rank = el.getAttribute('aria-pressed') === 'true' ? 0 : el.classList.contains('centre') || el.classList.contains('bold') ? 1 : el.classList.contains('on') ? 2 : 3;
+            return { el, p, w: span.offsetWidth, rank, pop: +el.dataset.pop || 0 };
+          });
+          const sig = map.getZoom().toFixed(2) + gl.clientWidth + items.map((it) => it.rank).join('');
+          if (sig === lastSig) return;
+          lastSig = sig;
+          items.sort((a, b) => a.rank - b.rank || b.pop - a.pop);
+          const dots = items.map((it) => it.p);
+          const taken = [];
+          const box = (it, side) => {                               // where the name's text sits for each side (see styles.css)
+            const { x, y } = it.p, w = it.w;
+            switch (side) {
+              case 'r': return { l: x + 12, t: y - 8, r: x + 12 + w, b: y + 8 };
+              case 'l': return { l: x - 12 - w, t: y - 8, r: x - 12, b: y + 8 };
+              case 'b': return { l: x - w / 2, t: y + 8, r: x + w / 2, b: y + 24 };
+              case 't': return { l: x - w / 2, t: y - 24, r: x + w / 2, b: y - 8 };
+              case 'tr': return { l: x + 8, t: y - 22, r: x + 8 + w, b: y - 6 };
+              case 'br': return { l: x + 8, t: y + 6, r: x + 8 + w, b: y + 22 };
+              case 'tl': return { l: x - 8 - w, t: y - 22, r: x - 8, b: y - 6 };
+              default: return { l: x - 8 - w, t: y + 6, r: x - 8, b: y + 22 };
+            }
+          };
+          const meets = (q, o) => q.l < o.r && o.l < q.r && q.t < o.b && o.t < q.b;
+          const nearDot = (q, d, pad) => q.l < d.x + pad && d.x - pad < q.r && q.t < d.y + pad && d.y - pad < q.b;
+          const free = (q, k, pad) => !taken.some((o) => meets(q, o)) && !dots.some((d, j) => j !== k && nearDot(q, d, pad));
+          items.forEach((it, k) => {
+            if (!it.w) return;                                        // a name the page hides (phones)
+            const order = [it.el.dataset.side || 'r', ...SIDES].filter((v, i, a) => a.indexOf(v) === i);
+            // first with some room around the other points, so a name is not read as the next point's; then closer
+            const side = order.find((sd) => free(box(it, sd), k, 10)) || order.find((sd) => free(box(it, sd), k, 7));
+            it.el.classList.remove(...SIDES.map((sd) => 'side-' + sd));
+            it.el.classList.add('side-' + (side || order[0]));
+            it.el.classList.toggle('lbl-off', !side);
+            if (side) taken.push(box(it, side));
+          });
+        };
+        placeLabels();
+        map.on('zoomend', placeLabels);
+        map.on('resize', placeLabels);
+        let queued = false;
+        new MutationObserver(() => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => { queued = false; placeLabels(); });
+        }).observe(gl, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed'] });
+        showOnMap = (name) => {
+          const m = markers[name];
+          if (!m) return;
+          const p = map.project(m.getLngLat()), w = gl.clientWidth, h = gl.clientHeight;
+          if (p.x < w * 0.08 || p.x > w * 0.92 || p.y < h * 0.08 || p.y > h * 0.92) map.easeTo({ center: m.getLngLat(), duration: 600 });
+        };
+        svg.remove();
+      });
+    };
+    if (svgMap && window.fetch && hasWebGL()) {
+      Promise.all([
+        fetch(MAPTILER_STYLE).then((r) => { if (!r.ok) throw new Error('style ' + r.status); return r.json(); }),
+        load('link', { rel: 'stylesheet', href: 'assets/maplibre/maplibre-gl.css?v=4.7.1' }),
+        load('script', { src: 'assets/maplibre/maplibre-gl.js?v=4.7.1' }),
+        load('script', { src: 'assets/map-geo.js?v=20261228' }),
+      ]).then(([style]) => buildTerrainMap(svgMap, style)).catch(() => { /* the drawn map stays */ });
+    }
+
     if (board) board.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-name]');
       if (b) pick(b.dataset.name, { scroll: window.innerWidth <= 1060, hash: true });

@@ -4895,3 +4895,43 @@ main :is(.ph, .hh, .cta) a:not([class]):hover { color: #fff; }
 @media (hover: hover) and (pointer: fine) {
   .mon-head h3 a:hover { color: var(--brand); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 }
+
+/* Terrain map (MapLibre) on bnakavayrer.html: the same points, shapes and colours as the drawn map */
+.lmap { position: relative; width: 100%; aspect-ratio: 801 / 815; background: #e9eef2; border-radius: 0 0 var(--r) var(--r); overflow: hidden; font-family: var(--font); }
+.lmap > svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lmap > .lmap-gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lmap-gl .maplibregl-ctrl-attrib { font-size: 11px; }
+.lmap-gl .maplibregl-ctrl-scale { font-family: var(--font); }
+.lmap-gl .maplibregl-cooperative-gesture-screen { font-family: var(--font); font-size: 1.15em; }
+.lmap-gl .mt-logo img { display: block; }
+.lmap-gl .pt { width: 18px; height: 18px; cursor: pointer; outline: none; }
+.lmap-gl .pt:hover, .lmap-gl .pt:focus-visible { z-index: 2; }
+.lmap-gl .pt.centre { z-index: 1; }
+.lmap-gl .pt[aria-pressed="true"] { z-index: 3; }
+.lmap-gl .pt i { position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; box-sizing: border-box; background: #fff; border: 1.5px solid #6f7d8a; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, .75); transition: background .18s ease, border-width .18s ease; }
+.lmap-gl .pt.g-a i { border-radius: 2px; }
+.lmap-gl .pt.g-e i { border-radius: 1px; transform: rotate(45deg) scale(.92); }
+.lmap-gl .pt.centre i { left: 1px; top: 1px; width: 16px; height: 16px; }
+.lmap-gl .pt span { position: absolute; top: 0; pointer-events: none; line-height: 18px; white-space: nowrap; font-size: 13px; font-weight: 500; color: #3d4247; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 2px #fff; }
+.lmap-gl .pt.side-r span { left: 21px; }
+.lmap-gl .pt.side-l span { right: 21px; }
+.lmap-gl .pt.side-b span, .lmap-gl .pt.side-t span { left: 50%; transform: translateX(-50%); line-height: 16px; }
+.lmap-gl .pt.side-b span { top: 17px; }
+.lmap-gl .pt.side-t span { top: auto; bottom: 17px; }
+.lmap-gl .pt.side-tr span, .lmap-gl .pt.side-br span { left: 17px; line-height: 16px; }
+.lmap-gl .pt.side-tl span, .lmap-gl .pt.side-bl span { right: 17px; line-height: 16px; }
+.lmap-gl .pt.side-tr span, .lmap-gl .pt.side-tl span { top: auto; bottom: 15px; }
+.lmap-gl .pt.side-br span, .lmap-gl .pt.side-bl span { top: 15px; }
+.lmap-gl .pt.lbl-off span { visibility: hidden; }
+.lmap-gl .pt.lbl-off:hover span, .lmap-gl .pt.lbl-off:focus-visible span, .lmap-gl .pt.lbl-off[aria-pressed="true"] span { visibility: visible; }
+.lmap-gl .pt:hover i, .lmap-gl .pt:focus-visible i { border-color: var(--ink, #1e2124); border-width: 3px; }
+.lmap-gl .pt.on i { background: var(--accent-on-dark, #2b5945); border-color: #1e2124; border-width: 2px; }
+.lmap-gl .pt.on span, .lmap-gl .pt.centre span { color: #1e2124; font-weight: 600; }
+/* Շատին stands out on both maps */
+.lmap-gl .pt.bold span { color: #1e2124; font-weight: 800; }
+svg.map .pt[data-name="Շատին"] text { font-weight: 800; fill: #1e2124; }
+.lmap-gl .pt[aria-pressed="true"] i { background: var(--brand); border-color: var(--brand-ink); border-width: 3px; box-shadow: 0 0 0 4px rgba(2, 91, 151, .28); }
+.lmap-gl .pt[aria-pressed="true"] span { color: #1e2124; text-decoration: underline; }
+@media (max-width: 560px) {
+  .lmap-gl .pt:not(.centre):not(.bold):not([aria-pressed="true"]) span { display: none; }
+}
