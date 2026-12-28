@@ -187,7 +187,7 @@ async function mail(env, to, subject, text) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text }),
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, ...(env.REPLY_TO ? { reply_to: env.REPLY_TO } : {}) }),
     });
     return r.ok;
   } catch (e) {
