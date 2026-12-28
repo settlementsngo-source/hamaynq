@@ -213,7 +213,7 @@ def build_page(s, data, mons, photos, head_tpl, tail_tpl, join_block):
             + section("problems", "Գրանցված խնդիրներ", len(probs), prob_html, "yeghegnadzor.am-ի «Գրանցված խնդիրներ» բաժնում այս բնակավայրի համար խնդիր չկա։",
                       '<p class="sp-sub">Ներկայացնողների անունները չենք հրապարակում։</p>')
             + section("monuments", "Պատմամշակութային հուշարձաններ", mon.get("n", 0), mon_html, "Պետական ցուցակում այս բնակավայրի համար առանձին գրառում չկա։", mon_more)
-            + f'    <section class="sp-sec sp-src"><div class="wrap"><p class="sv-src">Աղբյուրները՝ yeghegnadzor.am (ավագանու և ղեկավարի որոշումներ, գրանցված խնդիրներ), gnumner.minfin.am, e-gov.am, e-auctions.am, ՀՀ կառավարության N 754-Ն որոշում (հուշարձաններ), բնակչությունը՝ 2011 թ. մարդահամար։ Բնակավայրը որոշվում է փաստաթղթի տեքստից։ Էջը թարմացվում է ամեն օր. վերջին թարմացումը՝ {day(data.get("updated"))}։ Սխալ եք նկատել՝ գրեք <a href="mailto:settlementsngo@gmail.com">settlementsngo@gmail.com</a>։</p></div></section>\n'
+            + f'    <section class="sp-sec sp-src"><div class="wrap"><p class="sv-src">Աղբյուրները՝ yeghegnadzor.am (ավագանու և ղեկավարի որոշումներ, գրանցված խնդիրներ), gnumner.minfin.am, e-gov.am, e-auctions.am, ՀՀ կառավարության N 754-Ն որոշում (հուշարձաններ), բնակչությունը՝ 2011 թ. մարդահամար։ Բնակավայրը որոշվում է փաստաթղթի տեքստից։ Էջը թարմացվում է ամեն օր. վերջին թարմացումը՝ {day(data.get("updated"))}։ Սխալ եք նկատել՝ գրեք <a href="mailto:info@hamaynq.am">info@hamaynq.am</a> կամ <a href="mailto:settlementsngo@gmail.com">settlementsngo@gmail.com</a> հասցեին։</p></div></section>\n'
             + join_block + "  </main>")
     return h + main + tail_tpl
 
