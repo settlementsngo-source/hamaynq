@@ -77,6 +77,12 @@ jobs:
         continue-on-error: true
         run: python3 scripts/build_i18n_pages.py
 
+      - name: Monthly summary (the 1st of the month; December on the 31st)
+        continue-on-error: true
+        run: |
+          pip install -q playwright==1.49.1
+          python3 scripts/build_monthly_report.py --auto
+
       - name: Post today's news to Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -86,13 +92,13 @@ jobs:
       - name: Commit if anything changed
         if: always()
         run: |
-          if git diff --quiet -- data cache/egov cache/dotation bnakavayr bnakavayrer.html sitemap.xml en ru && [ -z "$(git ls-files --others --exclude-standard data cache/egov cache/dotation bnakavayr en ru)" ]; then
+          if git diff --quiet -- data cache/egov cache/dotation bnakavayr bnakavayrer.html sitemap.xml en ru hashvetvutyun && [ -z "$(git ls-files --others --exclude-standard data cache/egov cache/dotation bnakavayr en ru hashvetvutyun)" ]; then
             echo "No changes."
             exit 0
           fi
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add data cache/egov cache/dotation bnakavayr bnakavayrer.html sitemap.xml en ru
+          git add data cache/egov cache/dotation bnakavayr bnakavayrer.html sitemap.xml en ru hashvetvutyun
           git commit -m "Թարմացում՝ $(date -u +%Y-%m-%d)"
           git pull --rebase origin main
           git push
