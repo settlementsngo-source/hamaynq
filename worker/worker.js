@@ -10,6 +10,7 @@
  *   POST /tg              Telegram webhook: status buttons for the NGO, /start sub_<place> for residents
  *   GET  /setup           points the bot's webhook here (safe to open more than once)
  *   cron (every 15 min)   sends residents the news of their settlement from hamaynq.am/data/news.json;
+ *                         the monthly summary (data/report.json; the 1st of the month, December on the 31st), after the NGO's check;
  *                         at 10:00 Yerevan time checks that the site's data sources still update (see dataHealth)
  *                         (09:00–21:00 Yerevan time), clears old rate-limit rows, and deletes the
  *                         names and contacts of reports closed more than 12 months ago
@@ -347,6 +348,13 @@ async function onTelegram(req, env) {
     const chat = cq.message?.chat?.id;
     if (!isAdmin(env, chat)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Միայն ՀԿ-ի համար' }); return new Response('ok'); }
     const [act, idS, st] = String(cq.data || '').split(':');
+    if (act === 'rep') {                                                             // "send the monthly summary to everyone"
+      const was = await kvGet(env, 'report:' + idS);
+      if (was === 'checking') await kvSet(env, 'report:' + idS, 'sending');
+      await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: was === 'checking' ? 'Ամփոփումը կուղարկվի բոլոր բաժանորդներին' : 'Արդեն ուղարկվում է կամ ուղարկված է' });
+      if (cq.message) await tg(env, 'editMessageReplyMarkup', { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+      return new Response('ok');
+    }
     const id = Number(idS);
     const who = 'tg:' + (cq.from?.username || cq.from?.id || '');
     let r = null;
@@ -643,6 +651,102 @@ function digestHtml(items, places) {
   return `<p style="margin:0 0 14px">Ներկայացնում ենք ${escHtml(placeWords(places))} վերջին նորությունները։</p>
 <ul style="margin:0 0 14px;padding-left:20px">${shown.map(li).join('')}</ul>${more > 0 ? `<p style="margin:0 0 14px">…և ևս ${more}</p>` : ''}
 <p style="margin:0">Բոլոր նորությունները՝ <a href="https://hamaynq.am" style="color:#025b97">hamaynq.am</a></p>`;
+}
+
+/* ---------- monthly summary (data/report.json, made on the 1st of the month; December on the 31st) ----------
+   1. the NGO gets it first (Telegram, with a "send to everyone" button, and the NGO's e-mail);
+   2. after the tap, every subscriber gets it once: Telegram as a picture, e-mail as a letter. */
+const REPORT_FROM_HOUR = 10;                                       // after the morning update and the site rebuild
+function reportLines(rep) {
+  return [
+    `Ավագանու որոշումներ՝ ${rep.council}${rep.sessions ? ` (${rep.sessions} նիստ)` : ''}`,
+    `Ղեկավարի որոշումներ՝ ${rep.head}`,
+    `Գնումների հրապարակումներ՝ ${rep.proc}`,
+    `Բաց խնդիրներ՝ ${rep.open_problems}`,
+  ];
+}
+function reportCaption(rep, forNgo) {
+  const none = (rep.none || []).length ? `\n\nՈչ մի փաստաթուղթ՝ ${escHtml(rep.none.join(', '))}` : '';
+  const head = forNgo ? '<i>Ստուգման համար։ Եթե ամեն ինչ ճիշտ է, սեղմեք կոճակը, և ամփոփումը կուղարկվի բոլոր բաժանորդներին։</i>\n\n' : '';
+  return `${head}<b>Եղեգնաձոր համայնք. ${escHtml(rep.title.toLowerCase())}</b>\nԱմսական ամփոփում՝ ${escHtml(rep.period)}\n\n${reportLines(rep).map(escHtml).join('\n')}${none}\n\nՄանրամասները՝ https://hamaynq.am`.slice(0, 1024);
+}
+function reportLetter(env, rep, unsub) {
+  const subject = `Եղեգնաձոր համայնքի ամսական ամփոփում՝ ${rep.title.toLowerCase()}`;
+  const intro = `Ներկայացնում ենք Եղեգնաձոր համայնքի ${rep.title.toLowerCase()}-ի ամսական ամփոփումը (${rep.period})։ Ամփոփման մեջ ներառված են ավագանու և համայնքի ղեկավարի որոշումները և գնումների հրապարակումները՝ ըստ բնակավայրերի։`;
+  const none = (rep.none || []).length ? `Այս ժամանակահատվածում ոչ մի փաստաթուղթ չի վերաբերել՝ ${rep.none.join(', ')}։` : '';
+  const text = letterText(`${intro}\n\n${reportLines(rep).join('\n')}${none ? '\n\n' + none : ''}\n\nԱմփոփման նկարը՝ ${rep.image}\nԲոլոր նորությունները՝ https://hamaynq.am`,
+    unsub ? `Բաժանորդագրությունը դադարեցնել՝ ${unsub}` : '');
+  const html = letterHtml(env, `<p style="margin:0 0 16px">${escHtml(intro)}</p>
+<p style="margin:0 0 16px"><a href="${escHtml(rep.image)}"><img src="${escHtml(rep.image)}" width="552" alt="${escHtml(rep.title)}, ամսական ամփոփում" style="display:block;width:100%;max-width:552px;height:auto;border:1px solid #e1e5e9;border-radius:6px"></a></p>
+<ul style="margin:0 0 14px;padding-left:20px">${reportLines(rep).map((l) => `<li style="margin:0 0 6px">${escHtml(l)}</li>`).join('')}</ul>
+${none ? `<p style="margin:0 0 14px">${escHtml(none)}</p>` : ''}<p style="margin:0">Բոլոր նորությունները՝ <a href="https://hamaynq.am" style="color:#025b97">hamaynq.am</a></p>`,
+    unsub ? `Այս նամակը ստանում եք, քանի որ բաժանորդագրվել եք hamaynq.am կայքում։ <a href="${escHtml(unsub)}" style="color:#5b6570">Դադարեցնել բաժանորդագրությունը</a>` : '');
+  return { subject, text, html };
+}
+async function mailLeft(env) {                                     // e-mails still allowed today
+  return MAIL_PER_DAY - Number((await kvGet(env, 'mail:' + dayStr(now()))) || 0);
+}
+async function sendReport(env) {
+  const h = local(now()).getUTCHours();
+  if (h < REPORT_FROM_HOUR || h >= DIGEST_HOURS[1]) return;
+  const res = await fetch(`${env.SITE || 'https://hamaynq.am'}/data/report.json`, { cf: { cacheTtl: 300 } }).catch(() => null);
+  if (!res || !res.ok) return;
+  const rep = await res.json().catch(() => null);
+  if (!rep || !rep.id || !rep.month || !rep.image) return;
+  if (await kvGet(env, 'report_done:' + rep.month)) return;          // everyone has had this month's summary
+  const key = 'report:' + rep.id;
+  const state = (await kvGet(env, key)) || '';
+  if (!state) {                                                       // new: the NGO checks it first
+    const img = await fetch(rep.image, { method: 'HEAD' }).catch(() => null);
+    if (!img || !img.ok) return;                                      // the site is not rebuilt yet
+    for (const chat of admins(env)) {
+      await tg(env, 'sendPhoto', { chat_id: chat, photo: rep.image, caption: reportCaption(rep, true), parse_mode: 'HTML',
+        reply_markup: { inline_keyboard: [[{ text: 'Ուղարկել բոլոր բաժանորդներին', callback_data: 'rep:' + rep.id }]] } });
+    }
+    if (env.NGO_EMAIL && mailOn(env)) {
+      const l = reportLetter(env, rep, '');
+      await mail(env, env.NGO_EMAIL, 'Ստուգման համար. ' + l.subject, l.text, l.html);
+    }
+    await kvSet(env, key, 'checking');
+    return;
+  }
+  if (state !== 'sending') return;
+  // Telegram first, then e-mail (so that the e-mail quota never holds Telegram back); one message per address
+  const origin = (await kvGet(env, 'origin')) || '';
+  let sent = 0;
+  for (const kind of ['tg', 'email']) {
+    if (kind === 'email' && !mailOn(env)) continue;
+    const ck = `report_cursor:${rep.id}:${kind}`;
+    let cursor = (await kvGet(env, ck)) || '';
+    if (cursor === '~') continue;                                       // this kind is done
+    const { results: subs } = await env.DB.prepare(`SELECT address, MIN(token) AS token FROM subs WHERE confirmed = 1 AND kind = ? AND address > ?
+        GROUP BY address ORDER BY address LIMIT 200`).bind(kind, cursor).all();
+    let finished = true;
+    for (const s of subs) {
+      if (sent >= SENDS_PER_RUN) { finished = false; break; }
+      if (kind === 'email' && (await mailLeft(env)) <= 0) { finished = false; break; }   // the rest tomorrow
+      if (kind === 'tg') {
+        const r = await tg(env, 'sendPhoto', { chat_id: s.address, photo: rep.image, caption: reportCaption(rep, false), parse_mode: 'HTML' });
+        if (!r.ok && r.error_code === 403) {
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(s.address),
+            env.DB.prepare('DELETE FROM people WHERE chat_id = ?').bind(s.address),
+          ]);
+        }
+      } else {
+        const unsub = origin ? `${origin}/api/unsub?t=${s.token}` : '';
+        const l = reportLetter(env, rep, unsub);
+        await mail(env, s.address, l.subject, l.text, l.html, unsub ? { 'List-Unsubscribe': `<${unsub}>` } : undefined);
+      }
+      cursor = s.address;
+      sent += 1;
+    }
+    if (finished && subs.length === 200) finished = false;              // more to read next time
+    await kvSet(env, ck, finished ? '~' : cursor);
+    if (!finished) return;
+  }
+  await kvSet(env, 'report_done:' + rep.month, rep.id);
+  await kvSet(env, key, 'done');
 }
 
 async function sendDigests(env) {
@@ -999,6 +1103,7 @@ export default {
         await ensureSchema(env);
         await collectNews(env);
         await sendDigests(env);
+        await sendReport(env);
         await dailyHealth(env);
         if (local(now()).getUTCHours() === 3 && local(now()).getUTCMinutes() < 15) await housekeeping(env);
       } catch (e) { console.error(e && e.stack || e); }
