@@ -46,7 +46,7 @@ const STATUS = {
 };
 const CLOSED = new Set(['answered', 'resolved', 'duplicate']);
 
-const LIMITS = { text: [10, 2000], addr: 150, name: 80, contact: 100, perHour: 3, perDay: 10, allPerHour: 20, regAllPerHour: 30 };
+const LIMITS = { text: [10, 2000], addr: 150, name: 80, contact: 100, perHour: 3, perDay: 10, allPerHour: 20, regPerDay: 30, regAllPerHour: 100 };   // registrations: many phones share one carrier IP
 const LINK = /https?:\/\/|www\.|\bt\.me\/|\bbit\.ly\//i;                // spam almost always carries a link; residents rarely do
 const TZ_MS = 4 * 3600e3;                                        // Armenia: UTC+4, no daylight saving
 const DIGEST_HOURS = [9, 21];                                    // residents get news between 09:00 and 21:00
@@ -668,7 +668,7 @@ async function register(req, env, ip) {
   if (LINK.test(first + ' ' + last)) return json({ error: 'name' }, 400);
   const ipHash = (await hmac(secretKey(env), 'reg:' + ip)).slice(0, 32);
   const c = await env.DB.prepare('SELECT COUNT(*) AS d FROM hits WHERE ip_hash = ? AND at > ?').bind(ipHash, new Date(Date.now() - 86400e3).toISOString()).first();
-  if ((c?.d || 0) >= 10) return json({ error: 'limit' }, 429);
+  if ((c?.d || 0) >= LIMITS.regPerDay) return json({ error: 'limit' }, 429);
   const all = await env.DB.prepare('SELECT COUNT(*) AS n FROM people WHERE created > ?').bind(new Date(Date.now() - 3600e3).toISOString()).first();
   if ((all?.n || 0) >= LIMITS.regAllPerHour) { await floodAlert(env, 'register'); return json({ error: 'busy' }, 429); }
   const token = randomToken().slice(0, 24);
