@@ -1137,13 +1137,14 @@
             const res = await fetch(`${API}/api/register`, {
               method: 'POST', headers: { 'content-type': 'application/json' },
               body: JSON.stringify({ first_name: v('sub-first'), last_name: v('sub-last'), phone: v('sub-phone'), email: v('sub-email'),
-                places: [subPlace.value], consent: true, website: $('sub-website').value }),
+                places: [subPlace.value], consent: true, email_news: !$('sub-mail-row').hidden && $('sub-mail').checked, website: $('sub-website').value }),
             });
             const r = await res.json().catch(() => ({}));
             if (!res.ok || !r.ok) throw new Error(r.error || 'server');
             const where = subPlace.value === '*' ? 'ամբողջ համայնքի' : `«${esc(subPlace.value)}» բնակավայրի`;
-            subDone.innerHTML = `<p class="rp-step"><b>✓</b>Գրանցված եք</p>
-              <p>Մնաց վերջին քայլը՝ միացնել Telegram-ը, որ ստանաք ${where} նորությունները։ Սեղմեք կոճակը, Telegram-ում բացված բոտի էջում սեղմեք <b>Start</b> (կամ «Սկսել»)։</p>
+            const mailNote = r.mail ? `<p>Ձեր էլ. փոստին ուղարկեցինք նամակ։ Բացեք այն և սեղմեք «Հաստատել բաժանորդագրությունը», որ ստանաք ${where} նորությունները էլ. փոստով։ Եթե նամակը չեք գտնում, ստուգեք «Սպամ» թղթապանակը։</p>` : '';
+            subDone.innerHTML = `<p class="rp-step"><b>✓</b>Գրանցված եք</p>${mailNote}
+              <p>${r.mail ? `Եթե ցանկանում եք նորությունները ստանալ նաև Telegram-ով, սեղմեք կոճակը` : `Մնաց վերջին քայլը՝ միացնել Telegram-ը, որ ստանաք ${where} նորությունները։ Սեղմեք կոճակը`}, Telegram-ում բացված բոտի էջում սեղմեք <b>Start</b> (կամ «Սկսել»)։</p>
               ${r.link ? `<p><a class="btn btn-dark" href="${esc(r.link)}" target="_blank" rel="noopener">Բացել Telegram-ը</a></p>` : ''}
               <p class="rp-note">Կոճակը գործում է մեկ անգամ։ Եթե Telegram չունեք, նախ տեղադրեք այն հեռախոսում։</p>`;
             subDone.hidden = false;
@@ -1161,6 +1162,7 @@
         fetch(`${API}/api/info`).then((r) => r.json()).then((i) => {
           info = i || {};
           if (!info.register) $('subscribe').hidden = true;
+          if (info.email && $('sub-mail-row')) $('sub-mail-row').hidden = false;
           if (window.pinHash) window.pinHash();
           if (info.turnstile) {
             const box = $('rp-turnstile');
