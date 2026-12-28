@@ -125,13 +125,6 @@
       const c = ((t.villages && t.villages[name]) || t.all || '').replace(/^@/, '');
       return /^[A-Za-z0-9_]{4,}$/.test(c) ? 'https://t.me/' + c : '';
     };
-    const qrSvg = (text) => {
-      if (typeof window.qrcode !== 'function') return '';
-      const q = window.qrcode(0, 'M');
-      q.addData(text);
-      q.make();
-      return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true, title: 'QR կոդ՝ ' + text });
-    };
     const QP = new URLSearchParams(location.search);
     const decisions = D.decisions || [];
     const procurement = D.procurement || [];
@@ -333,14 +326,12 @@
           <h3 class="sett-name">${esc(name)}</h3>
           <div class="sett-actions">
             <button type="button" class="btn btn-line-dark btn-sm" data-share>Կիսվել հղումով</button>
-            <button type="button" class="btn btn-line-dark btn-sm" data-qr aria-expanded="false" aria-controls="sett-qr">QR կոդ</button>
             <a class="btn btn-dark btn-sm" href="bnakavayr/${esc(s.slug)}.html">Բնակավայրի էջը</a>
             <a class="btn btn-line-dark btn-sm" href="poster.html#${esc(s.slug)}" target="_blank" rel="noopener">Տպելու թերթիկ</a>
             ${tgOf(name) ? `<a class="btn btn-line-dark btn-sm" href="${esc(tgOf(name))}" target="_blank" rel="noopener">Ծանուցումներ Telegram-ում</a>` : ''}
           </div>
           <p class="sett-status" id="sett-status" role="status"></p>
           <p class="sett-sum" title="Միավորումից (${day(MERGER)}) ի վեր">${summary}</p>
-          <div class="sett-qr" id="sett-qr" hidden></div>
           <dl class="facts">
             <div><dt>Բնակչություն</dt><dd>${pop}</dd></div>
             <div><dt>Հեռավորությունը Եղեգնաձորից</dt><dd>${dist}</dd></div>
@@ -405,14 +396,6 @@
           if (x && x.name === 'AbortError') return;
           status.textContent = 'Պատճենեք հղումը՝ ' + url;
         }
-      }
-      const qb = e.target.closest('[data-qr]');
-      if (qb) {
-        const box = $('sett-qr');
-        const open = box.hidden;
-        box.hidden = !open;
-        qb.setAttribute('aria-expanded', String(open));
-        if (open) box.innerHTML = `<div class="sett-qr-img">${qrSvg(url)}</div><p>Սկանավորեք հեռախոսով՝ ${esc(gen(current))} էջը բացելու համար։<br><span>${esc(url)}</span></p>`;
       }
     });
 
