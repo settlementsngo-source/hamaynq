@@ -181,13 +181,23 @@ function adminButtons(r) {
 
 /* ---------- e-mail (resend.com), only when RESEND_API_KEY and MAIL_FROM are set ---------- */
 const mailOn = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
-async function mail(env, to, subject, text) {
+const MAIL_PER_DAY = 95;                                          // resend.com free plan: 100 e-mails a day
+async function mailQuota(env) {                                     // counts today's e-mails (Yerevan day); false once the day's quota is used
+  const key = 'mail:' + dayStr(now());
+  const n = Number((await kvGet(env, key)) || 0);
+  if (n >= MAIL_PER_DAY) return false;
+  await kvSet(env, key, String(n + 1));
+  return true;
+}
+async function mail(env, to, subject, text, html, headers) {
   if (!mailOn(env)) return false;
   try {
+    if (!(await mailQuota(env))) { console.error('mail: daily quota used'); return false; }
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, ...(env.REPLY_TO ? { reply_to: env.REPLY_TO } : {}) }),
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, ...(html ? { html } : {}), ...(headers ? { headers } : {}),
+        ...(env.REPLY_TO ? { reply_to: env.REPLY_TO } : {}) }),
     });
     return r.ok;
   } catch (e) {
@@ -459,7 +469,45 @@ async function setup(req, env) {
   return json({ ok: Boolean(hook.ok), webhook: `${origin}/tg`, bot: me.result?.username || null, admins: admins(env).length, telegram: hook.description || null });
 }
 
+/* ---------- letters to residents: the formal greeting and signature, the logo below ---------- */
+const NGO_NAME = '«Բնակավայրերի համաչափ զարգացում» ՀԿ';
+const GREETING = 'Հարգելի՛ բնակիչ,';
+const SIGN = 'Հարգանքով,';
+function letterText(body, foot) {
+  return `${GREETING}\n\n${body}\n\n${SIGN}\n${NGO_NAME}${foot ? '\n\n' + foot : ''}`;
+}
+function letterHtml(env, body, foot) {
+  const site = env.SITE || 'https://hamaynq.am';
+  return `<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>hamaynq.am</title></head>
+<body style="margin:0;padding:0;background:#f3f5f7">
+<div style="max-width:600px;margin:0 auto;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#1e2124">
+<div style="background:#ffffff;border:1px solid #e1e5e9;border-radius:8px;padding:28px 24px">
+<p style="margin:0 0 16px"><b>${GREETING}</b></p>
+${body}
+<p style="margin:28px 0 14px"><b>${SIGN}<br>${escHtml(NGO_NAME)}</b></p>
+<a href="${site}"><img src="${site}/assets/logo-email.png" width="240" alt="${escHtml(NGO_NAME)}" style="display:block;border:0;width:240px;max-width:100%;height:auto"></a>
+</div>
+${foot ? `<p style="margin:14px 6px 0;font-size:13px;line-height:1.5;color:#5b6570">${foot}</p>` : ''}
+</div>
+</body></html>`;
+}
+const placeWords = (places) => (places.includes(ALL) ? 'Եղեգնաձոր համայնքի' : `${places.join(', ')} ${places.length > 1 ? 'բնակավայրերի' : 'բնակավայրի'}`);
+
 /* ---------- e-mail subscriptions (double opt-in) ---------- */
+// one link confirms all the settlements chosen at once; returns true when the letter has gone
+async function startEmailSub(env, origin, email, places) {
+  const token = randomToken();
+  await env.DB.batch(places.map((pl) => env.DB.prepare(`INSERT INTO subs (kind, address, place, created, confirmed, token) VALUES ('email', ?, ?, ?, 0, ?)
+    ON CONFLICT(kind, address, place) DO UPDATE SET token = excluded.token`).bind(email, pl, now(), token)));
+  const link = `${origin}/api/confirm?t=${token}`;
+  const what = `${placeWords(places)} նորությունները hamaynq.am կայքից`;
+  const text = letterText(`Դուք ցանկանում եք ստանալ ${what}։ Բաժանորդագրությունը հաստատելու համար խնդրում ենք բացել հղումը՝\n${link}\n\nԵթե Դուք չեք խնդրել այս բաժանորդագրությունը, պարզապես անտեսեք այս նամակը։`);
+  const html = letterHtml(env, `<p style="margin:0 0 16px">Դուք ցանկանում եք ստանալ ${escHtml(what)}։ Բաժանորդագրությունը հաստատելու համար խնդրում ենք սեղմել ստորև նշված կոճակը։</p>
+<p style="margin:0 0 18px"><a href="${escHtml(link)}" style="display:inline-block;background:#025b97;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:6px">Հաստատել բաժանորդագրությունը</a></p>
+<p style="margin:0 0 16px;font-size:14px;color:#5b6570">Եթե կոճակը չի աշխատում, բացեք այս հղումը՝<br><a href="${escHtml(link)}" style="color:#025b97;word-break:break-all">${escHtml(link)}</a></p>
+<p style="margin:0">Եթե Դուք չեք խնդրել այս բաժանորդագրությունը, պարզապես անտեսեք այս նամակը։</p>`);
+  return mail(env, email, 'Հաստատեք բաժանորդագրությունը, hamaynq.am', text, html);
+}
 async function subscribe(req, env, url) {
   if (!mailOn(env)) return json({ error: 'email_off' }, 503);
   let b;
@@ -468,21 +516,25 @@ async function subscribe(req, env, url) {
   const email = clean(b.email, 120).toLowerCase();
   const place = b.place === ALL ? ALL : (NAMES.has(b.place) ? b.place : null);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !place) return json({ error: 'input' }, 400);
-  const token = randomToken();
-  await env.DB.prepare(`INSERT INTO subs (kind, address, place, created, confirmed, token) VALUES ('email', ?, ?, ?, 0, ?)
-    ON CONFLICT(kind, address, place) DO UPDATE SET token = excluded.token`).bind(email, place, now(), token).run();
-  const link = `${url.origin}/api/confirm?t=${token}`;
-  await mail(env, email, 'Հաստատեք բաժանորդագրությունը, hamaynq.am',
-    `Բարև։\n\nՈւզում եք ստանալ ${place === ALL ? 'Եղեգնաձոր համայնքի' : place + ' բնակավայրի'} նորությունները hamaynq.am-ից։ Հաստատելու համար բացեք հղումը՝\n${link}\n\nԵթե Դուք չեք խնդրել, պարզապես անտեսեք այս նամակը։\n\n«Բնակավայրերի համաչափ զարգացում» ՀԿ`);
+  await startEmailSub(env, url.origin, email, [place]);
   return json({ ok: true });
 }
 async function confirmOrUnsub(url, env, unsub) {
   const t = url.searchParams.get('t') || '';
-  const page = (msg) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>hamaynq.am</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:36em;margin:15vh auto;padding:0 20px"><p>${msg}</p><p><a href="${env.SITE || 'https://hamaynq.am'}">hamaynq.am</a></p>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  const page = (msg) => new Response(`<!doctype html><html lang="hy"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>hamaynq.am</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:36em;margin:15vh auto;padding:0 20px"><p>${msg}</p><p><a href="${env.SITE || 'https://hamaynq.am'}">hamaynq.am</a></p><p><b>${SIGN}<br>${NGO_NAME}</b></p>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
   if (!/^[0-9a-f]{36}$/.test(t)) return page('Հղումը սխալ է։');
-  const r = unsub
-    ? await env.DB.prepare("DELETE FROM subs WHERE kind = 'email' AND token = ?").bind(t).run()
-    : await env.DB.prepare("UPDATE subs SET confirmed = 1 WHERE kind = 'email' AND token = ?").bind(t).run();
+  let r;
+  if (unsub) {
+    const row = await env.DB.prepare("SELECT address FROM subs WHERE kind = 'email' AND token = ?").bind(t).first();
+    if (!row) return page('Հղումն այլևս չի գործում։');
+    const res = await env.DB.batch([
+      env.DB.prepare("DELETE FROM subs WHERE kind = 'email' AND address = ?").bind(row.address),
+      env.DB.prepare('DELETE FROM people WHERE email = ? AND chat_id IS NULL').bind(row.address),   // personal data go with the subscription
+    ]);
+    r = res[0];
+  } else {
+    r = await env.DB.prepare("UPDATE subs SET confirmed = 1 WHERE kind = 'email' AND token = ?").bind(t).run();
+  }
   if (!r.meta.changes) return page('Հղումն այլևս չի գործում։');
   return page(unsub ? 'Բաժանորդագրությունը դադարեցված է։' : 'Շնորհակալություն, բաժանորդագրությունը հաստատված է։ Նորությունները կստանաք էլ. փոստով։');
 }
@@ -581,6 +633,18 @@ function digestText(items, places, chan) {
   return `${chan === 'tg' ? '<b>' + escHtml(head) + '</b>' : head}\n\n${shown.map(line).join('\n')}${more > 0 ? `\n…և ևս ${more}` : ''}\n\nԲոլորը՝ https://hamaynq.am`;
 }
 
+function digestHtml(items, places) {
+  const shown = items.slice(0, 15);
+  const more = items.length - shown.length;
+  const li = (x) => {
+    const where = JSON.parse(x.places || '[]');
+    return `<li style="margin:0 0 10px"><b>${escHtml(x.label)}</b>${where.length ? ' (' + escHtml(where.join(', ')) + ')' : ''}՝ <a href="${escHtml(x.url)}" style="color:#025b97">${escHtml(x.title.slice(0, 220))}</a></li>`;
+  };
+  return `<p style="margin:0 0 14px">Ներկայացնում ենք ${escHtml(placeWords(places))} վերջին նորությունները։</p>
+<ul style="margin:0 0 14px;padding-left:20px">${shown.map(li).join('')}</ul>${more > 0 ? `<p style="margin:0 0 14px">…և ևս ${more}</p>` : ''}
+<p style="margin:0">Բոլոր նորությունները՝ <a href="https://hamaynq.am" style="color:#025b97">hamaynq.am</a></p>`;
+}
+
 async function sendDigests(env) {
   const h = local(now()).getUTCHours();
   if (h < DIGEST_HOURS[0] || h >= DIGEST_HOURS[1]) return;
@@ -620,7 +684,11 @@ async function sendDigests(env) {
         ]);
       }
     } else {
-      await mail(env, s.address, 'Նորություններ hamaynq.am-ից', digestText(mine, places, 'email') + (origin ? `\n\nԴադարեցնել՝ ${origin}/api/unsub?t=${s.token}` : ''));
+      const unsub = origin ? `${origin}/api/unsub?t=${s.token}` : '';
+      await mail(env, s.address, 'Նորություններ hamaynq.am-ից',
+        letterText(digestText(mine, places, 'email'), unsub ? `Բաժանորդագրությունը դադարեցնել՝ ${unsub}` : ''),
+        letterHtml(env, digestHtml(mine, places), unsub ? `Այս նամակը ստանում եք, քանի որ բաժանորդագրվել եք hamaynq.am կայքում։ <a href="${escHtml(unsub)}" style="color:#5b6570">Դադարեցնել բաժանորդագրությունը</a>` : ''),
+        unsub ? { 'List-Unsubscribe': `<${unsub}>` } : undefined);
     }
     sent += 1;
   }
@@ -642,8 +710,10 @@ async function housekeeping(env) {
     env.DB.prepare(`UPDATE reports SET name = NULL, contact = NULL WHERE (name IS NOT NULL OR contact IS NOT NULL)
       AND status IN ('answered','resolved','duplicate') AND status_at < ?`).bind(yearAgo),
     env.DB.prepare('DELETE FROM news WHERE batch IS NOT NULL AND seen < ?').bind(monthAgo),
-    // registrations never activated in Telegram are deleted after 30 days
-    env.DB.prepare('DELETE FROM people WHERE activated IS NULL AND created < ?').bind(new Date(Date.now() - 30 * 86400e3).toISOString()),
+    // registrations never activated in Telegram, and without a confirmed e-mail subscription, are deleted after 30 days
+    env.DB.prepare(`DELETE FROM people WHERE activated IS NULL AND created < ?
+      AND (email IS NULL OR email NOT IN (SELECT address FROM subs WHERE kind = 'email' AND confirmed = 1))`).bind(new Date(Date.now() - 30 * 86400e3).toISOString()),
+    env.DB.prepare("DELETE FROM kv WHERE k LIKE 'mail:%' AND k < ?").bind('mail:' + dayStr(new Date(Date.now() - 7 * 86400e3).toISOString())),
     env.DB.prepare("DELETE FROM kv WHERE k LIKE 'login:%' AND CAST(v AS INTEGER) < ?").bind(Date.now()),
   ]);
 }
@@ -677,7 +747,9 @@ async function register(req, env, ip) {
       .bind(now(), first, last, phone, email, JSON.stringify(places), token),
     env.DB.prepare('INSERT INTO hits (ip_hash, at) VALUES (?, ?)').bind(ipHash, now()),
   ]);
-  return json({ ok: true, link: `https://t.me/${env.BOT_USERNAME}?start=reg_${token}` });
+  // the news by e-mail too, if the person ticked it: a letter with a confirmation link
+  const mailed = Boolean(b.email_news) && mailOn(env) ? await startEmailSub(env, new URL(req.url).origin, email, places) : false;
+  return json({ ok: true, link: `https://t.me/${env.BOT_USERNAME}?start=reg_${token}`, mail: mailed });
 }
 
 /* ---------- admin sessions: a signed cookie set by the one-time link from the bot ---------- */
@@ -749,10 +821,11 @@ async function adminAction(req, env) {
     ]);
     return json({ ok: true });
   } else if (b.act === 'delete_person') {
-    const p = await env.DB.prepare('SELECT chat_id FROM people WHERE id = ?').bind(id).first();
+    const p = await env.DB.prepare('SELECT chat_id, email FROM people WHERE id = ?').bind(id).first();
     await env.DB.batch([
       env.DB.prepare('DELETE FROM people WHERE id = ?').bind(id),
       ...(p && p.chat_id ? [env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(p.chat_id)] : []),
+      ...(p && p.email ? [env.DB.prepare("DELETE FROM subs WHERE kind = 'email' AND address = ?").bind(p.email)] : []),
     ]);
     return json({ ok: true });
   } else return json({ error: 'act' }, 400);
