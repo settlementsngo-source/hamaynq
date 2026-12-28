@@ -1,4 +1,105 @@
 {
  "date": "2026-12-28",
- "items": []
+ "items": [
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0229-Ա",
+   "date": "2026-12-28",
+   "title": "Տանը, հողամասին կամ այլ գույքին պաշտոնական հասցե է տրվել։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=0a6801e5-e909-4ccc-8696-69435ae8c753",
+   "settlements": [
+    "Աղավնաձոր"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0228-Ա",
+   "date": "2026-12-28",
+   "title": "Տանը, հողամասին կամ այլ գույքին պաշտոնական հասցե է տրվել։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=c2d7a43c-aee0-40d1-981f-dc89572ead06",
+   "settlements": [
+    "Ելփին"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0227-Ա",
+   "date": "2026-12-28",
+   "title": "Գույքի հասցեն փոխվել կամ ճշտվել է։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=9fb739d4-59e8-4369-bf60-4ffbaed3e7a8",
+   "settlements": [
+    "Եղեգնաձոր"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0226-Ա",
+   "date": "2026-12-25",
+   "title": "Արտաբույնքում վերանշանակվել է վարչական ղեկավար՝ Սարիկ Գաբրիելյան։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=6d904733-b121-4756-ae04-8f0afcf6a14b",
+   "settlements": [
+    "Արտաբույնք"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0225-Ա",
+   "date": "2026-12-25",
+   "title": "Եղեգիսում վերանշանակվել է վարչական ղեկավար՝ Ավետ Կարապետյան։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=4f9706ef-2ab1-469c-a6d0-707d6534f8a5",
+   "settlements": [
+    "Եղեգիս"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0224-Ա",
+   "date": "2026-12-25",
+   "title": "Հորսում վերանշանակվել է վարչական ղեկավար՝ Սաշա Ստեփանյան։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=e4ee7d23-77ab-4092-9b1b-ed5f0c16ca4a",
+   "settlements": [
+    "Հորս"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0223-Ա",
+   "date": "2026-12-25",
+   "title": "Քարագլխում վերանշանակվել է վարչական ղեկավար՝ Ժորա Գասպարյան։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=dbf99a77-8732-4e92-b694-4bebdcf9044c",
+   "settlements": [
+    "Քարագլուխ"
+   ]
+  },
+  {
+   "kind": "proc",
+   "label": "Կնքված պայմանագիր",
+   "date": "2026-12-28",
+   "title": "ՀՀ Վայոց ձորի մարզի Եղեգնաձորի թիվ 1 հիմնական դպրոց ՊՈԱԿ-ի կարիքների համար ՎՁՄԵ1ՀԴ-ԳՀԱՊՁԲ-2026/4 ծածկագրով կազմակերպված ընթացակարգի արդյունքում կնքված պայմանագրի մասին հայտարարություն",
+   "url": "https://gnumner.minfin.am/website/images/original/5b1fd33029a1d9c7f350a5b97fe0fd33089c8188ce5f353f07dbb2f34534f947.pdf",
+   "settlements": [
+    "Եղեգնաձոր"
+   ]
+  },
+  {
+   "kind": "proc",
+   "label": "Շահերի բախում",
+   "date": "2026-12-28",
+   "title": "ՀՀ Վայոց ձորի մարզի Մալիշկայի Մ.Լոմոնոսովի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ՄՎԼՄԴ-ԳՀԱՊՁԲ-2026/11 ծածկագրով կազմակերպված ընթացակարգի շահերի բախման բացակայության մասին հայտարարություն",
+   "url": "https://gnumner.minfin.am/website/images/original/ba4c28f0.pdf",
+   "settlements": [
+    "Մալիշկա"
+   ]
+  },
+  {
+   "kind": "proc",
+   "label": "ՀՈԱԿ/ՊՈԱԿ գնում",
+   "date": "2026-12-28",
+   "title": "ՀՀ Վայոց ձորի մարզի Մալիշկայի Մ.Լոմոնոսովի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ՄՎԼՄԴ-ԳՀԱՊՁԲ-2026/11 ծածկագրով կազմակերպված ընթացակարգի արձանագրություն 2",
+   "url": "https://gnumner.minfin.am/website/images/original/7d09a100.pdf",
+   "settlements": [
+    "Մալիշկա"
+   ]
+  }
+ ]
 }

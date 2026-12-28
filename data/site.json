@@ -683,6 +683,13 @@
    "video": null,
    "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&nt=1&g=50e912f6-6211-4fb3-a29a-37b2df4093b4",
    "n": 5
+  },
+  {
+   "date": "2026-12-29",
+   "type": "Արտահերթ նիստ",
+   "video": null,
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&nt=1&g=cd1d4548-d639-4001-a97b-383607c5a20b",
+   "n": 6
   }
  ],
  "sources": {
@@ -699,9 +706,48 @@
  },
  "budget2027": {
   "status": "waiting",
-  "checked": "2026-12-27T23:12+04:00"
+  "checked": "2026-12-28T21:47+04:00"
  },
  "procurement": [
+  {
+   "id": "1571449_0",
+   "date": "2026-12-28",
+   "title": "ՀՀ Վայոց ձորի մարզի Եղեգնաձորի թիվ 1 հիմնական դպրոց ՊՈԱԿ-ի կարիքների համար ՎՁՄԵ1ՀԴ-ԳՀԱՊՁԲ-2026/4 ծածկագրով կազմակերպված ընթացակարգի արդյունքում կնքված պայմանագրի մասին հայտարարություն",
+   "section": "Կնքված պայմանագրի մասին հայտարարություն",
+   "section_short": "Կնքված պայմանագիր",
+   "code": "ՎՁՄԵ1ՀԴ-ԳՀԱՊՁԲ-2026/4",
+   "buyer": "state",
+   "settlements": [
+    "Եղեգնաձոր"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/5b1fd33029a1d9c7f350a5b97fe0fd33089c8188ce5f353f07dbb2f34534f947.pdf"
+  },
+  {
+   "id": "1571116_0",
+   "date": "2026-12-28",
+   "title": "ՀՀ Վայոց ձորի մարզի Մալիշկայի Մ.Լոմոնոսովի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ՄՎԼՄԴ-ԳՀԱՊՁԲ-2026/11 ծածկագրով կազմակերպված ընթացակարգի շահերի բախման բացակայության մասին հայտարարություն",
+   "section": "Շահերի բախման բացակայություն",
+   "section_short": "Շահերի բախում",
+   "code": "ՄՎԼՄԴ-ԳՀԱՊՁԲ-2026/11",
+   "buyer": "state",
+   "settlements": [
+    "Մալիշկա"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/ba4c28f0.pdf"
+  },
+  {
+   "id": "1571114_0",
+   "date": "2026-12-28",
+   "title": "ՀՀ Վայոց ձորի մարզի Մալիշկայի Մ.Լոմոնոսովի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ՄՎԼՄԴ-ԳՀԱՊՁԲ-2026/11 ծածկագրով կազմակերպված ընթացակարգի արձանագրություն 2",
+   "section": "Առևտրային և ոչ առևտրային կազմակերպություններ",
+   "section_short": "ՀՈԱԿ/ՊՈԱԿ գնում",
+   "code": "ՄՎԼՄԴ-ԳՀԱՊՁԲ-2026/11",
+   "buyer": "state",
+   "settlements": [
+    "Մալիշկա"
+   ],
+   "url": "https://gnumner.minfin.am/website/images/original/7d09a100.pdf"
+  },
   {
    "id": "1569493_0",
    "date": "2026-12-25",
@@ -2576,7 +2622,7 @@
    "url": "https://gnumner.minfin.am/website/images/original/ba845740.pdf"
   }
  ],
- "updated": "2026-12-28T09:21+04:00",
+ "updated": "2026-12-28T21:53+04:00",
  "upcoming": [
   {
    "date": "2027-02-11",
@@ -3909,8 +3955,93 @@
    "url": "https://e-auctions.am/lot-inner/3073"
   }
  ],
- "auctions_checked": "2026-12-28T09:21+04:00",
+ "auctions_checked": "2026-12-28T21:53+04:00",
  "head": [
+  {
+   "no": "0229-Ա",
+   "date": "2026-12-28",
+   "cat": "addr",
+   "title": "Անշարժ գույքերին հասցե տրամադրելու մասին",
+   "settlements": [
+    "Աղավնաձոր"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=0a6801e5-e909-4ccc-8696-69435ae8c753",
+   "plain": "Տանը, հողամասին կամ այլ գույքին պաշտոնական հասցե է տրվել։"
+  },
+  {
+   "no": "0228-Ա",
+   "date": "2026-12-28",
+   "cat": "addr",
+   "title": "Անշարժ գույքին հասցե տրամադրելու մասին",
+   "settlements": [
+    "Ելփին"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=c2d7a43c-aee0-40d1-981f-dc89572ead06",
+   "plain": "Տանը, հողամասին կամ այլ գույքին պաշտոնական հասցե է տրվել։"
+  },
+  {
+   "no": "0227-Ա",
+   "date": "2026-12-28",
+   "cat": "addr",
+   "title": "Անշարժ գույքը վերահասցեավորելու մասին",
+   "settlements": [
+    "Եղեգնաձոր"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=9fb739d4-59e8-4369-bf60-4ffbaed3e7a8",
+   "plain": "Գույքի հասցեն փոխվել կամ ճշտվել է։"
+  },
+  {
+   "no": "0226-Ա",
+   "date": "2026-12-25",
+   "cat": "staff",
+   "title": "Սարիկ Սիրակի Գաբրիելյանին Արտաբույնք բնակավայրի վարչական ղեկավարի պաշտոնում նշանակելու մասին",
+   "settlements": [
+    "Արտաբույնք"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=6d904733-b121-4756-ae04-8f0afcf6a14b",
+   "role": "appoint",
+   "person": "Սարիկ Գաբրիելյան",
+   "plain": "Արտաբույնքում վերանշանակվել է վարչական ղեկավար՝ Սարիկ Գաբրիելյան։"
+  },
+  {
+   "no": "0225-Ա",
+   "date": "2026-12-25",
+   "cat": "staff",
+   "title": "Ավետ Հրանտի Կարապետյանին Եղեգիս բնակավայրի վարչական ղեկավարի պաշտոնում նշանակելու մասին",
+   "settlements": [
+    "Եղեգիս"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=4f9706ef-2ab1-469c-a6d0-707d6534f8a5",
+   "role": "appoint",
+   "person": "Ավետ Կարապետյան",
+   "plain": "Եղեգիսում վերանշանակվել է վարչական ղեկավար՝ Ավետ Կարապետյան։"
+  },
+  {
+   "no": "0224-Ա",
+   "date": "2026-12-25",
+   "cat": "staff",
+   "title": "Սաշա Սամվելի Ստեփանյանին Հորս բնակավայրի վարչական ղեկավարի պաշտոնում նշանակելու մասին",
+   "settlements": [
+    "Հորս"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=e4ee7d23-77ab-4092-9b1b-ed5f0c16ca4a",
+   "role": "appoint",
+   "person": "Սաշա Ստեփանյան",
+   "plain": "Հորսում վերանշանակվել է վարչական ղեկավար՝ Սաշա Ստեփանյան։"
+  },
+  {
+   "no": "0223-Ա",
+   "date": "2026-12-25",
+   "cat": "staff",
+   "title": "Ժորա Արամի Գասպարյանին Քարագլուխ բնակավայրի վարչական ղեկավարի պաշտոնում նշանակելու մասին",
+   "settlements": [
+    "Քարագլուխ"
+   ],
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=dbf99a77-8732-4e92-b694-4bebdcf9044c",
+   "role": "appoint",
+   "person": "Ժորա Գասպարյան",
+   "plain": "Քարագլխում վերանշանակվել է վարչական ղեկավար՝ Ժորա Գասպարյան։"
+  },
   {
    "no": "0222-Ա",
    "date": "2026-12-25",
@@ -6409,11 +6540,11 @@
    "person": "Ռուբիկ Հովհաննիսյան"
   },
   "Արտաբույնք": {
-   "role": "release",
-   "date": "2026-12-15",
-   "no": "0155-Ա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=4bcdc8ae-ebbc-4905-88d5-47a157b5d72d",
-   "person": null
+   "role": "appoint",
+   "date": "2026-12-25",
+   "no": "0226-Ա",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=6d904733-b121-4756-ae04-8f0afcf6a14b",
+   "person": "Սարիկ Գաբրիելյան"
   },
   "Գողթանիկ": {
    "role": "release",
@@ -6423,11 +6554,11 @@
    "person": null
   },
   "Եղեգիս": {
-   "role": "release",
-   "date": "2026-12-15",
-   "no": "0157-Ա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=41efbe4f-204e-4f17-96fc-6b5993c1b17c",
-   "person": null
+   "role": "appoint",
+   "date": "2026-12-25",
+   "no": "0225-Ա",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=4f9706ef-2ab1-469c-a6d0-707d6534f8a5",
+   "person": "Ավետ Կարապետյան"
   },
   "Թառաթումբ": {
    "role": "appoint",
@@ -6451,11 +6582,11 @@
    "person": "Արթուր Քարամյան"
   },
   "Հորս": {
-   "role": "release",
-   "date": "2026-12-15",
-   "no": "0161-Ա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=1e34e87d-c73e-474c-9e47-b6e134bfdbbf",
-   "person": null
+   "role": "appoint",
+   "date": "2026-12-25",
+   "no": "0224-Ա",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=e4ee7d23-77ab-4092-9b1b-ed5f0c16ca4a",
+   "person": "Սաշա Ստեփանյան"
   },
   "Սալլի": {
    "role": "appoint",
@@ -6465,11 +6596,11 @@
    "person": "Հայկազ Ղազարյան"
   },
   "Քարագլուխ": {
-   "role": "release",
-   "date": "2026-12-15",
-   "no": "0163-Ա",
-   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=7021bac2-0ccf-4515-8cef-6bc415e590fd",
-   "person": null
+   "role": "appoint",
+   "date": "2026-12-25",
+   "no": "0223-Ա",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=dbf99a77-8732-4e92-b694-4bebdcf9044c",
+   "person": "Ժորա Գասպարյան"
   },
   "Ելփին": {
    "role": "appoint",
@@ -6521,7 +6652,7 @@
    "person": "Գնել Ղազարյան"
   }
  },
- "head_checked": "2026-12-27T23:12+04:00",
+ "head_checked": "2026-12-28T21:47+04:00",
  "problems": [
   {
    "id": "b7b75413-c439-431c-96d6-52a93f71eb0e",
@@ -6584,7 +6715,7 @@
    "closed": "2025-09-23"
   }
  ],
- "problems_checked": "2026-12-27T23:12+04:00",
+ "problems_checked": "2026-12-28T21:47+04:00",
  "contacts": {
   "address": "ք. Եղեգնաձոր, Շահումյան 1",
   "phones": [
@@ -6605,10 +6736,10 @@
   "all": "",
   "villages": {}
  },
- "decisions_checked": "2026-12-27T23:12+04:00",
- "procurement_checked": "2026-12-28T09:20+04:00",
+ "decisions_checked": "2026-12-28T21:47+04:00",
+ "procurement_checked": "2026-12-28T21:53+04:00",
  "subventions": {
-  "checked": "2026-12-28T09:16+04:00",
+  "checked": "2026-12-28T21:48+04:00",
   "source": "https://www.e-gov.am/gov-decrees/",
   "projects": [
    {
@@ -7479,7 +7610,7 @@
   ]
  },
  "dotations": {
-  "checked": "2026-12-28T09:16+04:00",
+  "checked": "2026-12-28T21:49+04:00",
   "source": "https://www.e-gov.am/gov-decrees/",
   "years": {
    "2025": {
