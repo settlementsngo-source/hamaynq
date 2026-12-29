@@ -7,7 +7,8 @@
  *   GET  /api/info        what the page needs to know (bot name, whether e-mail and deadlines are on)
  *   POST /api/subscribe   e-mail subscription to a settlement's news (double opt-in), if e-mail is set up
  *   GET  /api/confirm, /api/unsub   links from those e-mails
- *   POST /tg              Telegram webhook: status buttons for the NGO, /start sub_<place> for residents
+ *   POST /tg              Telegram webhook: status buttons for the NGO, /start sub_<place> for residents;
+ *                         the NGO is told about each new subscriber (Telegram or confirmed e-mail), /subs gives the numbers
  *   GET  /setup           points the bot's webhook here (safe to open more than once)
  *   cron (every 15 min)   sends residents the news of their settlement from hamaynq.am/data/news.json;
  *                         the monthly summary (data/report.json; the 1st of the month, December on the 31st), after the NGO's check;
@@ -338,6 +339,25 @@ const HELP = 'Բարև։ Սա hamaynq.am-ի բոտն է։\n\n'
   + 'Ձեր բնակավայրի նորությունները (որոշումներ, գնումներ, աճուրդներ, ահազանգեր) ստանալու համար գրանցվեք կայքում և սեղմեք «Բացել Telegram-ը» կոճակը՝ '
   + REG_URL + '\n\n/list՝ Ձեր բաժանորդագրությունները\n/stop՝ դադարեցնել բոլորը և ջնջել Ձեր տվյալները';
 
+/* ---------- the NGO is told in Telegram about each new subscriber; /subs gives the numbers ---------- */
+async function subCounts(env) {
+  const [tgN, mailN, waiting] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(DISTINCT address) AS n FROM subs WHERE kind = 'tg' AND confirmed = 1").first(),
+    env.DB.prepare("SELECT COUNT(DISTINCT address) AS n FROM subs WHERE kind = 'email' AND confirmed = 1").first(),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM people WHERE chat_id IS NULL').first(),
+  ]);
+  return { tg: tgN?.n || 0, mail: mailN?.n || 0, waiting: waiting?.n || 0 };
+}
+const countsText = (c) => `Բաժանորդներ հիմա՝ Telegram՝ <b>${c.tg}</b>, էլ. փոստ՝ <b>${c.mail}</b>`
+  + (c.waiting ? `\nԳրանցվել, բայց Telegram-ը դեռ չեն միացրել՝ ${c.waiting}` : '');
+const placesText = (places) => places.map((x) => (x === ALL ? 'ամբողջ համայնքը' : x)).join(', ');
+const whenText = (iso) => { const d = local(iso).toISOString(); return `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)} ${d.slice(11, 16)}`; };
+async function tellNewSub(env, how, lines) {
+  const c = await subCounts(env);
+  const text = [`<b>Նոր բաժանորդ՝ ${how}</b>`, ...lines.filter(Boolean), '', countsText(c)].join('\n');
+  for (const chat of admins(env)) await tg(env, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true });
+}
+
 async function onTelegram(req, env) {
   const want = (await hmac(secretKey(env), 'webhook')).slice(0, 48);
   if (req.headers.get('x-telegram-bot-api-secret-token') !== want) return new Response('forbidden', { status: 403 });
@@ -393,6 +413,15 @@ async function onTelegram(req, env) {
       ]);
       await reply(`Շնորհակալություն, ${person.first_name}։ Բաժանորդագրությունը միացված է՝ ${places.map((x) => (x === ALL ? 'ամբողջ համայնքը' : x)).join(', ')}։ `
         + 'Եթե օրվա ընթացքում նորություն լինի, կստանաք կարճ ամփոփում (09:00–21:00)։\n\n/list՝ բաժանորդագրությունները\n/stop՝ դադարեցնել և ջնջել Ձեր տվյալները');
+      const f = msg.from || {};
+      await tellNewSub(env, 'Telegram', [
+        `Անուն՝ ${escHtml(person.first_name)} ${escHtml(person.last_name)}`,
+        `Հեռախոս՝ ${escHtml(person.phone)}`,
+        person.email ? `Էլ. փոստ՝ ${escHtml(person.email)}` : '',
+        `Telegram՝ ${f.username ? '@' + escHtml(f.username) : escHtml([f.first_name, f.last_name].filter(Boolean).join(' ') || String(chat))}`,
+        `Բնակավայրեր՝ ${escHtml(placesText(places))}`,
+        `Գրանցվել է՝ ${whenText(person.created)}`,
+      ]);
       return new Response('ok');
     }
     // older links (/start sub_<place>) now lead to the registration form
@@ -417,6 +446,11 @@ async function onTelegram(req, env) {
       env.DB.prepare('DELETE FROM people WHERE chat_id = ?').bind(String(chat)),   // personal data go with the subscription
     ]);
     await reply('Բոլոր բաժանորդագրությունները դադարեցված են, և Ձեր տվյալները ջնջված են։ Նորից միանալու համար՝ ' + REG_URL);
+    return new Response('ok');
+  }
+
+  if (text === '/subs' && isAdmin(env, chat)) {
+    await reply(countsText(await subCounts(env)), { parse_mode: 'HTML' });
     return new Response('ok');
   }
 
@@ -541,7 +575,18 @@ async function confirmOrUnsub(url, env, unsub) {
     ]);
     r = res[0];
   } else {
+    const fresh = await env.DB.prepare("SELECT address, place FROM subs WHERE kind = 'email' AND token = ? AND confirmed = 0").bind(t).all();
     r = await env.DB.prepare("UPDATE subs SET confirmed = 1 WHERE kind = 'email' AND token = ?").bind(t).run();
+    if (r.meta.changes && fresh.results.length) {
+      const email = fresh.results[0].address;
+      const person = await env.DB.prepare('SELECT first_name, last_name, phone FROM people WHERE email = ? ORDER BY id DESC LIMIT 1').bind(email).first();
+      await tellNewSub(env, 'էլ. փոստ', [
+        person ? `Անուն՝ ${escHtml(person.first_name)} ${escHtml(person.last_name)}` : '',
+        person ? `Հեռախոս՝ ${escHtml(person.phone)}` : '',
+        `Էլ. փոստ՝ ${escHtml(email)}`,
+        `Բնակավայրեր՝ ${escHtml(placesText(fresh.results.map((x) => x.place)))}`,
+      ]);
+    }
   }
   if (!r.meta.changes) return page('Հղումն այլևս չի գործում։');
   return page(unsub ? 'Բաժանորդագրությունը դադարեցված է։' : 'Շնորհակալություն, բաժանորդագրությունը հաստատված է։ Նորությունները կստանաք էլ. փոստով։');
