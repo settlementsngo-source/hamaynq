@@ -8,7 +8,8 @@
  *   POST /api/subscribe   e-mail subscription to a settlement's news (double opt-in), if e-mail is set up
  *   GET  /api/confirm, /api/unsub   links from those e-mails
  *   POST /tg              Telegram webhook: status buttons for the NGO, /start sub_<place> for residents;
- *                         the NGO is told about each new subscriber (Telegram or confirmed e-mail), /subs gives the numbers
+ *                         the NGO is told about each new subscriber (Telegram or confirmed e-mail); /subs gives the numbers,
+ *                         /people the details; the NGO's chat alone sees these commands in the bot's menu
  *   GET  /setup           points the bot's webhook here (safe to open more than once)
  *   cron (every 15 min)   sends residents the news of their settlement from hamaynq.am/data/news.json;
  *                         the monthly summary (data/report.json; the 1st of the month, December on the 31st), after the NGO's check;
@@ -352,6 +353,79 @@ const countsText = (c) => `Բաժանորդներ հիմա՝ Telegram՝ <b>${c.t
   + (c.waiting ? `\nԳրանցվել, բայց Telegram-ը դեռ չեն միացրել՝ ${c.waiting}` : '');
 const placesText = (places) => places.map((x) => (x === ALL ? 'ամբողջ համայնքը' : x)).join(', ');
 const whenText = (iso) => { const d = local(iso).toISOString(); return `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)} ${d.slice(11, 16)}`; };
+// the bot's menu: residents see /list and /stop; the NGO's chat also sees its own commands
+const COMMANDS_VER = '2';
+const USER_COMMANDS = [
+  { command: 'list', description: 'Իմ բաժանորդագրությունները' },
+  { command: 'stop', description: 'Դադարեցնել բաժանորդագրությունը' },
+];
+const ADMIN_COMMANDS = [
+  { command: 'subs', description: 'Բաժանորդների թիվը՝ ըստ բնակավայրերի' },
+  { command: 'people', description: 'Բաժանորդների մանրամասն ցուցակը' },
+  { command: 'admin', description: 'Ադմինի էջի մուտքի հղում' },
+  { command: 'health', description: 'Տվյալների աղբյուրների ստուգում' },
+  { command: 'logout', description: 'Փակել ադմինի բաց էջերը' },
+  ...USER_COMMANDS,
+];
+async function syncCommands(env, force) {
+  if (!force && (await kvGet(env, 'commands_ver')) === COMMANDS_VER) return;
+  const a = await tg(env, 'setMyCommands', { commands: USER_COMMANDS, scope: { type: 'default' } });
+  let ok = Boolean(a.ok);
+  for (const chat of admins(env)) {
+    const b = await tg(env, 'setMyCommands', { commands: ADMIN_COMMANDS, scope: { type: 'chat', chat_id: Number(chat) } });
+    ok = ok && Boolean(b.ok);
+  }
+  if (ok) await kvSet(env, 'commands_ver', COMMANDS_VER);
+}
+const tgLink = (chat, label) => `<a href="tg://user?id=${encodeURIComponent(chat)}">${escHtml(label)}</a>`;
+async function subsText(env) {
+  const c = await subCounts(env);
+  const { results } = await env.DB.prepare("SELECT place, kind, COUNT(DISTINCT address) AS n FROM subs WHERE confirmed = 1 GROUP BY place, kind").all();
+  const by = {};
+  for (const r of results) { by[r.place] = by[r.place] || { tg: 0, email: 0 }; by[r.place][r.kind === 'tg' ? 'tg' : 'email'] += r.n; }
+  const rows = Object.entries(by).sort((a, b) => (a[0] === ALL ? -1 : b[0] === ALL ? 1 : (b[1].tg + b[1].email) - (a[1].tg + a[1].email) || a[0].localeCompare(b[0], 'hy')));
+  const lines = rows.map(([pl, n]) => `• ${escHtml(pl === ALL ? 'Ամբողջ համայնքը' : pl)}՝ ${[n.tg ? `Telegram ${n.tg}` : '', n.email ? `էլ. փոստ ${n.email}` : ''].filter(Boolean).join(', ')}`);
+  return [countsText(c), '', lines.length ? '<b>Ըստ բնակավայրերի</b>\n' + lines.join('\n') : 'Բաժանորդ դեռ չկա։', '', 'Մանրամասն ցուցակը՝ /people (կամ /people Շատին՝ մեկ բնակավայրի համար)'].join('\n');
+}
+async function peopleMessages(env, filter) {
+  const place = filter ? clean(filter, 40) : '';
+  const [people, mails] = await Promise.all([
+    env.DB.prepare('SELECT * FROM people ORDER BY id DESC').all(),
+    env.DB.prepare("SELECT address, place, confirmed FROM subs WHERE kind = 'email'").all(),
+  ]);
+  const mailOf = {};
+  for (const m of mails.results) { mailOf[m.address] = mailOf[m.address] || { places: [], confirmed: 0 }; mailOf[m.address].places.push(m.place); mailOf[m.address].confirmed = Math.max(mailOf[m.address].confirmed, m.confirmed); }
+  const fits = (places) => !place || places.includes(place) || places.includes(ALL);
+  const blocks = [];
+  const known = new Set();
+  for (const x of people.results) {
+    const places = JSON.parse(x.places || '[]');
+    if (x.email) known.add(x.email);
+    if (!fits(places)) continue;
+    const m = x.email && mailOf[x.email];
+    blocks.push([
+      `<b>${escHtml(x.first_name)} ${escHtml(x.last_name)}</b>${isAdmin(env, x.chat_id) ? ' (ՀԿ)' : ''}`,
+      `Հեռախոս՝ ${escHtml(x.phone)}${x.email ? ` · Էլ. փոստ՝ ${escHtml(x.email)}` : ''}`,
+      `Բնակավայրեր՝ ${escHtml(placesText(places))}`,
+      `Գրանցվել է՝ ${whenText(x.created)}`,
+      `Telegram՝ ${x.chat_id ? tgLink(x.chat_id, 'միացված ' + whenText(x.activated || x.created).slice(0, 10)) : 'դեռ չի միացրել'}`
+        + ` · Էլ. փոստով՝ ${m ? (m.confirmed ? 'հաստատված' : 'չի հաստատել') : 'չի խնդրել'}`,
+    ].join('\n'));
+  }
+  for (const [address, m] of Object.entries(mailOf)) {                    // e-mail subscriptions made without the registration form
+    if (known.has(address) || !fits(m.places)) continue;
+    blocks.push([`<b>${escHtml(address)}</b> (միայն էլ. փոստ)`, `Բնակավայրեր՝ ${escHtml(placesText(m.places))}`, `Էլ. փոստով՝ ${m.confirmed ? 'հաստատված' : 'չի հաստատել'}`].join('\n'));
+  }
+  const head = `<b>Բաժանորդներ${place ? '՝ ' + escHtml(place) + ' (և ամբողջ համայնքը)' : ''}</b>, ${blocks.length} հոգի, նորերը վերևում`;
+  if (!blocks.length) return [head + '\n\nՉկան։'];
+  const out = [];
+  let cur = head;
+  for (const b of blocks) {
+    if ((cur + '\n\n' + b).length > 3900) { out.push(cur); cur = b; } else cur += '\n\n' + b;
+  }
+  out.push(cur);
+  return out.slice(0, 10);                                                   // the admin page and the CSV have everything beyond that
+}
 async function tellNewSub(env, how, lines) {
   const c = await subCounts(env);
   const text = [`<b>Նոր բաժանորդ՝ ${how}</b>`, ...lines.filter(Boolean), '', countsText(c)].join('\n');
@@ -418,7 +492,7 @@ async function onTelegram(req, env) {
         `Անուն՝ ${escHtml(person.first_name)} ${escHtml(person.last_name)}`,
         `Հեռախոս՝ ${escHtml(person.phone)}`,
         person.email ? `Էլ. փոստ՝ ${escHtml(person.email)}` : '',
-        `Telegram՝ ${f.username ? '@' + escHtml(f.username) : escHtml([f.first_name, f.last_name].filter(Boolean).join(' ') || String(chat))}`,
+        `Telegram՝ ${f.username ? '@' + escHtml(f.username) : tgLink(chat, [f.first_name, f.last_name].filter(Boolean).join(' ') || 'բացել զրույցը')}`,
         `Բնակավայրեր՝ ${escHtml(placesText(places))}`,
         `Գրանցվել է՝ ${whenText(person.created)}`,
       ]);
@@ -450,7 +524,12 @@ async function onTelegram(req, env) {
   }
 
   if (text === '/subs' && isAdmin(env, chat)) {
-    await reply(countsText(await subCounts(env)), { parse_mode: 'HTML' });
+    await reply(await subsText(env), { parse_mode: 'HTML' });
+    return new Response('ok');
+  }
+  const ppl = /^\/people(?:\s+([\s\S]+))?$/.exec(text);
+  if (ppl && isAdmin(env, chat)) {
+    for (const t of await peopleMessages(env, ppl[1])) await reply(t, { parse_mode: 'HTML' });
     return new Response('ok');
   }
 
@@ -507,7 +586,7 @@ async function setup(req, env) {
   const me = await tg(env, 'getMe', {});
   await kvSet(env, 'origin', origin);                                              // for the unsubscribe links in e-mails
   const hook = await tg(env, 'setWebhook', { url: `${origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
-  await tg(env, 'setMyCommands', { commands: [{ command: 'list', description: 'Իմ բաժանորդագրությունները' }, { command: 'stop', description: 'Դադարեցնել բաժանորդագրությունը' }] });
+  await syncCommands(env, true);
   return json({ ok: Boolean(hook.ok), webhook: `${origin}/tg`, bot: me.result?.username || null, admins: admins(env).length, telegram: hook.description || null });
 }
 
@@ -1146,6 +1225,7 @@ export default {
     ctx.waitUntil((async () => {
       try {
         await ensureSchema(env);
+        await syncCommands(env);                                       // the bot's menu, once per version
         await collectNews(env);
         await sendDigests(env);
         await sendReport(env);
