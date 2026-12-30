@@ -752,28 +752,39 @@ async function collectNews(env) {
   return 1;
 }
 
-function digestText(items, places, chan) {
-  const head = places.includes(ALL) ? 'Եղեգնաձոր համայնքի նորությունները' : `Նորություններ՝ ${places.join(', ')}`;
-  const line = (x) => {
-    const where = JSON.parse(x.places || '[]');
-    return chan === 'tg'
-      ? `• <b>${escHtml(x.label)}</b>${where.length ? ' (' + escHtml(where.join(', ')) + ')' : ''}: <a href="${escHtml(x.url)}">${escHtml(x.title.slice(0, 220))}</a>`
-      : `• ${x.label}${where.length ? ' (' + where.join(', ') + ')' : ''}: ${x.title.slice(0, 220)}\n  ${x.url}`;
-  };
-  const shown = items.slice(0, 15);
-  const more = items.length - shown.length;
-  return `${chan === 'tg' ? '<b>' + escHtml(head) + '</b>' : head}\n\n${shown.map(line).join('\n')}${more > 0 ? `\n…և ևս ${more}` : ''}\n\nԲոլորը՝ https://hamaynq.am`;
+// every news item goes out: Telegram gets as many messages as needed (a message holds at most 4096 characters),
+// e-mail gets one letter with the whole list
+const digestHead = (places) => (places.includes(ALL) ? 'Եղեգնաձոր համայնքի նորությունները' : `Նորություններ՝ ${places.join(', ')}`);
+const whereOf = (x) => JSON.parse(x.places || '[]');
+const visibleLen = (html) => html.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot|#39);/g, '_').length;
+function digestParts(items, places) {
+  const lines = items.map((x) => {
+    const where = whereOf(x);
+    return `• <b>${escHtml(x.label)}</b>${where.length ? ' (' + escHtml(where.join(', ')) + ')' : ''}: <a href="${escHtml(x.url)}">${escHtml(x.title.slice(0, 220))}</a>`;
+  });
+  const groups = [];
+  let cur = [], len = 0;
+  for (const l of lines) {
+    const n = visibleLen(l) + 1;
+    if (cur.length && len + n > 3500) { groups.push(cur); cur = []; len = 0; }  // room left for the heading and the link
+    cur.push(l); len += n;
+  }
+  if (cur.length) groups.push(cur);
+  return groups.map((g, i) => `<b>${escHtml(digestHead(places))}</b>${groups.length > 1 ? ` (${i + 1}/${groups.length})` : ''}\n\n${g.join('\n')}`
+    + (i === groups.length - 1 ? '\n\nԲոլորը՝ https://hamaynq.am' : ''));
+}
+function digestText(items, places) {                                // the plain-text part of the e-mail
+  const line = (x) => { const where = whereOf(x); return `• ${x.label}${where.length ? ' (' + where.join(', ') + ')' : ''}: ${x.title.slice(0, 220)}\n  ${x.url}`; };
+  return `${digestHead(places)}\n\n${items.map(line).join('\n')}\n\nԲոլորը՝ https://hamaynq.am`;
 }
 
 function digestHtml(items, places) {
-  const shown = items.slice(0, 15);
-  const more = items.length - shown.length;
   const li = (x) => {
-    const where = JSON.parse(x.places || '[]');
+    const where = whereOf(x);
     return `<li style="margin:0 0 10px"><b>${escHtml(x.label)}</b>${where.length ? ' (' + escHtml(where.join(', ')) + ')' : ''}՝ <a href="${escHtml(x.url)}" style="color:#025b97">${escHtml(x.title.slice(0, 220))}</a></li>`;
   };
   return `<p style="margin:0 0 14px">Ներկայացնում ենք ${escHtml(placeWords(places))} վերջին նորությունները։</p>
-<ul style="margin:0 0 14px;padding-left:20px">${shown.map(li).join('')}</ul>${more > 0 ? `<p style="margin:0 0 14px">…և ևս ${more}</p>` : ''}
+<ul style="margin:0 0 14px;padding-left:20px">${items.map(li).join('')}</ul>
 <p style="margin:0">Բոլոր նորությունները՝ <a href="https://hamaynq.am" style="color:#025b97">hamaynq.am</a></p>`;
 }
 
@@ -904,7 +915,11 @@ async function sendDigests(env) {
     });
     if (!mine.length) continue;
     if (s.kind === 'tg') {
-      const r = await tg(env, 'sendMessage', { chat_id: s.address, text: digestText(mine, places, 'tg'), parse_mode: 'HTML', disable_web_page_preview: true });
+      let r = { ok: true };
+      for (const text of digestParts(mine, places)) {
+        r = await tg(env, 'sendMessage', { chat_id: s.address, text, parse_mode: 'HTML', disable_web_page_preview: true });
+        if (!r.ok) break;
+      }
       if (!r.ok && r.error_code === 403) {                                         // the person blocked the bot: forget the subscription and the data
         await env.DB.batch([
           env.DB.prepare("DELETE FROM subs WHERE kind = 'tg' AND address = ?").bind(s.address),
@@ -914,7 +929,7 @@ async function sendDigests(env) {
     } else {
       const unsub = origin ? `${origin}/api/unsub?t=${s.token}` : '';
       await mail(env, s.address, 'Նորություններ hamaynq.am-ից',
-        letterText(digestText(mine, places, 'email'), unsub ? `Բաժանորդագրությունը դադարեցնել՝ ${unsub}` : ''),
+        letterText(digestText(mine, places), unsub ? `Բաժանորդագրությունը դադարեցնել՝ ${unsub}` : ''),
         letterHtml(env, digestHtml(mine, places), unsub ? `Այս նամակը ստանում եք, քանի որ բաժանորդագրվել եք hamaynq.am կայքում։ <a href="${escHtml(unsub)}" style="color:#5b6570">Դադարեցնել բաժանորդագրությունը</a>` : ''),
         unsub ? { 'List-Unsubscribe': `<${unsub}>` } : undefined);
     }
