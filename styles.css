@@ -4585,6 +4585,8 @@ html { scroll-padding-top: 136px; }
 .fd-list li::before { content: ""; position: absolute; left: 0; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--copper); }
 .fd-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--brand); font-weight: 600; }
 .fd-link:hover { color: var(--brand-ink); text-decoration: underline; }
+.fd-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 6px 0 0; }
+.fd-links .fd-link { margin-top: 0; }
 @media (max-width: 1060px) { .fd { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .fd-card { grid-template-columns: 1fr; } .fd-img { max-width: 280px; } }
 
