@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://hamaynq.am/"
-CSS_V = "20261228a"
+CSS_V = "20261230"
 MERGER = "2026-11-11"
 MAIN_DOC = ("Բաց մրցույթ", "Գնանշման հարցում", "Հայտարարություն", "ՀՈԱԿ/ՊՈԱԿ գնում")
 esc = lambda s: html.escape(str(s), quote=True)
@@ -427,7 +427,7 @@ def index_page(lang, f, icons):
 """ + footer(lang, "index.html")
 
 
-def founder_card(t, key, img, linkedin):
+def founder_card(t, key, img, linkedin, facebook):
     p = t[key]
     li = lambda xs: "".join(f"\n                <li>{esc(x)}</li>" for x in xs)
     return f"""          <article class="fd-card">
@@ -447,7 +447,10 @@ def founder_card(t, key, img, linkedin):
               <ul class="fd-list">{li(p["certs"])}
               </ul>
               <p class="fd-diss">{esc(t["diss"].format(p["diss"]))}</p>
-              <a class="fd-link" href="https://www.linkedin.com/in/{linkedin}/" target="_blank" rel="noopener">LinkedIn</a>
+              <p class="fd-links">
+                <a class="fd-link" href="https://www.linkedin.com/in/{linkedin}/" target="_blank" rel="noopener">LinkedIn</a>
+                <a class="fd-link" href="{facebook}" target="_blank" rel="noopener">Facebook</a>
+              </p>
             </div>
           </article>"""
 
@@ -474,8 +477,8 @@ def about_page(lang):
         <h2 id="founders-title">{esc(t["f_title"])}</h2>
         <p class="intro">{esc(t["f_intro"])}</p>
         <div class="fd">
-{founder_card(t, "gegham", "gegham", "gegham-smbatyan")}
-{founder_card(t, "gevorg", "gevorg", "gevorg-smbatyan")}
+{founder_card(t, "gegham", "gegham", "gegham-smbatyan", "https://www.facebook.com/gegam.smbatyan")}
+{founder_card(t, "gevorg", "gevorg", "gevorg-smbatyan", "https://www.facebook.com/gevorg.smbatyan/")}
         </div>
         <h3 class="fd-know-title">{esc(t["know_title"])}</h3>
         <ul class="fd-know">{know}</ul>
