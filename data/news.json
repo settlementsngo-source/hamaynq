@@ -1,4 +1,136 @@
 {
  "date": "2026-12-30",
- "items": []
+ "items": [
+  {
+   "kind": "council",
+   "label": "Ավագանու որոշում 34-Ա",
+   "date": "2026-12-29",
+   "title": "Որոշում համայնքի բյուջեի մասին։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=2019ff8d-74e0-4578-83e4-846da1ace5a6",
+   "settlements": []
+  },
+  {
+   "kind": "council",
+   "label": "Ավագանու որոշում 33-Ա",
+   "date": "2026-12-29",
+   "title": "Եղեգնաձոր համայնքի Շատին, Արտաբույնք, Հորս, Հորբատեղ և Եղեգիս բնակավայրերում փողոցների անվանակոչման մասին",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=66fd23a2-1ad3-4bfa-8276-279a63be7ee3",
+   "settlements": [
+    "Շատին",
+    "Արտաբույնք",
+    "Հորբատեղ",
+    "Եղեգիս",
+    "Հորս"
+   ]
+  },
+  {
+   "kind": "council",
+   "label": "Ավագանու որոշում 32-Ա",
+   "date": "2026-12-29",
+   "title": "Եղեգնաձոր համայնքի ավագանու 2022 թվականի ապրիլի 12-ի N 43-Ա, Արենի համայնքի ավագանու 2022 թվականի նոյեմբերի 30-ի N 149-Ա որոշումների մեջ փոփոխություններ կատարելու, Եղեգիս համայնքի ավագանու 2022 թվականի դեկտեմբերի 8-ի N 137-Ա որոշումն ուժը կորցրած ճանաչելու մասին",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=2eb9f997-9281-4e68-823e-7d82689d4c67",
+   "settlements": []
+  },
+  {
+   "kind": "council",
+   "label": "Ավագանու որոշում 31-Ա",
+   "date": "2026-12-29",
+   "title": "Եղեգնաձոր համայնքի խնամակալության և հոգաբարձության մարմնին կից խնամակալության և հոգաբարձության հանձնաժողով ստեղծելու և հանձնաժողովի անհատական կազմը հաստատելու մասին",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=5ea27c6a-8a77-4d62-802f-cc7876de5db1",
+   "settlements": []
+  },
+  {
+   "kind": "council",
+   "label": "Ավագանու որոշում 30-Ա",
+   "date": "2026-12-29",
+   "title": "2027 թվականի հունվար ամսվա համար Արենիի, Եղեգիսի և Եղեգնաձորի համայնքապետարանների աշխատակազմերի աշխատակիցների վարձատրության մասին",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=b9b63d21-d1c7-4aa8-8bef-61341e231e71",
+   "settlements": [
+    "Արենի",
+    "Եղեգիս"
+   ]
+  },
+  {
+   "kind": "council",
+   "label": "Ավագանու որոշում 29-Ա",
+   "date": "2026-12-29",
+   "title": "Հաստատվել է, թե քանի աշխատող կունենա համայնքապետարանը և ինչ դրույքաչափերով։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=f3231807-6089-48fb-9ad4-2bd48270af5f",
+   "settlements": []
+  },
+  {
+   "kind": "council",
+   "label": "Ավագանու որոշում 28-Ն",
+   "date": "2026-12-29",
+   "title": "Փոփոխվել են նախկին համայնքների բյուջեները։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=43df0c39-0be2-40c6-a590-415395aa1c85",
+   "settlements": []
+  },
+  {
+   "kind": "council",
+   "label": "Ավագանու որոշում 27-Ա",
+   "date": "2026-12-29",
+   "title": "Որոշում համայնքի բյուջեի մասին։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=0d68fca8-07e3-423c-98f5-0d4cd7ca0946",
+   "settlements": []
+  },
+  {
+   "kind": "council",
+   "label": "Ավագանու որոշում 26-Ա",
+   "date": "2026-12-29",
+   "title": "Ավագանին հաստատել է նիստում քննարկվող հարցերի ցանկը (օրակարգը)։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=7265f5b5-a03c-42dc-a670-59442863c4f0",
+   "settlements": []
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0241-Ա",
+   "date": "2026-12-30",
+   "title": "Առանց թույլտվության կառուցված շինությունը ճանաչվել է օրինական։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=162e221e-7be3-4c2d-81ee-4cea653e7ebf",
+   "settlements": [
+    "Շատին"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0240-Ա",
+   "date": "2026-12-30",
+   "title": "Գողթանիկում վերանշանակվել է վարչական ղեկավար՝ Ահարոն Տիգրանյան։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=2ad6fe6b-5b32-4395-93e7-a6828aab62d5",
+   "settlements": [
+    "Գողթանիկ"
+   ]
+  },
+  {
+   "kind": "head",
+   "label": "Համայնքի ղեկավարի որոշում 0239-Ա",
+   "date": "2026-12-30",
+   "title": "Հողի մի մասն առանձնացվել է որպես առանձին հողամաս և ստացել է հասցե։",
+   "url": "https://www.yeghegnadzor.am/Pages/DocFlow/Default.aspx?a=v&g=24ddee8c-e981-4e53-9627-f9833839f7af",
+   "settlements": [
+    "Վերնաշեն"
+   ]
+  },
+  {
+   "kind": "proc",
+   "label": "Հանձնաժողովի արձանագրություն",
+   "date": "2026-12-30",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13 ծածկագրով կազմակերպված ընթացակարգի արձանագրություն",
+   "url": "https://gnumner.minfin.am/website/images/original/CamScanner%2030.12.2026%2011.25.pdf",
+   "settlements": [
+    "Ագարակաձոր"
+   ]
+  },
+  {
+   "kind": "proc",
+   "label": "Կնքված պայմանագիր",
+   "date": "2026-12-30",
+   "title": "ՀՀ Վայոց ձորի մարզի Ագարակաձորի Յու.Խաչատրյանի անվան միջնակարգ դպրոց ՊՈԱԿ-ի կարիքների համար ԱՅԽՄԴ-ԳՀԱՊՁԲ-2026/13 ծածկագրով կազմակերպված ընթացակարգի արդյունքում կնքված պայմանագրի մասին հայտարարություն",
+   "url": "https://gnumner.minfin.am/website/images/original/2b55b8d3.pdf",
+   "settlements": [
+    "Ագարակաձոր"
+   ]
+  }
+ ]
 }

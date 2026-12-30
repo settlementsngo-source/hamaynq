@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-30T09:03+04:00",
+ "checked": "2026-12-30T23:43+04:00",
  "source": "https://www.e-gov.am/gov-decrees/",
  "years": {
   "2025": {
@@ -96,26 +96,28 @@
   },
   "2027": {
    "decision": {
-    "kind": "law",
-    "no": "ՀՕ-482-Ն",
-    "date": "2026-12-10",
-    "title": "«Հայաստանի Հանրապետության 2027 թվականի պետական բյուջեի մասին» օրենք",
-    "url": "https://www.arlis.am/hy/acts/235388/latest",
-    "annex": "Հավելված N 2",
-    "file": "https://www.arlis.am/acts/files/369856/b0393c3a42fb28a0c728e3a6c11253207a91a54a0747a651d4178664961280eb"
+    "no": "1881-Ն",
+    "date": "2026-12-24",
+    "url": "https://www.e-gov.am/gov-decrees/item/47805/",
+    "annex": "15. Հավելված N 7 ՀՀ_համայնքների_բյուջեներին_տրամադրվող_հատկացումներ.xlsx",
+    "archive": "https://www.e-gov.am/u_files/file/decrees/kar/GV44-3893-C293-941C/99e41bb47b3d8a9f14e00c6af50479f9e7ff9ae22bfb360e5d1bb4e2281e3c2f.rar"
    },
    "communities": [
     {
      "name": "Եղեգնաձոր",
      "amd": 2523700900,
-     "parts": {
-      "calculated": 2513700900,
-      "small": 0,
-      "border": 10000000
-     }
+     "quarters": [
+      630925200,
+      1261850500,
+      1892775700,
+      2523700900
+     ]
     }
    ],
-   "marz": null,
+   "marz": {
+    "year": 3695284500,
+    "count": 3
+   },
    "national": 121494890800
   }
  }
