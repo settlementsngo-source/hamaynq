@@ -8,7 +8,8 @@
     menu.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', String(open));
     if (label) label.textContent = open ? 'Փակել ցանկը' : 'Բացել ցանկը';
-    document.body.style.overflow = open ? 'hidden' : '';
+    // lock the page on <html>, not <body>: a scrolling <body> unsticks the header, and its close button scrolls away
+    document.documentElement.style.overflow = open ? 'hidden' : '';
   };
   if (btn) btn.addEventListener('click', () => setMenu(btn.getAttribute('aria-expanded') !== 'true'));
   if (menu) menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));

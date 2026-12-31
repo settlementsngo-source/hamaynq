@@ -4937,3 +4937,26 @@ svg.map .pt[data-name="Շատին"] text { font-weight: 800; fill: #1e2124; }
 @media (max-width: 560px) {
   .lmap-gl .pt:not(.centre):not(.bold):not([aria-pressed="true"]) span { display: none; }
 }
+
+/* Phones: the open menu scrolls on its own under the header, whose close button stays in view */
+@media (max-width: 1060px) {
+  .menu { overflow-y: auto; overscroll-behavior: contain; }
+}
+
+/* Auction totals: a long sum takes the room it needs and never runs into its label */
+@media (max-width: 760px) {
+  .proc-kpis div,
+  .proc-kpis div + div { grid-template-columns: minmax(72px, max-content) minmax(0, 1fr); column-gap: 14px; }
+}
+/* Auction table: space between the number columns, and numbers kept on one line */
+.auc-table th:not(:first-child),
+.auc-table td { padding-left: 12px; white-space: nowrap; }
+@media (max-width: 480px) {
+  .auc-table { font-size: 14px; }
+  .auc-table thead th { font-size: 12px; }
+  .auc-table th:not(:first-child),
+  .auc-table td { padding-left: 10px; }
+}
+
+/* The header is solid, so page text never shows through it while scrolling or with the menu open */
+.nav { background: #fff; }
