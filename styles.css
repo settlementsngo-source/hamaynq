@@ -4989,3 +4989,19 @@ svg.map .pt[data-name="Շատին"] text { font-weight: 800; fill: #1e2124; }
   cursor: pointer;
 }
 .sett-pick select:hover, .sett-pick select:focus { border-color: var(--brand); }
+
+/* Long unbroken words (file names, codes, links) wrap instead of running past the screen edge */
+body { overflow-wrap: break-word; }
+.sv-src { overflow-wrap: anywhere; }
+
+/* Settlement pages, the lists on phones: number (or kind) and date on one line, the text below in full width.
+   The desktop columns (96px | text | date) left no room, and the number ran into the text. */
+@media (max-width: 760px) {
+  .sp-rows a { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "code time" "text text"; column-gap: 12px; row-gap: 4px; }
+  .sp-rows a > code { grid-area: code; max-width: none; text-align: left; }
+  .sp-rows a > time { grid-area: time; display: block; text-align: right; }
+  .sp-rows a > span { grid-area: text; }
+}
+
+/* Procurement document links on phones: the procurement code on its own line, the links under it */
+@media (max-width: 640px) { .pg-docs span { flex-basis: 100%; } }
