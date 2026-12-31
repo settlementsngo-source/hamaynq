@@ -5,12 +5,11 @@
  *                         is stored in D1 and the NGO is told at once in Telegram (and by e-mail, if set up)
  *   GET  /api/reports     the public register: no names, phones or e-mails, ever
  *   GET  /api/info        what the page needs to know (bot name, whether e-mail and deadlines are on)
- *   POST /api/subscribe   e-mail subscription to a settlement's news (double opt-in), if e-mail is set up
- *   GET  /api/confirm, /api/unsub   links from those e-mails
+ *   GET  /api/confirm, /api/unsub   links from the e-mails of the subscription (double opt-in, started by /api/register)
  *   POST /tg              Telegram webhook: status buttons for the NGO, /start sub_<place> for residents;
  *                         the NGO is told about each new subscriber (Telegram or confirmed e-mail); /subs gives the numbers,
  *                         /people the details; the NGO's chat alone sees these commands in the bot's menu
- *   GET  /setup           points the bot's webhook here (safe to open more than once)
+ *   GET  /setup           points the bot's webhook here; does nothing while the webhook already works
  *   cron (every 15 min)   sends residents the news of their settlement from hamaynq.am/data/news.json;
  *                         the monthly summary (data/report.json; the 1st of the month, December on the 31st), after the NGO's check;
  *                         at 10:00 Yerevan time checks that the site's data sources still update (see dataHealth)
@@ -184,6 +183,8 @@ function adminButtons(r) {
 
 /* ---------- e-mail (resend.com), only when RESEND_API_KEY and MAIL_FROM are set ---------- */
 const mailOn = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
+const CONFIRM_PER_DAY = 30;                                       // confirmation letters a day: the rest of the quota stays for the news
+const CONFIRM_PAUSE_MS = 30 * 60e3;                              // one confirmation letter per address per half hour
 const MAIL_PER_DAY = 95;                                          // resend.com free plan: 100 e-mails a day
 async function mailQuota(env) {                                     // counts today's e-mails (Yerevan day); false once the day's quota is used
   const key = 'mail:' + dayStr(now());
@@ -583,11 +584,18 @@ async function setup(req, env) {
   if (!env.TELEGRAM_BOT_TOKEN) return json({ ok: false, error: 'TELEGRAM_BOT_TOKEN is not set' }, 500);
   const origin = new URL(req.url).origin;
   const secret = (await hmac(secretKey(env), 'webhook')).slice(0, 48);
+  // anyone can open this address, so it changes nothing while the webhook already points here and works
+  const info = (await tg(env, 'getWebhookInfo', {})).result || {};
+  const failing = info.last_error_date && Date.now() / 1000 - info.last_error_date < 3600;
+  if (info.url === `${origin}/tg` && !failing) return json({ ok: true, webhook: info.url, changed: false });
+  const last = Number((await kvGet(env, 'setup_at')) || 0);
+  if (Date.now() - last < 10 * 60e3) return json({ ok: false, error: 'wait', webhook: info.url || null }, 429);
+  await kvSet(env, 'setup_at', String(Date.now()));
   const me = await tg(env, 'getMe', {});
   await kvSet(env, 'origin', origin);                                              // for the unsubscribe links in e-mails
-  const hook = await tg(env, 'setWebhook', { url: `${origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
+  const hook = await tg(env, 'setWebhook', { url: `${origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query'] });
   await syncCommands(env, true);
-  return json({ ok: Boolean(hook.ok), webhook: `${origin}/tg`, bot: me.result?.username || null, admins: admins(env).length, telegram: hook.description || null });
+  return json({ ok: Boolean(hook.ok), webhook: `${origin}/tg`, changed: true, bot: me.result?.username || null, telegram: hook.description || null });
 }
 
 /* ---------- letters to residents: the formal greeting and signature, the logo below ---------- */
@@ -617,6 +625,15 @@ const placeWords = (places) => (places.includes(ALL) ? 'Եղեգնաձոր հա�
 /* ---------- e-mail subscriptions (double opt-in) ---------- */
 // one link confirms all the settlements chosen at once; returns true when the letter has gone
 async function startEmailSub(env, origin, email, places) {
+  // a form filled in with someone else's address, again and again, must neither flood that inbox nor use up the day's e-mails
+  const who = 'confirm_to:' + (await hmac(secretKey(env), 'mail:' + email)).slice(0, 24);
+  const last = Number((await kvGet(env, who)) || 0);
+  if (Date.now() - last < CONFIRM_PAUSE_MS) return false;
+  const dayKey = 'confirm:' + dayStr(now());
+  const sentToday = Number((await kvGet(env, dayKey)) || 0);
+  if (sentToday >= CONFIRM_PER_DAY) return false;
+  await kvSet(env, who, String(Date.now()));
+  await kvSet(env, dayKey, String(sentToday + 1));
   const token = randomToken();
   await env.DB.batch(places.map((pl) => env.DB.prepare(`INSERT INTO subs (kind, address, place, created, confirmed, token) VALUES ('email', ?, ?, ?, 0, ?)
     ON CONFLICT(kind, address, place) DO UPDATE SET token = excluded.token`).bind(email, pl, now(), token)));
@@ -628,17 +645,6 @@ async function startEmailSub(env, origin, email, places) {
 <p style="margin:0 0 16px;font-size:14px;color:#5b6570">Եթե կոճակը չի աշխատում, բացեք այս հղումը՝<br><a href="${escHtml(link)}" style="color:#025b97;word-break:break-all">${escHtml(link)}</a></p>
 <p style="margin:0">Եթե Դուք չեք խնդրել այս բաժանորդագրությունը, պարզապես անտեսեք այս նամակը։</p>`);
   return mail(env, email, 'Հաստատեք բաժանորդագրությունը, hamaynq.am', text, html);
-}
-async function subscribe(req, env, url) {
-  if (!mailOn(env)) return json({ error: 'email_off' }, 503);
-  let b;
-  try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
-  if (b.website) return json({ ok: true });
-  const email = clean(b.email, 120).toLowerCase();
-  const place = b.place === ALL ? ALL : (NAMES.has(b.place) ? b.place : null);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !place) return json({ error: 'input' }, 400);
-  await startEmailSub(env, url.origin, email, [place]);
-  return json({ ok: true });
 }
 async function confirmOrUnsub(url, env, unsub) {
   const t = url.searchParams.get('t') || '';
@@ -958,6 +964,8 @@ async function housekeeping(env) {
       AND (email IS NULL OR email NOT IN (SELECT address FROM subs WHERE kind = 'email' AND confirmed = 1))`).bind(new Date(Date.now() - 30 * 86400e3).toISOString()),
     env.DB.prepare("DELETE FROM kv WHERE k LIKE 'mail:%' AND k < ?").bind('mail:' + dayStr(new Date(Date.now() - 7 * 86400e3).toISOString())),
     env.DB.prepare("DELETE FROM kv WHERE k LIKE 'login:%' AND CAST(v AS INTEGER) < ?").bind(Date.now()),
+    env.DB.prepare("DELETE FROM kv WHERE k LIKE 'confirm:%' AND k < ?").bind('confirm:' + dayStr(new Date(Date.now() - 7 * 86400e3).toISOString())),
+    env.DB.prepare("DELETE FROM kv WHERE k LIKE 'confirm_to:%' AND CAST(v AS INTEGER) < ?").bind(Date.now() - 86400e3),
   ]);
 }
 
@@ -1078,7 +1086,12 @@ async function adminAction(req, env) {
 }
 async function peopleCsv(env) {
   const { results } = await env.DB.prepare('SELECT created, first_name, last_name, phone, email, places, activated FROM people ORDER BY id').all();
-  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // a name typed as "=…", "+…", "-…" or "@…" would run as a formula in Excel; such a cell gets a leading ' (phone numbers stay as they are)
+  const cell = (v) => {
+    let t = String(v ?? '');
+    if (/^[=@\t\r]/.test(t) || (/^[+-]/.test(t) && !/^[+-]?[\d\s()-]+$/.test(t))) t = "'" + t;
+    return `"${t.replace(/"/g, '""')}"`;
+  };
   const rows = [['Գրանցվել է', 'Անուն', 'Ազգանուն', 'Հեռախոս', 'Էլ. փոստ', 'Բնակավայրեր', 'Telegram-ը միացված է'],
     ...results.map((x) => [x.created.slice(0, 10), x.first_name, x.last_name, x.phone, x.email, JSON.parse(x.places || '[]').map((p) => (p === ALL ? 'Ամբողջ համայնքը' : p)).join('; '), x.activated ? x.activated.slice(0, 10) : 'ոչ'])];
   return new Response('\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n'), {
@@ -1208,7 +1221,6 @@ export default {
       if (url.pathname === '/api/info') {
         return withCors(json({ bot: env.BOT_USERNAME || null, register: Boolean(env.BOT_USERNAME), email: mailOn(env), memo_signed: env.MEMO_SIGNED === 'yes', turnstile: env.TURNSTILE_SITEKEY || null }, 200, { 'cache-control': 'public, max-age=300' }));
       }
-      if (url.pathname === '/api/subscribe' && req.method === 'POST') return withCors(await subscribe(req, env, url));
       if (url.pathname === '/api/confirm') return confirmOrUnsub(url, env, false);
       if (url.pathname === '/api/unsub') return confirmOrUnsub(url, env, true);
       if (url.pathname === '/tg' && req.method === 'POST') return onTelegram(req, env);
