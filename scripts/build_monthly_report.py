@@ -25,7 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'hashvetvutyun'
 REPORT = ROOT / 'data' / 'report.json'
 SITE = 'https://hamaynq.am'
-FIRST = 'Շատին'                       # the NGO wants Շատին first wherever the settlements are listed
+FIRST = ()                             # settlements kept at the top of the summary: none, the NGO wants all of them by count, most first
 BRAND = '#025b97'
 MONTHS = ['հունվար', 'փետրվար', 'մարտ', 'ապրիլ', 'մայիս', 'հունիս', 'հուլիս', 'օգոստոս', 'սեպտեմբեր', 'հոկտեմբեր', 'նոյեմբեր', 'դեկտեմբեր']
 OF = [m + 'ի' for m in MONTHS]          # «դեկտեմբերի»
@@ -61,13 +61,15 @@ def figures(data, start, end):
                     per[n][k] += 1
     for n in per:
         per[n]['total'] = sum(per[n][k] for k, _ in COLS)
-    rest = sorted((n for n in names if n != FIRST), key=lambda n: (-per[n]['total'], names.index(n)))
-    order = ([FIRST] if FIRST in per else []) + rest
+    pinned = [n for n in FIRST if n in per]
+    # most documents first; on equal counts Շատին comes first (as everywhere on the site), then the site's order
+    rest = sorted((n for n in names if n not in pinned), key=lambda n: (-per[n]['total'], n != 'Շատին', names.index(n)))
+    order = pinned + rest
     return {
         'council': len(rows['council']), 'head': len(rows['head']), 'proc': len(rows['proc']),
         'sessions': sum(1 for x in data.get('sessions', []) if inside(x.get('date'))),
         'open_problems': sum(1 for p in data.get('problems', []) if not p.get('closed')),
-        'per': per, 'order': order, 'none': [n for n in order if per[n]['total'] == 0],
+        'per': per, 'order': order, 'pinned': len(pinned), 'none': [n for n in order if per[n]['total'] == 0],
     }
 
 
@@ -84,8 +86,8 @@ def card_html(f, title, period, fonts, logo):
             v = p[k]
             w = max(5, round(bar_w * v / top)) if v else 0
             cells.append(f'<span class="col">{f"<span class=bar style=width:{w}px></span>" if v else "<span class=zero></span>"}<span class="v">{v}</span></span>')
-        sep = ' sep' if i == 0 and n == FIRST else ''
-        rows.append(f'<div class="row{sep}"><span class="nm">{e(n)}</span>{"".join(cells)}<span class="tot">{p["total"]}</span></div>')
+        cls = ' pin' if i < f['pinned'] else ''                    # the pinned rows in bold, with no line under them
+        rows.append(f'<div class="row{cls}"><span class="nm">{e(n)}</span>{"".join(cells)}<span class="tot">{p["total"]}</span></div>')
     tiles = [
         (f['council'], 'ավագանու որոշում', f"{f['sessions']} նիստ" if f['sessions'] else ''),
         (f['head'], 'ղեկավարի որոշում', ''),
@@ -118,7 +120,7 @@ h2 {{ font-size: 27px; margin: 0 0 4px; }}
 .note {{ font-size: 17px; color: #5b6570; margin: 0 0 16px; }}
 .row {{ display: flex; align-items: center; height: 27px; }}
 .row.sep {{ margin-bottom: 9px; padding-bottom: 9px; height: 36px; border-bottom: 1px solid #dfe5ea; }}
-.row.sep .nm {{ font-weight: 700; }}
+.row.pin .nm {{ font-weight: 700; }}
 .nm {{ width: 170px; text-align: right; padding-right: 14px; font-size: 18px; flex: none; }}
 .col {{ width: 240px; flex: none; display: flex; align-items: center; padding-left: 12px; border-left: 1px solid #e6ebef; height: 100%; }}
 .tot {{ width: 70px; flex: none; text-align: right; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }}
