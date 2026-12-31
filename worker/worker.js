@@ -481,6 +481,7 @@ async function onTelegram(req, env) {
         return new Response('ok');
       }
       const places = JSON.parse(person.places || '[]');
+      const wasSubscribed = await subscribedNow(env, 'tg', String(chat));
       await env.DB.batch([
         env.DB.prepare('UPDATE people SET chat_id = ?, activated = ?, token = NULL WHERE id = ?').bind(String(chat), now(), person.id),
         ...places.map((pl) => env.DB.prepare(`INSERT INTO subs (kind, address, place, created, confirmed) VALUES ('tg', ?, ?, ?, 1)
@@ -488,6 +489,7 @@ async function onTelegram(req, env) {
       ]);
       await reply(`Շնորհակալություն, ${person.first_name}։ Բաժանորդագրությունը միացված է՝ ${places.map((x) => (x === ALL ? 'ամբողջ համայնքը' : x)).join(', ')}։ `
         + 'Եթե օրվա ընթացքում նորություն լինի, կստանաք կարճ ամփոփում (09:00–21:00)։\n\n/list՝ բաժանորդագրությունները\n/stop՝ դադարեցնել և ջնջել Ձեր տվյալները');
+      await welcome(env, 'tg', String(chat), wasSubscribed, '');
       const f = msg.from || {};
       await tellNewSub(env, 'Telegram', [
         `Անուն՝ ${escHtml(person.first_name)} ${escHtml(person.last_name)}`,
@@ -521,6 +523,17 @@ async function onTelegram(req, env) {
       env.DB.prepare('DELETE FROM people WHERE chat_id = ?').bind(String(chat)),   // personal data go with the subscription
     ]);
     await reply('Բոլոր բաժանորդագրությունները դադարեցված են, և Ձեր տվյալները ջնջված են։ Նորից միանալու համար՝ ' + REG_URL);
+    return new Response('ok');
+  }
+
+  // the NGO sees the holiday welcome exactly as a new subscriber would: here in Telegram, and by e-mail to the NGO's address
+  if (text === '/greeting' && isAdmin(env, chat)) {
+    const rep = await welcomeReport(env);
+    if (!rep) { await reply('Ամսական ամփոփումը չբացվեց։'); return new Response('ok'); }
+    await sendWelcome(env, 'tg', String(chat), rep, '');
+    const mailed = env.NGO_EMAIL && mailOn(env) ? await sendWelcome(env, 'email', env.NGO_EMAIL, rep, '') : false;
+    await reply(`Վերևում՝ նոր բաժանորդի ողջույնը Telegram-ում։ ${mailed ? `Նամակի տարբերակն ուղարկվեց ${env.NGO_EMAIL} հասցեին։` : 'Նամակի տարբերակը չուղարկվեց։'} `
+      + `Նոր բաժանորդները այն կստանան մինչև ${fmtDay(WELCOME_UNTIL)}-ը ներառյալ${welcomeOn() ? '' : ' (ժամկետն արդեն անցել է)'}։`);
     return new Response('ok');
   }
 
@@ -661,9 +674,11 @@ async function confirmOrUnsub(url, env, unsub) {
     r = res[0];
   } else {
     const fresh = await env.DB.prepare("SELECT address, place FROM subs WHERE kind = 'email' AND token = ? AND confirmed = 0").bind(t).all();
+    const wasSubscribed = fresh.results.length ? await subscribedNow(env, 'email', fresh.results[0].address) : true;
     r = await env.DB.prepare("UPDATE subs SET confirmed = 1 WHERE kind = 'email' AND token = ?").bind(t).run();
     if (r.meta.changes && fresh.results.length) {
       const email = fresh.results[0].address;
+      await welcome(env, 'email', email, wasSubscribed, `${url.origin}/api/unsub?t=${t}`);
       const person = await env.DB.prepare('SELECT first_name, last_name, phone FROM people WHERE email = ? ORDER BY id DESC LIMIT 1').bind(email).first();
       await tellNewSub(env, 'էլ. փոստ', [
         person ? `Անուն՝ ${escHtml(person.first_name)} ${escHtml(person.last_name)}` : '',
@@ -676,6 +691,62 @@ async function confirmOrUnsub(url, env, unsub) {
   if (!r.meta.changes) return page('Հղումն այլևս չի գործում։');
   return page(unsub ? 'Բաժանորդագրությունը դադարեցված է։' : 'Շնորհակալություն, բաժանորդագրությունը հաստատված է։ Նորությունները կստանաք էլ. փոստով։');
 }
+
+/* ---------- holiday welcome: a new subscriber, until 7 January 2027 (Yerevan time) inclusive, gets the New Year and
+   Christmas greeting with the latest monthly summary, once per address; someone who was already subscribed gets nothing ---------- */
+const WELCOME_UNTIL = '2027-01-07';
+const WELCOME_HELLO = 'Շնորհակալություն, որ միացաք hamaynq.am հարթակին։ Շնորհավորում ենք Ձեզ Ամանորի և Սուրբ Ծննդյան տոների առթիվ։ Թող 2027 թվականը Ձեզ և Ձեր ընտանիքին բերի խաղաղություն, առողջություն և բարօրություն։';
+const WELCOME_NEXT = 'Այսուհետ կստանաք Ձեր ընտրած բնակավայրերի նորությունները։';
+const MONTH_OF = ['հունվարի', 'փետրվարի', 'մարտի', 'ապրիլի', 'մայիսի', 'հունիսի', 'հուլիսի', 'օգոստոսի', 'սեպտեմբերի', 'հոկտեմբերի', 'նոյեմբերի', 'դեկտեմբերի'];
+const welcomeOn = () => dayStr(now()) <= WELCOME_UNTIL;
+async function welcomeReport(env) {
+  const res = await fetch(`${env.SITE || 'https://hamaynq.am'}/data/report.json`, { cf: { cacheTtl: 300 } }).catch(() => null);
+  if (!res || !res.ok) return null;
+  const rep = await res.json().catch(() => null);
+  return rep && rep.month && rep.image && rep.period ? rep : null;
+}
+const welcomeIntro = (rep) => `Ներկայացնում ենք Եղեգնաձոր համայնքի ${MONTH_OF[Number(rep.month.slice(5, 7)) - 1] || rep.title.toLowerCase()} ամսական ամփոփումը (${rep.period})։`;
+function welcomeCaption(rep) {
+  return `<b>${GREETING}</b>\n\n${WELCOME_HELLO}\n\n${escHtml(welcomeIntro(rep))}\n\n${reportLines(rep).map((l) => '• ' + escHtml(l)).join('\n')}\n\n`
+    + `${WELCOME_NEXT} Բոլոր նորությունները՝ https://hamaynq.am\n\n<b>${SIGN}\n${escHtml(NGO_NAME)}</b>`;
+}
+function welcomeLetter(env, rep, unsub) {
+  const subject = 'Շնորհավոր Ամանոր և Սուրբ Ծնունդ, hamaynq.am';
+  const text = letterText(`${WELCOME_HELLO}\n\n${welcomeIntro(rep)}\n\n${reportLines(rep).map((l) => '• ' + l).join('\n')}\n\nԱմփոփման նկարը՝ ${rep.image}\n\n${WELCOME_NEXT} Բոլոր նորությունները՝ https://hamaynq.am`,
+    unsub ? `Բաժանորդագրությունը դադարեցնել՝ ${unsub}` : '');
+  const html = letterHtml(env, `<p style="margin:0 0 16px">${escHtml(WELCOME_HELLO)}</p>
+<p style="margin:0 0 16px">${escHtml(welcomeIntro(rep))}</p>
+<p style="margin:0 0 16px"><a href="${escHtml(rep.image)}"><img src="${escHtml(rep.image)}" width="552" alt="${escHtml(rep.title)}, ամսական ամփոփում" style="display:block;width:100%;max-width:552px;height:auto;border:1px solid #e1e5e9;border-radius:6px"></a></p>
+<ul style="margin:0 0 14px;padding-left:20px">${reportLines(rep).map((l) => `<li style="margin:0 0 6px">${escHtml(l)}</li>`).join('')}</ul>
+<p style="margin:0">${escHtml(WELCOME_NEXT)} Բոլոր նորությունները՝ <a href="https://hamaynq.am" style="color:#025b97">hamaynq.am</a></p>`,
+    unsub ? `Այս նամակը ստանում եք, քանի որ բաժանորդագրվել եք hamaynq.am կայքում։ <a href="${escHtml(unsub)}" style="color:#5b6570">Դադարեցնել բաժանորդագրությունը</a>` : '');
+  return { subject, text, html };
+}
+async function sendWelcome(env, kind, address, rep, unsub) {      // one Telegram message or one letter
+  if (kind === 'tg') {
+    const caption = welcomeCaption(rep);
+    if (caption.replace(/<[^>]+>/g, '').length <= 1024) return (await tg(env, 'sendPhoto', { chat_id: address, photo: rep.image, caption, parse_mode: 'HTML' })).ok;
+    await tg(env, 'sendPhoto', { chat_id: address, photo: rep.image });
+    return (await tg(env, 'sendMessage', { chat_id: address, text: caption, parse_mode: 'HTML', disable_web_page_preview: true })).ok;
+  }
+  const l = welcomeLetter(env, rep, unsub);
+  return mail(env, address, l.subject, l.text, l.html, unsub ? { 'List-Unsubscribe': `<${unsub}>` } : undefined);
+}
+// `wasSubscribed` is checked by the caller before the new rows are confirmed
+async function welcome(env, kind, address, wasSubscribed, unsub) {
+  try {
+    if (!welcomeOn() || wasSubscribed) return;
+    const key = 'welcome:' + (await hmac(secretKey(env), kind + ':' + address)).slice(0, 24);
+    if (await kvGet(env, key)) return;
+    const rep = await welcomeReport(env);
+    if (!rep) return;
+    await kvSet(env, key, now());
+    await sendWelcome(env, kind, address, rep, unsub);
+  } catch (e) {
+    console.error('welcome', e && e.message);
+  }
+}
+const subscribedNow = async (env, kind, address) => Boolean(await env.DB.prepare('SELECT 1 FROM subs WHERE kind = ? AND address = ? AND confirmed = 1 LIMIT 1').bind(kind, address).first());
 
 /* ---------- daily news for subscribers, in chunks ---------- */
 async function kvGet(env, k) { const r = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first(); return r ? r.v : null; }
@@ -966,6 +1037,8 @@ async function housekeeping(env) {
     env.DB.prepare("DELETE FROM kv WHERE k LIKE 'login:%' AND CAST(v AS INTEGER) < ?").bind(Date.now()),
     env.DB.prepare("DELETE FROM kv WHERE k LIKE 'confirm:%' AND k < ?").bind('confirm:' + dayStr(new Date(Date.now() - 7 * 86400e3).toISOString())),
     env.DB.prepare("DELETE FROM kv WHERE k LIKE 'confirm_to:%' AND CAST(v AS INTEGER) < ?").bind(Date.now() - 86400e3),
+    // the holiday welcome's marks are not needed once its last day has passed
+    env.DB.prepare("DELETE FROM kv WHERE k LIKE 'welcome:%' AND ? > ?").bind(dayStr(now()), WELCOME_UNTIL),
   ]);
 }
 
