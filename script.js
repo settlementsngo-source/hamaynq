@@ -322,7 +322,12 @@
             + (mon.items.length > 5 ? `<button type="button" class="sett-mon-more" data-mon-more aria-expanded="false">Ցույց տալ բոլոր ${mon.items.length}-ը</button>` : '')
             + `<p class="sett-more"><a href="hushardzanner.html?place=${encodeURIComponent(name)}#list">Լուսանկարներ և մանրամասներ</a></p>`
           : '<p class="sett-empty">Պետական ցուցակում այս բնակավայրի համար առանձին գրառում չկա։</p>');
+      const choose = '<div class="sett-pick"><label for="sett-pick">Ընտրեք բնակավայրը</label><select id="sett-pick">'
+        + GORDER.map((g) => `<optgroup label="${GROUPS[g]} համայնք">${S.filter((x) => x.group === g).sort(pinFirst)
+          .map((x) => `<option value="${esc(x.name)}"${x.name === name ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')
+        + '</select></div>';
       sett.innerHTML = `<div class="app-bar"><span>Բնակավայրի քարտ</span><span>${key(s.group)}${GROUPS[s.group]}</span></div>
+        ${choose}
         <div class="sett-body">
           <h3 class="sett-name">${esc(name)}</h3>
           <div class="sett-actions">
@@ -620,6 +625,14 @@
       ]).then(([style]) => buildTerrainMap(svgMap, style)).catch(() => { /* the drawn map stays */ });
     }
 
+    /* the card's own drop-down: on a phone the map's points are small and the list is far below the card */
+    if (sett) sett.addEventListener('change', (e) => {
+      if (e.target.id === 'sett-pick' && e.target.value) {
+        pick(e.target.value, { hash: true });
+        const sel = $('sett-pick');
+        if (sel) sel.focus({ preventScroll: true });
+      }
+    });
     if (board) board.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-name]');
       if (b) pick(b.dataset.name, { scroll: window.innerWidth <= 1060, hash: true });

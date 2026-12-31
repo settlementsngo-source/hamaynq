@@ -4960,3 +4960,32 @@ svg.map .pt[data-name="Շատին"] text { font-weight: 800; fill: #1e2124; }
 
 /* The header is solid, so page text never shows through it while scrolling or with the menu open */
 .nav { background: #fff; }
+
+/* Settlement page figures on phones and tablets: two even columns, each number above its label, the same padding in every cell */
+@media (max-width: 860px) {
+  .proc-kpis.sp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proc-kpis.sp-kpis > div,
+  .proc-kpis.sp-kpis > div + div { display: block; padding: 14px 16px; border: 0; border-top: 1px solid var(--line); }
+  .proc-kpis.sp-kpis > div:nth-child(-n+2) { border-top: 0; }
+  .proc-kpis.sp-kpis > div:nth-child(even) { border-left: 1px solid var(--line); }
+  .proc-kpis.sp-kpis > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .proc-kpis.sp-kpis span { display: block; margin-top: 4px; }
+}
+
+/* The card's drop-down for choosing a settlement */
+.sett-pick { padding: 14px 20px 0; }
+.sett-pick label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--graphite); }
+.sett-pick select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 40px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23025b97' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
+  color: var(--ink, #1e2124);
+  font: inherit;
+  font-size: 16px;
+  appearance: none;
+  cursor: pointer;
+}
+.sett-pick select:hover, .sett-pick select:focus { border-color: var(--brand); }
