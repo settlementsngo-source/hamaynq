@@ -72,7 +72,8 @@ def tab_icons():
 
 ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 MAIL = "settlementsngo@gmail.com"
-INFO_MAIL = "info@hamaynq.am"      # the NGO's mailbox on its own domain (Zoho)
+INFO_MAIL = "info@hamaynq.am"
+FB_PAGE = "https://www.facebook.com/profile.php?id=61597987727647"   # the NGO's Facebook Page      # the NGO's mailbox on its own domain (Zoho)
 
 # ---------------------------------------------------------------- texts
 T = {
@@ -359,7 +360,7 @@ def footer(lang, page):
     <div class="wrap foot-meta">
       <span>© 2026 {esc(t["ngo"])}</span>
       <span>{t["data_by"]} <a href="https://www.yeghegnadzor.am/">yeghegnadzor.am</a>, <a href="https://gnumner.minfin.am/">gnumner.minfin.am</a>, <a href="https://e-auctions.am/">e-auctions.am</a>, <a href="https://www.e-gov.am/gov-decrees/">e-gov.am</a>, <a href="https://www.arlis.am/">arlis.am</a></span>
-      <span>{t["contact"]} <a href="mailto:{INFO_MAIL}">{INFO_MAIL}</a>, <a href="mailto:{MAIL}">{MAIL}</a></span>
+      <span>{t["contact"]} <a href="mailto:{INFO_MAIL}">{INFO_MAIL}</a>, <a href="mailto:{MAIL}">{MAIL}</a>, <a href="{FB_PAGE}" target="_blank" rel="noopener">Facebook</a></span>
     </div>
   </footer>
 </body>
